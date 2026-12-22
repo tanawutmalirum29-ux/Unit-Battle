@@ -51,7 +51,8 @@ npm run dev:cf
 | Root directory | `/` (ราก repo) |
 | Node.js | `24` ตาม [.node-version](.node-version) |
 | Build command | `npm run build` |
-| Deploy command | `npx wrangler deploy` |
+| Deploy command สำหรับ `main` | `npx wrangler deploy` |
+| Deploy command สำหรับสาขาทดสอบ | `npx wrangler preview` |
 
 ## ใช้ Node.js กับ PostgreSQL ที่เตรียมไว้หรือ Railway
 

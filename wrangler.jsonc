@@ -25,5 +25,17 @@
     { "name": "READ_LIMIT", "namespace_id": "761001", "simple": { "limit": 180, "period": 60 } },
     { "name": "WRITE_LIMIT", "namespace_id": "761002", "simple": { "limit": 60, "period": 60 } },
     { "name": "BATTLE_LIMIT", "namespace_id": "761003", "simple": { "limit": 180, "period": 60 } }
-  ]
+  ],
+  "previews": {
+    // A local binding gives each preview its own namespace using the v1 migration above.
+    "durable_objects": {
+      "bindings": [{ "name": "GAME_STORE", "class_name": "GameStore" }]
+    },
+    // Preview traffic must not consume the production rate limits.
+    "ratelimits": [
+      { "name": "READ_LIMIT", "namespace_id": "762001", "simple": { "limit": 180, "period": 60 } },
+      { "name": "WRITE_LIMIT", "namespace_id": "762002", "simple": { "limit": 60, "period": 60 } },
+      { "name": "BATTLE_LIMIT", "namespace_id": "762003", "simple": { "limit": 180, "period": 60 } }
+    ]
+  }
 }
