@@ -2,7 +2,7 @@
 // Do not depend on document.body or any game module here.
 (() => {
   const trap = { capture: true, passive: false };
-  const inScrollArea = event => event.target.closest?.('.codex-list, .daily-fab-body, .popup-scroll');
+  const inScrollArea = event => event.target.closest?.('.codex-list, .daily-fab-body, .popup-scroll, #app .shelf');
   const prevent = (event) => {
     if (event.cancelable) event.preventDefault();
   };
