@@ -7,38 +7,554 @@
     <title>Unit Battle • ผจญภัย</title>
     <link rel="manifest" href="/manifest.json" />
     <link rel="apple-touch-icon" href="/icons/icon-192.png" />
-    <link rel="preload" as="image" href="/img/art/valley.webp" />
-    <link rel="stylesheet" href="/css/icons.css" />
-    <link rel="stylesheet" href="/css/realm.css" />
-    <link rel="stylesheet" href="/css/viewport.css" />
-    <link rel="stylesheet" href="/css/interactions.css" />
-    <script src="/js/core/net-guard.js"></script>
-    <script src="/js/core/viewport.js"></script>
-    <script src="/js/core/pwa-register.js" defer></script>
+    <link rel="preload" as="font" href="/fonts/kanit-thai-400-normal.woff2" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/dist/game.css" />
+    <script defer src="/dist/game.js"></script>
   </head>
   <body class="realm">
     <main id="app"><div class="waiting">กำลังเตรียมทีม…</div></main>
+    <!-- Each social view uses its matching js/ui/<name>.js and css/<name>.css. -->
+    <template id="friends-view">
+      <section class="panel" id="friendsLoggedOutPanel" hidden>
+        <p id="friendsLoggedOutMsg">ต้องเข้าสู่ระบบก่อนถึงจะใช้ระบบเพื่อนได้</p>
+      </section>
+
+      <div id="friendsTabsWrap" hidden>
+        <div class="friends-tabs">
+          <button class="mode-button friends-tab-btn active" data-tab="list"><span class=gicon-users></span> เพื่อน</button>
+          <button class="mode-button friends-tab-btn" data-tab="requests"><span class=gicon-mail></span> คำขอ<span id="friendRequestBadge" class="friends-tab-badge" hidden>0</span></button>
+          <button class="mode-button friends-tab-btn" data-tab="search"><span class=gicon-search></span> ค้นหา</button>
+          <button class="mode-button friends-tab-btn" data-tab="helpers"><span class=gicon-handshake></span> ตัวช่วยเหลือ</button>
+        </div>
+
+        <!-- ---- รายชื่อเพื่อน ---- -->
+        <div class="friends-tab-panel active" data-panel="list">
+          <section class="panel" id="friendsListPanel">
+            <h3>รายชื่อเพื่อน (<span id="friendCount">0</span>)</h3>
+            <div id="friendsList"></div>
+          </section>
+        </div>
+
+        <!-- ---- คำขอเป็นเพื่อน (เข้ามา + ส่งไป) ---- -->
+        <div class="friends-tab-panel" data-panel="requests">
+          <section class="panel" id="friendsIncomingPanel">
+            <h3>คำขอที่ส่งมา</h3>
+            <div id="friendsIncomingList"></div>
+          </section>
+          <section class="panel" id="friendsSentPanel">
+            <h3>คำขอที่ส่งไป</h3>
+            <div id="friendsSentList"></div>
+          </section>
+        </div>
+
+        <!-- ---- ค้นหาผู้เล่น ---- -->
+        <div class="friends-tab-panel" data-panel="search">
+          <section class="panel" id="friendsSearchPanel">
+            <h3>ค้นหาผู้เล่น</h3>
+            <div class="searchbar">
+              <input id="friendSearchInput" type="text" placeholder="ค้นหาด้วย ID หรือชื่อผู้เล่น..." />
+              <button id="friendSearchBtn">ค้นหา</button>
+            </div>
+            <p class="friend-hint">พิมพ์ ID (15 ตัวอักษร) แบบเต็ม หรือชื่อผู้เล่นบางส่วนก็ได้</p>
+            <div id="friendSearchResults"></div>
+          </section>
+        </div>
+
+        <!-- ---- ตัวช่วยเหลือ (ของฉัน + ขอจากเพื่อน/กิลด์) ---- -->
+        <div class="friends-tab-panel" data-panel="helpers">
+          <section class="panel" id="myHelperPanel">
+            <h3><span class=gicon-handshake></span> ตัวช่วยเหลือของฉัน</h3>
+            <p class="friend-hint">ตั้งตัวละคร 1 ตัวให้เพื่อนขอยืมไปใช้ในเด็คได้ชั่วคราว (12 ชม.) — การ์ดของคุณไม่หายไปไหน เพื่อนแค่ได้สำเนาไปใช้</p>
+            <div id="myHelperMount"><div class="helper-none">กำลังโหลด…</div></div>
+          </section>
+
+          <section class="panel" id="friendsHelpersPanel">
+            <h3><span class=gicon-help></span> ขอความช่วยเหลือจากเพื่อน</h3>
+            <p class="friend-hint">ขอได้ 1 ครั้งต่อเพื่อน 1 คน ทุก 24 ชม. — ตัวละครที่ได้จะอยู่ในเด็ค 12 ชม. แล้วหายไปเอง</p>
+            <div id="friendsHelpersMount"><div class="helper-none">กำลังโหลด…</div></div>
+          </section>
+
+          <section class="panel" id="guildmatesHelpersPanel">
+            <h3><span class=gicon-castle></span> ขอความช่วยเหลือจากคนในกิลด์</h3>
+            <p class="friend-hint">ทำงานแบบเดียวกับเพื่อน — ขอได้ 1 ครั้งต่อคน ทุก 24 ชม. (คนที่เป็นเพื่อนกันอยู่แล้วจะแสดงในลิสต์เพื่อนด้านบนแทน)</p>
+            <div id="guildmatesHelpersMount"><div class="helper-none">กำลังโหลด…</div></div>
+          </section>
+        </div>
+      </div>
+
+      <div class="helper-picker-overlay" id="helperPickerOverlay">
+        <div class="helper-picker-sheet">
+          <h3>เลือกตัวละครช่วยเหลือ</h3>
+          <div id="helperPickerList"></div>
+          <button type="button" class="helper-pick-close" id="helperPickerCloseBtn">ปิด</button>
+        </div>
+      </div>
+    </template>
+
+    <template id="guild-view">
+      <section class="panel" id="guildLoggedOutPanel" hidden>
+        <p id="guildLoggedOutMsg">ต้องเข้าสู่ระบบก่อนถึงจะใช้ระบบกิลด์ได้</p>
+      </section>
+
+      <div id="guildLoading" class="panel"><p class="empty-hint">กำลังโหลด…</p></div>
+
+      <!-- ============================= ไม่มีกิลด์ ============================= -->
+      <div id="guildNoneView" hidden>
+        <section class="panel" id="myInvitesPanel" hidden>
+          <h3><span class=gicon-mail></span> คำเชิญเข้ากิลด์</h3>
+          <div id="myInvitesList"></div>
+        </section>
+
+        <section class="panel" id="myAppsPanel" hidden>
+          <h3><span class=gicon-note></span> คำขอที่ส่งไป</h3>
+          <div id="myAppsList"></div>
+        </section>
+
+        <section class="panel">
+          <h3><span class=gicon-search></span> ค้นหา / จัดอันดับกิลด์</h3>
+          <div class="searchbar">
+            <input id="guildSearchInput" type="text" placeholder="ค้นหาชื่อหรือแท็กกิลด์..." />
+            <button id="guildSearchBtn">ค้นหา</button>
+          </div>
+          <p class="empty-hint" id="guildListHint">แสดงกิลด์อันดับต้นๆ ตามยอดบริจาครวม</p>
+          <div id="guildListMount"></div>
+        </section>
+
+        <section class="panel">
+          <h3><span class=gicon-plus></span> สร้างกิลด์ใหม่</h3>
+          <p class="empty-hint">ค่าใช้จ่ายในการสร้าง: <b id="createCostLabel">-</b> เงิน</p>
+          <div class="form-field">
+            <label>ชื่อกิลด์</label>
+            <input id="createNameInput" type="text" maxlength="24" placeholder="เช่น เงาราตรี" />
+          </div>
+          <div class="form-field">
+            <label>แท็ก (2-5 ตัวอักษร)</label>
+            <input id="createTagInput" type="text" maxlength="5" placeholder="เช่น NIGHT" />
+          </div>
+          <div class="form-field">
+            <label>คำอธิบาย (ไม่บังคับ)</label>
+            <input id="createDescInput" type="text" maxlength="200" placeholder="บอกเล่ากิลด์ของคุณสั้นๆ" />
+          </div>
+          <div class="form-field">
+            <label>สัญลักษณ์กิลด์</label>
+            <div class="emblem-picker" id="emblemPicker"></div>
+          </div>
+          <div class="form-field">
+            <label>รูปแบบการเข้าร่วม</label>
+            <div id="createJoinModeOpts"></div>
+          </div>
+          <button id="createGuildBtn">สร้างกิลด์</button>
+        </section>
+      </div>
+
+      <!-- ============================= มีกิลด์แล้ว ============================= -->
+      <div id="guildMainView" hidden>
+        <div class="guild-tabs">
+          <button class="mode-button guild-tab-btn active" data-tab="overview">ภาพรวม</button>
+          <button class="mode-button guild-tab-btn" data-tab="members">สมาชิก</button>
+          <button class="mode-button guild-tab-btn" data-tab="requests" id="tabRequestsBtn" hidden>คำร้อง</button>
+          <button class="mode-button guild-tab-btn" data-tab="ranks" id="tabRanksBtn" hidden>ยศ</button>
+          <button class="mode-button guild-tab-btn" data-tab="chat">แชท</button>
+          <button class="mode-button guild-tab-btn" data-tab="shop">ร้านค้า</button>
+          <button class="mode-button guild-tab-btn" data-tab="boss">บอส</button>
+          <button class="mode-button guild-tab-btn" data-tab="ranking">อันดับ</button>
+        </div>
+
+        <!-- ---- ภาพรวม ---- -->
+        <div class="guild-tab-panel active" data-panel="overview">
+          <section class="panel">
+            <div id="myGuildCardMount"></div>
+            <div id="guildExpMount"></div>
+          </section>
+          <section class="panel" id="expandCapacityPanel" hidden>
+            <h3><span class=gicon-chart-up></span> ขยายจำนวนสมาชิกสูงสุด</h3>
+            <p class="empty-hint">กิลด์ถึงเลเวลสูงสุดของโบนัสจำนวนสมาชิกแล้ว (35 คน) ซื้อขยายเพิ่มอีก <b id="expandBonusLabel">5</b> คน (รวมสูงสุด 40 คน) โดยใช้เงินจากคลังกิลด์ <b id="expandCostLabel">-</b></p>
+            <button id="expandCapacityBtn">ขยายจำนวนสมาชิก</button>
+          </section>
+          <section class="panel">
+            <h3><span class=gicon-coin></span> บริจาคเข้ากิลด์</h3>
+            <p class="empty-hint">ทุก 100 เงิน = <span class="contribution"><span class=gicon-gem></span> 1</span> แต้มบริจาค (ใช้ซื้อของในร้านค้ากิลด์ได้)</p>
+            <div class="searchbar">
+              <input id="donateAmountInput" type="number" min="100" step="100" placeholder="จำนวนเงิน" />
+              <button id="donateBtn">บริจาค</button>
+            </div>
+            <p class="empty-hint">เหลือโควตาบริจาควันนี้ <b id="donationLeftLabel">10</b> ครั้ง · รีเซ็ตในอีก <b id="donationResetCountdown">-</b></p>
+            <p class="empty-hint"><span class="contribution"><span class=gicon-gem></span> แต้มบริจาคของฉัน: <b id="myContribBalance">0</b></span> · สะสมทั้งหมด <b id="myContribLifetime">0</b></p>
+          </section>
+          <section class="panel" id="leaderSettingsPanel" hidden>
+            <h3><span class=gicon-gear></span> ตั้งค่ากิลด์ (หัวหน้าเท่านั้น)</h3>
+            <div class="form-field">
+              <label>คำอธิบาย</label>
+              <input id="editDescInput" type="text" maxlength="200" />
+            </div>
+            <div class="form-field">
+              <label>รูปแบบการเข้าร่วม</label>
+              <div id="editJoinModeOpts"></div>
+            </div>
+            <button id="saveSettingsBtn">บันทึกการตั้งค่า</button>
+          </section>
+          <section class="panel">
+            <button id="leaveGuildBtn" class="danger-btn"><span class=gicon-door></span> ออกจากกิลด์</button>
+          </section>
+        </div>
+
+        <!-- ---- สมาชิก ---- -->
+        <div class="guild-tab-panel" data-panel="members">
+          <section class="panel">
+            <h3><span class=gicon-users></span> สมาชิกกิลด์ (<span id="memberCountLabel">0</span>/<span id="memberMaxLabel">20</span>)</h3>
+            <div id="membersListMount"></div>
+          </section>
+          <section class="panel" id="invitePanel" hidden>
+            <h3><span class=gicon-mail></span> เชิญเพื่อนเข้ากิลด์</h3>
+            <div class="searchbar">
+              <input id="inviteIdInput" type="text" placeholder="ใส่ ID ผู้เล่น (15 ตัวอักษร)" />
+              <button id="inviteBtn">ส่งคำเชิญ</button>
+            </div>
+          </section>
+        </div>
+
+        <!-- ---- คำร้อง (หัวหน้า/รองหัวหน้า/สิทธิ์จัดการคำขอ) ---- -->
+        <div class="guild-tab-panel" data-panel="requests">
+          <section class="panel">
+            <h3><span class=gicon-note></span> คำขอเข้าร่วม</h3>
+            <div id="incomingRequestsMount"></div>
+          </section>
+        </div>
+
+        <!-- ---- ยศ (ระบบยศที่หัวหน้าสร้างเอง) ---- -->
+        <div class="guild-tab-panel" data-panel="ranks">
+          <section class="panel" id="createRankPanel" hidden>
+            <h3><span class=gicon-plus></span> สร้างยศใหม่ (หัวหน้าเท่านั้น)</h3>
+            <div class="form-field">
+              <label>ชื่อยศ</label>
+              <input id="rankNameInput" type="text" maxlength="16" placeholder="เช่น ฝ่ายรับสมัคร" />
+            </div>
+            <div class="form-field">
+              <label>แต้มยศ</label>
+              <input id="rankPointsInput" type="number" min="0" value="0" />
+              <p class="empty-hint" id="rankPointsHint"></p>
+            </div>
+            <div class="form-field">
+              <label>สิทธิ์ที่ยศนี้ทำได้</label>
+              <div class="perm-check-list" id="rankPermCheckMount"></div>
+            </div>
+            <button id="createRankBtn">สร้างยศ</button>
+            <p class="empty-hint" id="rankLimitHint"></p>
+          </section>
+          <section class="panel">
+            <h3><span class=gicon-star></span> ยศในกิลด์</h3>
+            <div id="ranksListMount"></div>
+          </section>
+        </div>
+
+        <!-- ---- แชท ---- -->
+        <div class="guild-tab-panel" data-panel="chat">
+          <section class="panel">
+            <h3><span class=gicon-chat></span> แชทกิลด์</h3>
+            <div class="chat-box" id="chatBox"></div>
+            <div class="chat-input-row">
+              <input id="chatInput" type="text" maxlength="300" placeholder="พิมพ์ข้อความ..." />
+              <button id="chatSendBtn">ส่ง</button>
+            </div>
+          </section>
+        </div>
+
+        <!-- ---- ร้านค้ากิลด์ ---- -->
+        <div class="guild-tab-panel" data-panel="shop">
+          <section class="panel">
+            <h3><span class=gicon-store></span> ร้านค้ากิลด์</h3>
+            <p class="empty-hint"><span class="contribution"><span class=gicon-gem></span> แต้มบริจาคของฉัน: <b id="shopMyBalance">0</b></span> · กิลด์เลเวล <b id="shopGuildLevel">1</b> · โควตารีเซ็ตทุกสัปดาห์ (<span id="shopCycleEnds">-</span>)</p>
+            <div class="shop-grid" id="shopGrid"></div>
+          </section>
+        </div>
+
+        <!-- ---- บอสกิลด์ ---- -->
+        <div class="guild-tab-panel" data-panel="boss">
+          <section class="panel">
+            <h3 id="bossNameLabel"><span class=gicon-battle></span> บอสกิลด์</h3>
+            <div class="hp-bar-outer"><div class="hp-bar-inner" id="bossHpBar"></div></div>
+            <div class="hp-label"><span id="bossHpText">0 / 0</span><span id="bossDefeatedLabel"></span></div>
+            <p class="empty-hint">รอบนี้สิ้นสุด: <span id="bossCycleEnds">-</span></p>
+            <p class="empty-hint">ดาเมจของฉันรอบนี้: <b id="myBossDamage">0</b> · โจมตีได้อีก <b id="bossAttacksLeft">0</b>/<span id="bossAttacksMax">3</span> ครั้งวันนี้</p>
+            <button id="bossAttackBtn"><span class=gicon-battle></span> โจมตี</button>
+          </section>
+          <section class="panel">
+            <h3><span class=gicon-trophy></span> ดาเมจสูงสุดในกิลด์ (รอบนี้)</h3>
+            <div id="bossTopMount"></div>
+          </section>
+        </div>
+
+        <!-- ---- อันดับกิลด์ ---- -->
+        <div class="guild-tab-panel" data-panel="ranking">
+          <section class="panel">
+            <h3><span class=gicon-trophy></span> จัดอันดับกิลด์ (ยอดบริจาครวม)</h3>
+            <div id="rankingMount"></div>
+          </section>
+        </div>
+      </div>
+    </template>
+
+    <template id="pvp-view">
+      <div class="season-banner">
+        <div>
+          <div class="season-banner-title" id="seasonTitle">กำลังโหลด...</div>
+          <div class="season-banner-sub" id="seasonSub"></div>
+        </div>
+        <span class="season-status-pill" id="seasonPill"></span>
+      </div>
+
+      <div class="pvp-tabs">
+        <button data-tab="home" class="active">หน้าหลัก</button>
+        <button data-tab="defense">แต่งทีมป้องกัน</button>
+        <button data-tab="attack">โจมตี</button>
+        <button data-tab="leaderboard">ลีดเดอร์บอร์ด</button>
+        <button data-tab="history">ประวัติ</button>
+      </div>
+
+      <!-- ===================== หน้าหลัก ===================== -->
+      <div class="pvp-tab-panel active" data-panel="home">
+        <div class="rank-card">
+          <div class="rank-icon" id="homeRankIcon"><span class=gicon-medal></span></div>
+          <div class="pvp-info">
+            <div class="rank-name" id="homeRankName">—</div>
+            <div class="rank-sub" id="homeRankSub">—</div>
+            <div class="rank-stats">
+              <span>เรตติ้ง: <b id="homeRating">—</b></span>
+              <span>ชนะ: <b id="homeWins">0</b></span>
+              <span>แพ้: <b id="homeLosses">0</b></span>
+              <span>สตรีค: <b id="homeStreak">0</b></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="ticket-bar">
+          <span>ตั๋วโจมตีวันนี้: <b id="ticketText">—</b></span>
+          <div class="ticket-dots" id="ticketDots"></div>
+        </div>
+
+        <div id="homeHint" class="empty-hint"></div>
+      </div>
+
+      <!-- ===================== แต่งทีมป้องกัน ===================== -->
+      <div class="pvp-tab-panel" data-panel="defense">
+        <p class="pvp-hint">
+          เลือกการ์ด 4 ใบเพื่อเป็น "ทีมป้องกัน" — ทีมนี้จะถูกใช้สู้แทนคุณเมื่อผู้เล่นคนอื่นโจมตีคุณ (แม้คุณจะออฟไลน์อยู่ก็ตาม)
+        </p>
+        <div id="defenseDeckGrid" class="deck-pick-grid"></div>
+        <button id="saveDefenseBtn">บันทึกทีมป้องกัน</button>
+        <div id="defenseHint" class="empty-hint"></div>
+      </div>
+
+      <!-- ===================== โจมตี ===================== -->
+      <div class="pvp-tab-panel" data-panel="attack">
+        <div id="attackStep1">
+          <p class="pvp-hint">เลือกคู่ต่อสู้ที่เรตติ้งใกล้เคียงกัน (สุ่มจากผู้เล่นในช่วงระดับเดียวกัน)</p>
+          <button id="refreshOpponentsBtn"><span class=gicon-refresh></span> หาคู่ต่อสู้ใหม่</button>
+          <div id="opponentsList"></div>
+        </div>
+        <div id="attackStep2" hidden>
+          <p class="pvp-hint">เลือกการ์ด 4 ใบสำหรับการโจมตีครั้งนี้</p>
+          <div id="attackDeckGrid" class="deck-pick-grid"></div>
+          <div class="attack-actions">
+            <button id="confirmAttackBtn"><span class=gicon-battle></span> โจมตี!</button>
+            <button id="cancelAttackBtn">ยกเลิก</button>
+          </div>
+        </div>
+        <div id="attackResult" hidden>
+          <div class="rank-card" id="attackResultCard"></div>
+          <div class="battle-log" id="attackResultLog"></div>
+          <button id="closeAttackResultBtn">ปิด</button>
+        </div>
+      </div>
+
+      <!-- ===================== ลีดเดอร์บอร์ด ===================== -->
+      <div class="pvp-tab-panel" data-panel="leaderboard">
+        <div id="leaderboardList"></div>
+      </div>
+
+      <!-- ===================== ประวัติ ===================== -->
+      <div class="pvp-tab-panel" data-panel="history">
+        <div id="historyList"></div>
+      </div>
+
+      <!-- ===================== ป๊อปอัปสรุปผลจบซีซั่น ===================== -->
+      <div id="seasonSummaryOverlay">
+        <div class="panel ss-modal">
+          <div class="ss-icon" id="ssIcon"><span class=gicon-trophy></span></div>
+          <div class="ss-title" id="ssTitle">สรุปผลซีซั่น</div>
+          <div class="ss-sub" id="ssSub"></div>
+          <div class="ss-block">
+            <div class="ss-row"><span>อันดับสุดท้าย</span><span id="ssRank">—</span></div>
+            <div class="ss-row"><span>เรตติ้งสุดท้าย</span><span id="ssRating">—</span></div>
+            <div class="ss-row"><span>ผลงาน</span><span id="ssRecord">—</span></div>
+            <div class="ss-row"><span>รางวัลที่ได้รับ (ส่งเข้าเมลแล้ว)</span><span id="ssReward">—</span></div>
+          </div>
+          <div class="ss-newseason" id="ssNewSeason"></div>
+          <button id="ssAckBtn">รับทราบ — เริ่มซีซั่นใหม่!</button>
+        </div>
+      </div>
+    </template>
+    <template id="login-view">
+      <div id="authui-box" role="dialog" aria-modal="true" aria-labelledby="authui-title">
+        <button id="authui-close" aria-label="ปิด">×</button>
+        <img class="login-icon" src="/img/ui/helmet.webp" alt="">
+        <h2 id="authui-title">เข้าสู่ระบบ</h2>
+        <input id="authui-username" type="text" placeholder="ชื่อผู้เล่น (2-32 ตัวอักษร)" autocomplete="username" />
+        <input id="authui-pin" type="password" inputmode="numeric" placeholder="PIN (ตัวเลข 4-8 หลัก)" autocomplete="current-password" />
+        <button id="authui-submit">เข้าสู่ระบบ</button>
+        <button id="authui-toggle">ยังไม่มีบัญชี? สมัครใหม่</button>
+        <div id="authui-error"></div>
+        <div id="authui-guest-divider">หรือ</div>
+        <button id="authui-guest"><span class=gicon-gear></span> เล่นด้วยบัญชีชั่วคราว</button>
+      </div>
+    </template>
+    <div class="acctp-overlay" role="dialog" aria-modal="true" id="acctpOverlay">
+      <div class="acctp-sheet">
+        <div class="acctp-handle"></div>
+        <div class="acctp-header">
+          <h3><span class=gicon-user></span> บัญชีของฉัน</h3>
+          <div class="acctp-header-actions">
+            <button class="acctp-icon-btn" id="acctpCloseBtn" title="ปิด"><span class=gicon-close></span></button>
+          </div>
+        </div>
+        <div class="acctp-body">
+          <div id="acctProfileCard">
+            <div id="acctAvatarRing" class="frame-fx"><span class=gicon-shield></span></div>
+            <div id="acctProfileMain">
+              <div id="acctUsernameRow">
+                <span id="acctUsername">-</span>
+                <button id="acctRenameBtn" hidden>เปลี่ยนชื่อ</button>
+              </div>
+              <span id="acctStatusPill"><span class="dot"></span><span id="acctStatusText2">-</span></span>
+              <div id="acctPublicIdWrap" hidden>
+                ID: <span id="acctPublicId" title="แตะเพื่อคัดลอก">-</span><span id="acctCopiedHint">คัดลอกแล้ว <span class=gicon-check></span></span>
+              </div>
+              <div id="acctEquippedBadges"></div>
+              <span id="acctNoBadgesHint" hidden></span>
+            </div>
+          </div>
+
+          <p id="acctLoggedOutMsg" hidden>ยังไม่ได้เข้าสู่ระบบ — กรอกชื่อผู้เล่นและ PIN ในกล่องที่เด้งขึ้นมาเพื่อดูข้อมูลบัญชีของคุณ</p>
+          <div class="acct-actions">
+            <button id="acctUpgradeBtn" hidden>ผูกบัญชีด้วยชื่อและ PIN</button>
+            <button id="acctLoginBtn" hidden>เข้าสู่ระบบ / สมัคร</button>
+            <button id="acctLogoutBtn" hidden>ออกจากระบบ</button>
+            <button id="acctSwitchBtn" hidden>สลับบัญชี</button>
+          </div>
+          <p id="acctMailboxHint" hidden><span class=gicon-mailbox></span> กดรูปซองจดหมายในแถบด้านบนเพื่อรับของรางวัล</p>
+
+          <div class="acctp-section" id="acctEconomyPanel" hidden>
+            <h4><span class=gicon-chart-up></span> ทรัพยากรของฉัน</h4>
+            <div class="acct-row"><span class="label"><span class=gicon-coin></span> เงิน</span><span class="value" id="acctMoney">0</span></div>
+            <div class="acct-row"><span class="label"><span class=gicon-card></span> การ์ดในเด็ค</span><span class="value" id="acctDeckCount">0</span></div>
+            <div class="acct-row"><span class="label"><span class=gicon-shield></span> อุปกรณ์ในกระเป๋า</span><span class="value" id="acctEquipCount">0</span></div>
+            <div id="acctBag"></div>
+          </div>
+
+          <div class="acctp-section" id="acctTeamPanel" hidden>
+            <h4><span class=gicon-card></span> ทีมที่จัดไว้</h4>
+            <div id="acctTeamRow">
+              <p id="acctTeamEmptyHint" hidden>ยังไม่ได้จัดทีม — ไปที่หน้า "จัดเด็ค" เพื่อเลือกการ์ดเข้าทีม</p>
+              <div id="acctTeamGrid"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="acctp-overlay" role="dialog" aria-modal="true" id="acctCosmeticsOverlay">
+      <div class="acctp-sheet">
+        <div class="acctp-handle"></div>
+        <div class="acctp-header">
+          <h3><span class=gicon-frame></span> ปกและกรอบปก</h3>
+          <button class="acctp-icon-btn" id="acctCosmeticsCloseBtn"><span class=gicon-close></span></button>
+        </div>
+        <div class="acctp-tabs">
+          <button class="acctp-tab active" id="acctTabAvatar"><span class=gicon-palette></span> เลือกปก</button>
+          <button class="acctp-tab" id="acctTabFrame"><span class=gicon-frame></span> กรอบปก (<span id="acctFrameEquippedName">ไม่มี</span>)</button>
+        </div>
+        <div class="acctp-body">
+          <div id="acctCosTabAvatar">
+            <div id="acctAvatarGrid"></div>
+          </div>
+          <div id="acctCosTabFrame" hidden>
+            <p id="acctFrameHint">กรอบปกต้องปลดล็อกจากความสำเร็จในเกม หรือซื้อได้ในร้านค้ากิลด์</p>
+            <div class="acct-badge-grid" id="acctFrameGrid"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="acctp-overlay" role="dialog" aria-modal="true" id="acctBadgeOverlay">
+      <div class="acctp-sheet">
+        <div class="acctp-handle"></div>
+        <div class="acctp-header">
+          <h3><span class=gicon-medal></span> เหรียญความสำเร็จ</h3>
+          <button class="acctp-icon-btn" id="acctBadgeCloseBtn"><span class=gicon-close></span></button>
+        </div>
+        <div class="acctp-body">
+          <p id="acctBadgeHint">แตะเพื่อติด/ถอดเหรียญที่ปลดล็อกแล้ว — เลือกโชว์ได้สูงสุด <span id="acctBadgeMax">3</span> เหรียญ (<span id="acctBadgeCount">0</span>/<span id="acctBadgeMax2">3</span>)</p>
+          <div id="acctBadgeCategories"></div>
+        </div>
+      </div>
+    </div>
+    <template id="ppOverlay-view">
+      <div class="pp-sheet">
+        <div class="pp-handle"></div>
+        <div class="pp-header">
+          <h3><span class=gicon-user></span> โปรไฟล์ผู้เล่น</h3>
+          <button class="pp-close" id="ppCloseBtn" title="ปิด"><span class=gicon-close></span></button>
+        </div>
+        <div class="pp-body" id="ppBody">
+          <p class="pp-empty">กำลังโหลด…</p>
+        </div>
+      </div>
+    </template>
+    <template id="ppReasonOverlay-view">
+      <div class="pp-sheet">
+        <div class="pp-handle"></div>
+        <div class="pp-header">
+          <h3><span class=gicon-warning></span> รายงานผู้เล่น</h3>
+          <button class="pp-close" id="ppReasonCloseBtn" title="ปิด"><span class=gicon-close></span></button>
+        </div>
+        <div class="pp-body">
+          <p class="pp-report-hint" id="ppReasonTargetHint"></p>
+          <div class="pp-reason-list" id="ppReasonList"></div>
+          <textarea id="ppReportDetails" maxlength="500" placeholder="รายละเอียดเพิ่มเติม (ไม่บังคับ)"></textarea>
+          <div class="pp-actions">
+            <button type="button" class="pp-report-btn" id="ppSubmitReportBtn"><span class=gicon-warning></span> ส่งรายงาน</button>
+          </div>
+          <p class="pp-report-hint">ผู้ถูกรายงานจะไม่เห็นว่าใครเป็นคนรายงาน — ทีมงานจะตรวจสอบและดำเนินการหากพบว่าผิดจริง</p>
+        </div>
+      </div>
+    </template>
+    <template id="daily-view">
+      <div class="daily-fab-header">
+        <span class="daily-fab-header-icon" id="dailyFabHeaderIcon"><span class=gicon-gift></span></span>
+        <strong id="dailyFabHeaderTitle"></strong>
+        <button type="button" id="dailyFabCloseBtn" aria-label="ปิด"><span class=gicon-x></span></button>
+      </div>
+      <div class="daily-fab-tabs"></div>
+      <div class="daily-fab-countdown" hidden>
+        <span class=gicon-clock></span><span id="dailyFabTimer"></span><span id="dailyFabProgress"></span>
+      </div>
+      <div class="daily-fab-body" id="dailyFabBody" tabindex="0" role="region" aria-labelledby="dailyFabHeaderTitle">
+        <div class="daily-fab-empty">กำลังโหลด…</div>
+      </div>
+    </template>
+    <template id="mail-view">
+      <div class="mail-fab-header">
+        <strong><span class=gicon-mailbox></span> กล่องจดหมาย</strong>
+        <button type="button" id="mailFabCloseBtn" aria-label="ปิด"><span class=gicon-x></span></button>
+      </div>
+      <div id="mailFabListView" class="mail-fab-list"></div>
+      <div id="mailFabDetailView" class="mail-fab-detail" hidden></div>
+    </template>
+    <div id="net-guard-overlay" aria-live="polite" hidden>
+      <div class="spinner"></div>
+      <strong>ขาดการเชื่อมต่อเซิร์ฟเวอร์</strong>
+      <p>เกมนี้ต้องเล่นออนไลน์เท่านั้น กรุณาตรวจสอบอินเทอร์เน็ตของคุณ ระบบกำลังพยายามเชื่อมต่อใหม่ให้อัตโนมัติ...</p>
+      <div id="net-guard-retry-note"></div>
+      <button id="net-guard-retry-btn">ลองใหม่ตอนนี้</button>
+    </div>
     <noscript>กรุณาเปิด JavaScript เพื่อเล่น Unit Battle</noscript>
-    <script src="/js/core/updates.js"></script>
-    <script src="/js/core/ui-popup.js"></script>
-    <script src="/js/core/api.js"></script>
-    <script src="/js/core/auth-ui.js"></script>
-    <script src="/js/core/team-store.js"></script>
-    <script src="/js/shared/battle-math.js"></script>
-    <script src="/js/shared/starter.js"></script>
-    <script src="/js/data/character-data.js"></script>
-    <script src="/js/data/portraits.js"></script>
-    <script src="/js/data/upgrade-formulas.js"></script>
-    <script src="/js/data/skill-upgrade-formulas.js"></script>
-    <script src="/js/data/gacha-data.js"></script>
-    <script src="/js/data/equipment-art.js"></script>
-    <script src="/js/data/equip-gacha-pools.js"></script>
-    <script src="/js/core/drops.js"></script>
-    <script src="/stages/n-stages.js"></script>
-    <script src="/js/modes/BOSS/bossmap.js"></script>
-    <script src="/js/core/mail-fab.js"></script>
-    <script src="/js/core/daily-fab.js"></script>
-    <script src="/js/core/account-panel.js"></script>
-    <script type="module" src="/js/ui/app.js"></script>
   </body>
 </html>

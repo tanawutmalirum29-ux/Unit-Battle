@@ -57,10 +57,20 @@ function buildPlayerTeamFromDeck(deck, cardIds) {
   return units;
 }
 
+// Copy only display data: the engine can consume a shield, cleanse, or
+// decrement a timer later in the very same round.
+function visibleStatuses(unit) {
+  const effects = (unit.statusEffects || []).map(({ type, turns, value }) => ({
+    type, turns, value: type === 'Shield' ? value : undefined,
+  }));
+  if (unit.berserk || unit.isBerserked) effects.push({ type: 'Berserk' });
+  return effects;
+}
+
 function sanitizeUnit(u) {
   // ตัด field ภายใน (getters/refs) ออก เหลือแค่สิ่งที่ client ต้องใช้ render
-  const { name, class: cls, skill, hp, maxHp, atk, def, cooldown, isEnemy, statusEffects, instanceId } = u;
-  return { name, class: cls, skill, hp, maxHp, atk, def, cooldown, isEnemy, statusEffects, instanceId };
+  const { name, class: cls, skill, hp, maxHp, atk, def, cooldown, isEnemy, instanceId } = u;
+  return { name, class: cls, skill, hp, maxHp, atk, def, cooldown, isEnemy, statusEffects: visibleStatuses(u), instanceId };
 }
 
 function snapshot(state) {
@@ -282,6 +292,7 @@ router.post('/:battleId/turn', requireAuth, asyncHandler(async (req, res) => {
         actions.push({
           type, attackerId: source?.instanceId, targetId: target.instanceId,
           hp: Math.max(0, target.hp), value, status, logIndex: logEntries.length,
+          statusEffects: status ? visibleStatuses(target) : undefined,
           skill: ctx.casting && source === ctx.actor ? source.skill : undefined,
         });
       },

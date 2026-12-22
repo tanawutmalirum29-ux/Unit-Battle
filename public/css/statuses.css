@@ -1,0 +1,312 @@
+/* Portrait layers are relative to their own card, including in landscape. */
+#field .fighter-art {
+  position: relative;
+  height: 100%;
+  max-height: 86px;
+  max-width: 35%;
+  aspect-ratio: 1;
+  flex: none;
+  align-content: center;
+  container-type: size;
+}
+#field .fighter-art :is(.portrait, .pix),
+#field .aura {
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+  display: block;
+  margin: auto;
+  border-radius: 6px;
+  object-fit: cover;
+}
+#field .aura {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.aura > i,
+.aura > i > i {
+  position: absolute;
+  display: block;
+}
+.aura > i {
+  inset: 0;
+  border-radius: inherit;
+}
+.aura > i > i {
+  left: 8%;
+  bottom: 0;
+  width: 20%;
+  aspect-ratio: 1;
+}
+.aura > i > i:nth-child(2) {
+  left: 42%;
+  bottom: 8%;
+  animation-delay: -0.46s;
+}
+.aura > i > i:nth-child(3) {
+  left: 73%;
+  bottom: 3%;
+  animation-delay: -0.79s;
+}
+
+.aura-fire {
+  box-shadow:
+    inset 0 -6px 13px #ff4500,
+    inset 0 0 0 1px #ff9635;
+  background: linear-gradient(transparent 61%, #ff3800bf);
+}
+.aura-fire > i,
+.fx-ember {
+  background: radial-gradient(ellipse at 50% 85%, #fffbc0 14%, #ffb300 42%, #ff4100 66%);
+  clip-path: polygon(13% 90%, 1% 57%, 24% 64%, 23% 38%, 51% 0, 61% 46%, 79% 32%, 99% 72%, 82% 96%, 49% 100%);
+  transform-origin: bottom;
+}
+.aura-fire > i {
+  height: 39%;
+}
+.aura-venom {
+  box-shadow:
+    inset 0 0 12px #9bed20,
+    inset 0 0 0 1px #c7fc48;
+  background: linear-gradient(transparent 66%, #72ed1688);
+}
+.aura-venom > i,
+.fx-bubble {
+  border: 1px solid #caff79;
+  background: radial-gradient(circle at 35% 29%, white 10%, #b8fc51 18%, #39691499 66%, #98e211);
+  border-radius: 50%;
+}
+.aura-venom > i {
+  width: 14%;
+}
+.aura-ward {
+  box-shadow:
+    inset 0 0 0 2px #8cdfff,
+    inset 0 0 14px #2685ff;
+}
+.aura-curse,
+.aura-Silence {
+  box-shadow:
+    inset 0 0 0 2px #e88dff,
+    inset 0 0 14px #bf33ea;
+}
+.aura-ward > i,
+.aura-curse > i {
+  background: #bbfaff;
+  clip-path: polygon(0 50%, 50% 0, 100% 50%, 100% 80%, 50% 35%, 0 80%);
+}
+.aura-curse > i {
+  background: #ffa6fd;
+  rotate: 180deg;
+}
+.aura-Stun > i {
+  top: 3%;
+  background: #ffed70;
+  clip-path: polygon(50% 0, 63% 33%, 100% 39%, 72% 64%, 79% 100%, 50% 82%, 17% 100%, 25% 64%, 0 39%, 37% 33%);
+}
+.aura-TimeStop {
+  box-shadow: inset 0 0 12px #60efff;
+  background: #519cff50;
+}
+.aura-TimeStop::after,
+.aura-Silence::after {
+  content: '';
+  position: absolute;
+  right: 4%;
+  bottom: 4%;
+  height: 38%;
+  aspect-ratio: 1;
+  background: #172147d9;
+  color: #8ce9ff;
+  border: 2px solid;
+  border-radius: 50%;
+}
+.aura-TimeStop::after {
+  background:
+    linear-gradient(currentColor 0 0) 50% 20% / 10% 40%,
+    linear-gradient(currentColor 0 0) 73% 50% / 35% 10%,
+    #172147d9;
+  background-repeat: no-repeat;
+}
+.aura-Silence::after {
+  color: #ff92d2;
+  background: linear-gradient(45deg, transparent 43%, currentColor 44% 56%, transparent 57%), #251332df;
+}
+
+/* Let the real width of each unit determine the badge density. */
+#field .combatant {
+  container: fighter / size;
+}
+#field .fighter-info {
+  container-type: inline-size;
+}
+#field .conditions {
+  display: flex;
+  gap: 3px;
+  margin-top: 3px;
+}
+#field .rival .conditions {
+  justify-content: flex-end;
+}
+#field .conditions:empty,
+#field .out :is(.aura, .conditions) {
+  display: none;
+}
+#field .condition {
+  display: inline-flex;
+  gap: 3px;
+  align-items: center;
+  padding: 1px 5px;
+  font:
+    500 12px/1.3 Kanit,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+  background: #080e23e6;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+#field .condition span {
+  font-size: inherit;
+}
+.condition svg,
+.fx-sigil svg {
+  width: 1.16em;
+  height: 1.16em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.fx-sigil {
+  padding: 0.18em;
+  font-size: clamp(22px, 7vmin, 44px);
+  border-radius: 50%;
+  box-shadow:
+    inset 0 0 0 2px,
+    0 0 15px;
+  background: #0b1026e6;
+}
+.fx-sigil svg {
+  display: block;
+}
+.fx-ember {
+  width: 19px;
+  height: 32px;
+}
+.fx-bubble {
+  width: 15px;
+  height: 15px;
+  box-shadow: 0 0 9px;
+}
+@container (max-width: 335px) {
+  #field .conditions:has(:nth-child(4)) .condition span {
+    display: none;
+  }
+}
+@container (max-width: 245px) {
+  #field .conditions:has(:nth-child(3)) .condition span {
+    display: none;
+  }
+}
+@container (max-width: 176px) {
+  #field .conditions:has(:nth-child(2)) .condition span {
+    display: none;
+  }
+  #field .condition {
+    padding-inline: 3px;
+    font-size: 11px;
+    gap: 2px;
+  }
+  #field .conditions:has(:nth-child(4)) .condition {
+    padding-inline: 0;
+    border: 0;
+    gap: 0;
+  }
+}
+@container (max-width: 91px) {
+  #field .condition span {
+    display: none;
+  }
+  #field .conditions {
+    gap: 1px;
+  }
+  #field .condition {
+    padding: 0 2px;
+    font-size: 10px;
+    gap: 0;
+  }
+}
+@container fighter (max-height: 87px) {
+  #field .fighter-info:has(.condition) small {
+    display: none;
+  }
+}
+@container fighter (max-height: 57px) {
+  #field .fighter-info:has(.condition) .hp {
+    display: none;
+  }
+  #field .conditions {
+    margin-top: 1px;
+  }
+  #field .condition {
+    font-size: 10px;
+    padding-block: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .aura-fire > i {
+    animation: flame 0.56s ease-in-out infinite alternate;
+  }
+  .aura-venom > i,
+  .aura-ward > i {
+    animation: rise 1.5s ease-out infinite;
+  }
+  .aura-curse > i {
+    animation: rise 1.5s linear infinite;
+    top: 0;
+  }
+  .aura-Stun > i {
+    animation: dazed 1s ease-in-out infinite alternate;
+  }
+  .aura-TimeStop::after {
+    animation: stopped 1s ease-in-out infinite alternate;
+  }
+  @keyframes flame {
+    from {
+      transform: skew(-9deg) scaleY(0.6);
+    }
+    to {
+      transform: skew(12deg) scaleY(1.15);
+    }
+  }
+  @keyframes rise {
+    from {
+      transform: translateY(40%) scale(0.3);
+      opacity: 0;
+    }
+    30%,
+    65% {
+      opacity: 1;
+    }
+    to {
+      transform: translateY(-420%) scale(0.8);
+      opacity: 0;
+    }
+  }
+  @keyframes dazed {
+    from {
+      transform: translate(-28%, -15%) rotate(-20deg);
+    }
+    to {
+      transform: translate(28%, 36%) rotate(35deg);
+    }
+  }
+  @keyframes stopped {
+    to {
+      transform: rotate(18deg);
+    }
+  }
+}

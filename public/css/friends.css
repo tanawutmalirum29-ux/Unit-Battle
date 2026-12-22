@@ -1,0 +1,242 @@
+/* Friends */
+:where([data-social='friends']) .friends-tab-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  margin-left: 5px;
+  border-radius: 999px;
+  background: #e53e3e;
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 800;
+}
+:where([data-social='friends']) .friend-name-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+:where([data-social='friends']) .friend-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 6px;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+:where([data-social='friends']) .friend-row:last-child {
+  border-bottom: none;
+}
+:where([data-social='friends']) .friend-name {
+  font-weight: 700;
+}
+:where([data-social='friends']) .friend-id {
+  font-family: monospace;
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: 0.5px;
+}
+:where([data-social='friends']) .friend-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+:where([data-social='friends']) .friend-actions button {
+  font-size: 12.5px;
+  padding: 6px 10px;
+}
+:where([data-social='friends']) .friend-status-pill {
+  font-size: 12px;
+  color: var(--muted);
+}
+:where([data-social='friends']) .friend-empty,
+:where([data-social='friends']) .friend-hint {
+  color: var(--muted);
+  font-size: 13px;
+  padding: 8px 4px;
+}
+:where([data-social='friends']) #friendsLoggedOutMsg {
+  color: var(--muted);
+  font-size: 14px;
+}
+:where([data-social='friends']) .accept-btn {
+  background: linear-gradient(135deg, #1f7a3d, #124d26);
+  border: 1px solid rgba(74, 222, 128, 0.4);
+  color: #d7ffe4;
+}
+:where([data-social='friends']) .accept-btn:hover {
+  background: linear-gradient(135deg, #249149, #155c2d);
+}
+:where([data-social='friends']) .reject-btn,
+:where([data-social='friends']) .remove-friend-btn,
+:where([data-social='friends']) .cancel-request-btn {
+  background: linear-gradient(135deg, #7a1c1c, #4d0f0f);
+  border: 1px solid rgba(255, 77, 100, 0.4);
+  color: #ffd5d5;
+}
+:where([data-social='friends']) .reject-btn:hover,
+:where([data-social='friends']) .remove-friend-btn:hover,
+:where([data-social='friends']) .cancel-request-btn:hover {
+  background: linear-gradient(135deg, #9c2424, #601313);
+}
+:where([data-social='friends']) .view-profile-btn {
+  background: linear-gradient(135deg, #1f5f7a, #12394d);
+  border: 1px solid rgba(96, 165, 250, 0.4);
+  color: #dcefff;
+}
+:where([data-social='friends']) .view-profile-btn:hover {
+  background: linear-gradient(135deg, #24799c, #155067);
+}
+:where([data-social='friends']) #friendRequestBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  margin-left: 6px;
+  border-radius: 999px;
+  background: #e53e3e;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+}
+:where([data-social='friends']) .helper-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border);
+  font-size: 13px;
+}
+:where([data-social='friends']) .helper-card .helper-name {
+  font-weight: 700;
+}
+:where([data-social='friends']) .helper-card .helper-stats {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 2px;
+}
+:where([data-social='friends']) .helper-none {
+  color: var(--muted);
+  font-size: 13px;
+  padding: 8px 4px;
+}
+:where([data-social='friends']) .set-helper-btn,
+:where([data-social='friends']) .change-helper-btn {
+  background: linear-gradient(135deg, #1f5f7a, #12394d);
+  border: 1px solid rgba(96, 165, 250, 0.4);
+  color: #dcefff;
+}
+:where([data-social='friends']) .set-helper-btn:hover,
+:where([data-social='friends']) .change-helper-btn:hover {
+  background: linear-gradient(135deg, #24799c, #155067);
+}
+:where([data-social='friends']) .borrow-btn {
+  background: linear-gradient(135deg, #1f7a3d, #124d26);
+  border: 1px solid rgba(74, 222, 128, 0.4);
+  color: #d7ffe4;
+}
+:where([data-social='friends']) .borrow-btn:hover {
+  background: linear-gradient(135deg, #249149, #155c2d);
+}
+:where([data-social='friends']) .borrow-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  background: rgba(255, 255, 255, 0.06);
+  border-color: var(--border);
+  color: var(--muted);
+}
+:where([data-social='friends']) .friend-helper-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 6px;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+:where([data-social='friends']) .friend-helper-row:last-child {
+  border-bottom: none;
+}
+:where([data-social='friends']) .friend-helper-info {
+  flex: 1;
+  min-width: 0;
+}
+:where([data-social='friends']) .friend-helper-preview {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 3px;
+  line-height: 1.5;
+}
+:where([data-social='friends']) .cooldown-pill {
+  font-size: 12px;
+  color: var(--muted);
+}
+:where([data-social='friends']) .helper-picker-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 999;
+}
+:where([data-social='friends']) .helper-picker-overlay.open {
+  display: flex;
+}
+:where([data-social='friends']) .helper-picker-sheet {
+  background: var(--bg-1, #101730);
+  width: 100%;
+  max-width: 520px;
+  max-height: 75vh;
+  overflow-y: auto;
+  border-radius: 16px 16px 0 0;
+  padding: 14px;
+  border: 1px solid var(--border);
+}
+:where([data-social='friends']) .helper-picker-sheet h3 {
+  margin: 0 0 10px;
+}
+:where([data-social='friends']) .helper-pick-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 10px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border);
+}
+:where([data-social='friends']) .helper-pick-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+:where([data-social='friends']) .helper-pick-close {
+  width: 100%;
+  margin-top: 6px;
+}
+
+#social .friends-tab-btn {
+  position: relative;
+}
+
+#social .helper-rarity {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.helper-card .unit-thumb,
+.helper-pick-item .unit-thumb {
+  float: left;
+  margin-right: 10px;
+}

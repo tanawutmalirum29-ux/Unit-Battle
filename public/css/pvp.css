@@ -1,0 +1,385 @@
+/* Pvp */
+:where([data-social='pvp']) .season-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  margin-bottom: 12px;
+  background: linear-gradient(135deg, rgba(91, 110, 245, 0.16), rgba(68, 80, 217, 0.08));
+  border: 1px solid var(--border);
+}
+:where([data-social='pvp']) .season-banner-title {
+  font-weight: 800;
+  font-size: 15px;
+}
+:where([data-social='pvp']) .season-banner-sub {
+  color: var(--muted);
+  font-size: 12.5px;
+  margin-top: 2px;
+}
+:where([data-social='pvp']) .season-status-pill {
+  font-size: 11px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+:where([data-social='pvp']) .status-active {
+  background: rgba(74, 222, 128, 0.18);
+  color: #4ade80;
+}
+:where([data-social='pvp']) .status-upcoming {
+  background: rgba(244, 185, 66, 0.18);
+  color: #f4b942;
+}
+:where([data-social='pvp']) .status-ended {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--muted);
+}
+
+:where([data-social='pvp']) .rank-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  border-radius: 14px;
+  margin-bottom: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border);
+}
+:where([data-social='pvp']) .rank-icon {
+  font-size: 40px;
+  line-height: 1;
+}
+:where([data-social='pvp']) .rank-name {
+  font-weight: 800;
+  font-size: 17px;
+}
+:where([data-social='pvp']) .rank-sub {
+  color: var(--muted);
+  font-size: 12.5px;
+  margin-top: 2px;
+}
+:where([data-social='pvp']) .rank-stats {
+  display: flex;
+  gap: 14px;
+  margin-top: 8px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+:where([data-social='pvp']) .rank-stats b {
+  color: var(--text);
+}
+
+:where([data-social='pvp']) .ticket-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+  font-size: 13px;
+}
+:where([data-social='pvp']) .ticket-dots {
+  display: flex;
+  gap: 4px;
+}
+:where([data-social='pvp']) .ticket-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+}
+:where([data-social='pvp']) .ticket-dot.filled {
+  background: #5b6ef5;
+}
+
+:where([data-social='pvp']) .opp-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  margin-bottom: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border);
+}
+:where([data-social='pvp']) .opp-info {
+  flex: 1;
+  min-width: 0;
+}
+:where([data-social='pvp']) .opp-name {
+  font-weight: 700;
+  font-size: 14px;
+}
+:where([data-social='pvp']) .opp-meta {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 2px;
+}
+:where([data-social='pvp']) .opp-actions {
+  flex: 0 0 auto;
+}
+
+:where([data-social='pvp']) .deck-pick-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(102px, 1fr));
+  gap: 8px;
+  margin: 10px 0;
+  justify-items: center;
+}
+:where([data-social='pvp']) .pick-card {
+  width: 102px;
+  height: auto;
+  overflow: hidden;
+  padding: 8px 6px;
+  border-radius: 10px;
+  text-align: center;
+  cursor: pointer;
+  border: 1.5px solid var(--border);
+  background: var(--panel, #141a2c);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+}
+:where([data-social='pvp']) .pick-card.selected {
+  border-color: #5b6ef5;
+  box-shadow: 0 0 0 2px rgba(91, 110, 245, 0.35);
+}
+:where([data-social='pvp']) .pick-card-name {
+  font-weight: 700;
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+:where([data-social='pvp']) .pick-card-stars {
+  font-size: 10px;
+  margin-top: 2px;
+}
+:where([data-social='pvp']) .pick-order-badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #5b6ef5;
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+:where([data-social='pvp']) .lb-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 6px;
+  border-bottom: 1px solid var(--border);
+  font-size: 13.5px;
+}
+:where([data-social='pvp']) .lb-row.me {
+  background: rgba(91, 110, 245, 0.08);
+  border-radius: 8px;
+}
+:where([data-social='pvp']) .lb-rank {
+  width: 34px;
+  text-align: center;
+  font-weight: 800;
+  color: var(--muted);
+}
+:where([data-social='pvp']) .lb-name {
+  flex: 1;
+  font-weight: 700;
+}
+:where([data-social='pvp']) .lb-rating {
+  font-weight: 800;
+}
+
+:where([data-social='pvp']) .hist-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 6px;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+:where([data-social='pvp']) .hist-win {
+  color: #4ade80;
+  font-weight: 800;
+}
+:where([data-social='pvp']) .hist-lose {
+  color: #f87171;
+  font-weight: 800;
+}
+:where([data-social='pvp']) .hist-delta {
+  font-weight: 700;
+}
+:where([data-social='pvp']) .empty-hint {
+  color: var(--muted);
+  font-size: 13px;
+  padding: 10px 4px;
+}
+
+:where([data-social='pvp']) .battle-log {
+  max-height: 260px;
+  overflow-y: auto;
+  font-size: 12.5px;
+  line-height: 1.7;
+  padding: 10px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px solid var(--border);
+  margin-top: 8px;
+}
+:where([data-social='pvp']) .battle-log .r-hdr {
+  color: var(--accent-2);
+  font-weight: 700;
+  margin-top: 6px;
+}
+
+:where([data-social='pvp']) .status-frozen {
+  background: rgba(248, 113, 113, 0.18);
+  color: #f87171;
+}
+:where([data-social='pvp']) .freeze-notice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  margin-bottom: 12px;
+  background: rgba(248, 113, 113, 0.1);
+  border: 1px solid rgba(248, 113, 113, 0.3);
+  color: #f87171;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+:where([data-social='pvp']) #seasonSummaryOverlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(4, 6, 10, 0.78);
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 95;
+}
+:where([data-social='pvp']) #seasonSummaryOverlay.open {
+  display: flex;
+}
+:where([data-social='pvp']) .ss-modal {
+  width: 100%;
+  max-width: 380px;
+  text-align: center;
+}
+:where([data-social='pvp']) .ss-icon {
+  font-size: 44px;
+  line-height: 1;
+}
+:where([data-social='pvp']) .ss-title {
+  font-weight: 800;
+  font-size: 18px;
+  margin-top: 6px;
+}
+:where([data-social='pvp']) .ss-sub {
+  color: var(--muted);
+  font-size: 12.5px;
+  margin-top: 4px;
+}
+:where([data-social='pvp']) .ss-block {
+  text-align: left;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-top: 14px;
+}
+:where([data-social='pvp']) .ss-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  padding: 4px 0;
+}
+:where([data-social='pvp']) .ss-row span:first-child {
+  color: var(--muted);
+}
+:where([data-social='pvp']) .ss-newseason {
+  margin-top: 10px;
+  font-size: 12.5px;
+  color: var(--accent-2);
+}
+
+#social .pvp-info {
+  flex: 1;
+  min-width: 0;
+}
+#social .pvp-hint {
+  color: var(--muted);
+  font-size: 13px;
+}
+#social :is(#opponentsList, #saveDefenseBtn, #attackResult, #closeAttackResultBtn, #ssAckBtn) {
+  margin-top: 10px;
+}
+#social .opp-icon {
+  font-size: 26px;
+}
+#social .lb-icon {
+  font-size: 20px;
+}
+
+#social .pick-card {
+  border-radius: 10px;
+  padding: 5px;
+  cursor: pointer;
+}
+
+.pick-card .unit-thumb {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1/1;
+  display: block;
+  margin-bottom: 5px;
+}
+
+#social .deck-pick-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(135px, 100%), 1fr));
+  gap: 12px;
+  justify-items: stretch;
+}
+#social .pick-card {
+  width: auto;
+  height: auto;
+  min-width: 0;
+  gap: 3px;
+  padding: 7px;
+  justify-content: start;
+}
+#social .pick-card-name {
+  font-size: 14px;
+  line-height: 1.5;
+}
+#social .pick-card-stars {
+  font-size: 12px;
+}
+#social .pick-order-badge {
+  top: 8px;
+  right: 8px;
+  border-radius: 4px;
+  color: #402506;
+  background: var(--gold);
+  width: 24px;
+  height: 24px;
+  font-size: 15px;
+}
+#social .pick-card.selected {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 1px #ffca4a;
+}

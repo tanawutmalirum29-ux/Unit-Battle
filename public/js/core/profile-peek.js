@@ -1,82 +1,14 @@
-// File: public/js/core/profile-peek.js
-// js/core/profile-peek.js — "ส่องโปรไฟล์" (peek at another player's profile)
-// + report action. Opened from the friends list / guild member list via
-// ProfilePeek.open(playerId). Shows the same kind of info the account panel
-// shows for yourself (avatar+frame, equipped badges, stage/pvp/guild stats)
-// but read-only, and WITHOUT anything private/economy-related (money, bag,
-// deck, equip bag) — see GET /api/players/:id/profile on the server.
-//
-// Depends on: api.js, ui-popup.js (optional, for nicer confirm/alert — falls
-// back to window.alert/confirm if not loaded). Include this script AFTER
-// account-panel.js on any page that wants it (friends.html, guild.html) —
-// doesn't actually require it at runtime, just keeps load order predictable.
-
+// Public profiles opened from the friends and guild views.
 (function () {
   "use strict";
   if (window.ProfilePeek) return;
 
   const REASON_LABELS_FALLBACK = { other: "อื่นๆ" };
   let _reasons = null; // cached catalog from GET /api/players/report-reasons
+  let requestId = 0;
   let _currentProfile = null;
   let _selectedReason = null;
 
-  function injectStyles() {
-    if (document.getElementById("profilePeekStyles")) return;
-    const style = document.createElement("style");
-    style.id = "profilePeekStyles";
-    style.textContent = `
-.pp-overlay{ position:fixed; inset:0; z-index:9600; display:flex; align-items:flex-end; justify-content:center;
-  background:rgba(3,6,12,.72); padding:0 0 max(56px, env(safe-area-inset-bottom)); opacity:0; pointer-events:none;
-  transition:opacity .15s ease; box-sizing:border-box; }
-.pp-overlay.open{ opacity:1; pointer-events:auto; }
-.pp-sheet{ width:100%; max-width:480px; max-height:82vh; background:var(--panel-bg,#0e1526); border:1px solid var(--border);
-  border-radius:18px 18px 0 0; padding:0 0 20px; box-shadow:0 -8px 40px rgba(0,0,0,.6); display:flex; flex-direction:column;
-  transform:translateY(12px); transition:transform .18s ease; color:var(--text,#eef1fa); overflow-y:auto; box-sizing:border-box; }
-.pp-overlay.open .pp-sheet{ transform:translateY(0); }
-.pp-handle{ width:36px; height:4px; border-radius:2px; background:var(--border); margin:10px auto 0; flex-shrink:0; }
-.pp-header{ display:flex; align-items:center; justify-content:space-between; padding:10px 16px 0; flex-shrink:0; }
-.pp-header h3{ margin:0; font-size:16px; display:flex; align-items:center; gap:6px; }
-.pp-close{ width:30px; height:30px; padding:0; border-radius:50%; font-size:14px; background:rgba(255,255,255,.06);
-  border:1px solid var(--border); color:var(--text); flex-shrink:0; }
-.pp-body{ padding:14px 16px 0; }
-.pp-profile-card{ display:flex; align-items:center; gap:12px; padding-bottom:12px; border-bottom:1px solid var(--border); margin-bottom:12px; }
-.pp-avatar-ring{ flex:0 0 auto; width:64px; height:64px; border-radius:50%; display:flex; align-items:center; justify-content:center;
-  font-size:30px; background:radial-gradient(circle at 35% 30%, #1c2740, #0b1120); border:2px solid var(--accent);
-  box-shadow:0 0 12px rgba(91,110,245,.4); }
-.pp-avatar-ring.rarity-Rare{ border-color:var(--c-rare); box-shadow:0 0 14px rgba(61,139,255,.55); }
-.pp-avatar-ring.rarity-Epic{ border-color:var(--c-epic); box-shadow:0 0 14px rgba(178,107,255,.55); }
-.pp-avatar-ring.rarity-Legendary{ border-color:var(--c-legend); box-shadow:0 0 16px rgba(255,180,61,.6); }
-.pp-avatar-ring.rarity-Mythical{ border-color:var(--c-mythical); box-shadow:0 0 16px rgba(255,79,180,.6); }
-.pp-name{ font-size:17px; font-weight:800; display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
-.pp-id{ font-family:monospace; color:var(--muted); font-size:12px; margin-top:2px; }
-.pp-frame-name{ font-size:12px; color:var(--muted); margin-top:2px; }
-.pp-badges{ display:flex; flex-wrap:wrap; gap:5px; margin-top:6px; }
-.pp-badge-tag{ font-size:11px; padding:3px 7px; border-radius:999px; background:rgba(255,255,255,.06); border:1px solid var(--border); }
-.pp-badge-tag.rarity-Rare{ border-color:var(--c-rare); }
-.pp-badge-tag.rarity-Epic{ border-color:var(--c-epic); }
-.pp-badge-tag.rarity-Legendary{ border-color:var(--c-legend); }
-.pp-badge-tag.rarity-Mythical{ border-color:var(--c-mythical); }
-.pp-section{ margin-bottom:14px; }
-.pp-section h4{ margin:0 0 6px; font-size:13px; color:var(--muted); display:flex; align-items:center; gap:6px; }
-.pp-row{ display:flex; justify-content:space-between; padding:7px 2px; border-bottom:1px solid var(--border); font-size:13.5px; gap:10px; }
-.pp-row:last-child{ border-bottom:none; }
-.pp-row .value{ font-weight:700; text-align:right; }
-.pp-actions{ display:flex; gap:8px; padding:6px 0 2px; }
-.pp-report-btn{ flex:1; background:linear-gradient(135deg,#7a1c1c,#4d0f0f); border:1px solid rgba(255,77,100,.4); color:#ffd5d5; }
-.pp-report-btn:hover{ background:linear-gradient(135deg,#9c2424,#601313); }
-.pp-report-btn:disabled{ opacity:.5; cursor:not-allowed; }
-.pp-empty{ color:var(--muted); font-size:13px; padding:8px 4px; text-align:center; }
-/* ---- report reason sheet ---- */
-.pp-reason-list{ display:flex; flex-direction:column; gap:6px; margin:4px 0 8px; }
-.pp-reason-opt{ display:flex; align-items:center; gap:8px; padding:9px 10px; border-radius:10px; background:rgba(255,255,255,.04);
-  border:1px solid var(--border); cursor:pointer; font-size:13.5px; }
-.pp-reason-opt input{ margin:0; }
-.pp-reason-opt.selected{ border-color:var(--accent); background:rgba(91,110,245,.1); }
-#ppReportDetails{ width:100%; min-height:64px; margin-top:2px; resize:vertical; font-family:inherit; box-sizing:border-box; }
-.pp-report-hint{ color:var(--muted); font-size:12px; margin:2px 0 8px; }
-    `;
-    document.head.appendChild(style);
-  }
 
   function tierRarityClass(tier) {
     return tier >= 4 ? "rarity-Mythical" : tier === 3 ? "rarity-Legendary" : tier === 2 ? "rarity-Epic" : "rarity-Rare";
@@ -117,18 +49,7 @@
     overlay.className = "pp-overlay";
     overlay.setAttribute("role", "dialog");
     overlay.setAttribute("aria-modal", "true");
-    overlay.innerHTML = `
-      <div class="pp-sheet">
-        <div class="pp-handle"></div>
-        <div class="pp-header">
-          <h3><span class=gicon-user></span> โปรไฟล์ผู้เล่น</h3>
-          <button class="pp-close" id="ppCloseBtn" title="ปิด"><span class=gicon-close></span></button>
-        </div>
-        <div class="pp-body" id="ppBody">
-          <p class="pp-empty">กำลังโหลด…</p>
-        </div>
-      </div>
-    `;
+    overlay.append(document.getElementById("ppOverlay-view").content.cloneNode(true));
     document.body.appendChild(overlay);
     overlay.addEventListener("click", (e) => { if (e.target === overlay) close(); });
     document.getElementById("ppCloseBtn").addEventListener("click", close);
@@ -138,24 +59,7 @@
     reasonOverlay.className = "pp-overlay";
     reasonOverlay.setAttribute("role", "dialog");
     reasonOverlay.setAttribute("aria-modal", "true");
-    reasonOverlay.innerHTML = `
-      <div class="pp-sheet">
-        <div class="pp-handle"></div>
-        <div class="pp-header">
-          <h3><span class=gicon-warning></span> รายงานผู้เล่น</h3>
-          <button class="pp-close" id="ppReasonCloseBtn" title="ปิด"><span class=gicon-close></span></button>
-        </div>
-        <div class="pp-body">
-          <p class="pp-report-hint" id="ppReasonTargetHint"></p>
-          <div class="pp-reason-list" id="ppReasonList"></div>
-          <textarea id="ppReportDetails" maxlength="500" placeholder="รายละเอียดเพิ่มเติม (ไม่บังคับ)"></textarea>
-          <div class="pp-actions">
-            <button type="button" class="pp-report-btn" id="ppSubmitReportBtn"><span class=gicon-warning></span> ส่งรายงาน</button>
-          </div>
-          <p class="pp-report-hint">ผู้ถูกรายงานจะไม่เห็นว่าใครเป็นคนรายงาน — ทีมงานจะตรวจสอบและดำเนินการหากพบว่าผิดจริง</p>
-        </div>
-      </div>
-    `;
+    reasonOverlay.append(document.getElementById("ppReasonOverlay-view").content.cloneNode(true));
     document.body.appendChild(reasonOverlay);
     reasonOverlay.addEventListener("click", (e) => { if (e.target === reasonOverlay) closeReasonSheet(); });
     document.getElementById("ppReasonCloseBtn").addEventListener("click", closeReasonSheet);
@@ -163,7 +67,6 @@
   }
 
   function ensureBuilt() {
-    injectStyles();
     if (!document.getElementById("ppOverlay")) buildOverlay();
   }
 
@@ -247,7 +150,9 @@
     document.getElementById("ppOverlay").classList.add("open");
     document.body.style.overflow = "hidden";
 
+    const id = ++requestId;
     const profile = await GameAPI.fetchPlayerProfile(playerId);
+    if (id !== requestId) return;
     if (!profile || profile.error) {
       document.getElementById("ppBody").innerHTML = `<p class="pp-empty">${escapeHtml(profile?.error || "โหลดโปรไฟล์ไม่สำเร็จ")}</p>`;
       return;
@@ -257,6 +162,9 @@
   }
 
   function close() {
+    requestId++;
+    _currentProfile = null;
+    closeReasonSheet();
     const overlay = document.getElementById("ppOverlay");
     if (overlay) overlay.classList.remove("open");
     document.body.style.overflow = "";
@@ -265,7 +173,9 @@
   // ------------------------------------------------------------------ report sheet
   async function openReasonSheet() {
     if (!_currentProfile) return;
+    const selected = _currentProfile;
     if (!_reasons) _reasons = await GameAPI.fetchReportReasons();
+    if (_currentProfile !== selected) return;
     _selectedReason = null;
 
     document.getElementById("ppReasonTargetHint").textContent = `กำลังรายงาน: ${_currentProfile.username}`;

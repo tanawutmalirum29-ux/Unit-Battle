@@ -62,6 +62,8 @@ test('player screens fit, reject scroll and pinch, and page through long lists',
   t.after(() => browser.close());
   const page = await browser.newPage({ isMobile: true, hasTouch: true, serviceWorkers: 'block' });
   page.setDefaultTimeout(10000);
+  // Keep the browser navigation timeout separate from UI interaction checks.
+  page.setDefaultNavigationTimeout(30000);
   const errors = [];
   page.on('dialog', async (dialog) => {
     errors.push('native ' + dialog.type());
@@ -136,14 +138,66 @@ test('player screens fit, reject scroll and pinch, and page through long lists',
     await page.locator('#shade [data-close]').tap();
   });
 
-  await t.test('roster, summons, shop, catalog and social pages', async () => {
-    for (const path of ['deck', 'upgrade', 'equip', 'GACHA', 'GACHAE', 'shop', 'friends', 'guild', 'pvp', 'codex']) {
-      await page.goto(worker.root + '/pages/' + path + '.html');
-      await page.waitForSelector('.collection, .banners, #social .tabs');
+  await t.test('all player screens fit and share one document, header and inventory', async () => {
+    await frame(page, sizes[0]);
+    await page.goto(worker.root + '/pages/deck.html');
+    await page.waitForSelector('#collection');
+    const header = await page.locator('#mast').elementHandle();
+    const loads = [];
+    const track = request => {
+      if (['document', 'stylesheet', 'script'].includes(request.resourceType()) ||
+          request.url().endsWith('/economy/state')) loads.push(request.url());
+    };
+    page.on('request', track);
+    const checkSizes = async () => {
       for (const size of sizes) {
         await frame(page, size);
         await checkScreen(page);
       }
+      await frame(page, sizes[0]);
+    };
+    const visit = async (path, selector) => {
+      await page.locator(`a[href="${path}.html"]:visible`).first().tap();
+      await page.waitForURL('**/pages/' + path + '.html');
+      await page.waitForSelector(selector);
+      await checkSizes();
+    };
+    try {
+      await checkSizes();
+      await visit('upgrade', '#collection');
+      await visit('upgradeskills', '#collection');
+      await visit('equip', '#collection');
+      await visit('GACHA', '.banners');
+      await visit('GACHAE', '.banners');
+      await visit('shop', '.bazaar');
+      await page.locator('[data-do=social]').tap();
+      await visit('friends', '#friendsList');
+      await visit('guild', '#guildNoneView');
+      await visit('pvp', '#seasonTitle');
+      await page.goBack();
+      await page.waitForSelector('#guildNoneView');
+      await page.goForward();
+      await page.waitForSelector('#seasonTitle');
+      await visit('game', '.preparation');
+      for (const [mode, art] of [['boss', 'boss'], ['inf', 'tower'], ['normal', 'valley']]) {
+        await page.locator(`a[href="game.html?mode=${mode}"]`).tap();
+        await page.waitForSelector('.scene.' + art);
+      }
+      await page.locator('[data-do=account]').tap();
+      await page.waitForSelector('#acctpOverlay.open');
+      assert.equal(await page.locator('#acctMoney').textContent(), await page.locator('#balance').textContent());
+      assert.equal(await page.locator('#acctTeamGrid .acct-team-chip').count(), 4);
+      assert.equal(await page.locator('#acctAvatarGrid .acct-avatar-option').count(), 0);
+      await page.locator('#acctAvatarRing').tap();
+      await page.waitForSelector('#acctAvatarGrid .acct-avatar-option');
+      await page.locator('#acctCosmeticsCloseBtn').tap();
+      await page.locator('#acctpCloseBtn').tap();
+      await visit('pvp', '#seasonTitle');
+      await visit('codex', '.codex-list');
+      assert.ok(await header.evaluate(el => el === document.getElementById('mast')));
+      assert.deepEqual(loads, []);
+    } finally {
+      page.off('request', track);
     }
   });
 
@@ -337,6 +391,54 @@ test('player screens fit, reject scroll and pinch, and page through long lists',
     assert.equal(await firstBar.evaluate(el => el.isConnected), true);
     await page.waitForSelector('.result .end-actions', { timeout: 45000 });
     await checkScreen(page);
+  });
+  await t.test('tower portraits stay fixed through replay, status changes and results', async () => {
+    await frame(page, [390, 844]);
+    await page.goto(worker.root + '/pages/inf.html');
+    await page.waitForSelector('.scene.tower');
+    await page.evaluate(() => {
+      const player = { name: 'อัศวิน', instanceId: 'hero', hp: 100, maxHp: 100, class: 'Tank' };
+      const foe = { ...player, name: 'Mage Lv1', class: 'Mage', instanceId: 'mage', isEnemy: true };
+      const burn = { type: 'Burn', turns: 2 };
+      const poison = { type: 'Poison', turns: 1 };
+      const ward = { type: 'DefenseBuff', turns: 2 };
+      const start = { battleId: 'test', playerTeam: [player], enemyTeam: [foe] };
+      GameAPI.battleStart = async () => start;
+      // Reconcile a real card between rounds, then leave the second response
+      // pending while we inspect badges and change the viewport.
+      let round = 0;
+      GameAPI.battleTurn = async () => {
+        if (++round === 1) return {
+          ...start, round,
+          playerTeam: [{ ...player, hp: 89, statusEffects: [burn, poison, ward] }],
+          actions: [
+            { type: 'debuff', targetId: 'hero', status: 'Burn', statusEffects: [burn] },
+            { type: 'burn', targetId: 'hero', hp: 89, value: 11 },
+          ],
+        };
+        return new Promise(resolve => {
+          window.finishReplay = () => resolve({
+            ...start, round, finished: true, win: false,
+            actions: [{ type: 'buff', status: 'Cleanse', statusEffects: [ward], targetId: 'hero' }],
+            damageStats: { mage: { name: foe.name, isEnemy: true, dealt: 11, taken: 0 } },
+          });
+        });
+      };
+    });
+    await page.locator('[data-do=fight]').tap();
+    const image = page.locator('.rival .portrait');
+    const src = await image.getAttribute('src');
+    assert.match(src, /\/(?:e200|moon-mage|dusk-mage)\.webp$/);
+    await page.waitForFunction(() => !!window.finishReplay);
+    assert.equal(await image.getAttribute('src'), src);
+    assert.equal(await page.locator('.ally .condition').count(), 3);
+    assert.equal(await page.locator('.ally :is(.aura-fire,.aura-venom,.aura-ward)').count(), 3);
+    assert.equal(await page.locator('.ally .hp').textContent(), '89 / 100');
+    await frame(page, [667, 320]);
+    await checkScreen(page);
+    await page.evaluate(() => window.finishReplay());
+    await page.waitForSelector('.result .bad .portrait');
+    assert.equal(await page.locator('.result .bad .portrait').getAttribute('src'), src);
   });
   assert.deepEqual(errors, []);
 });

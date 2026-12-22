@@ -6,7 +6,7 @@ const vm = require('node:vm');
 const { CHARACTER_DB, getCharacterStats } = require('../public/js/data/character-data');
 const { GACHA_POOLS } = require('../public/js/data/gacha-data');
 const { EQUIP_GACHA_POOLS } = require('../public/js/data/equip-gacha-pools');
-const { UNIT_ART, ZONES } = require('../public/js/data/portraits');
+const { UNIT_ART, ZONES, TOWER_ART } = require('../public/js/data/portraits');
 const { STAGES } = require('../public/stages/n-stages');
 const { BOSSES } = require('../public/js/modes/BOSS/bossmap');
 const { STAGE1_FIXED_STATS } = require('../public/js/shared/inf-data');
@@ -55,6 +55,22 @@ test('All 500 stages, tower roles and four bosses resolve to artwork', () => {
   assert.notEqual(UNIT_ART['Dragon (boss)'], UNIT_ART.Dragon);
 });
 
+test('Each tower role and its summon have the original portrait and two exclusive variants', () => {
+  const variants = new Set();
+  for (const role of [...Object.keys(STAGE1_FIXED_STATS), 'Summoned Golem']) {
+    const [original, ...extra] = TOWER_ART[role];
+    assert.equal(original, UNIT_ART[role]);
+    assert.equal(extra.length, 2);
+    for (const code of extra) {
+      assert.ok(!variants.has(code));
+      variants.add(code);
+      const buf = readFileSync(asset('img/units/' + code + '.webp'));
+      assert.equal(buf.toString('ascii', 8, 12), 'WEBP', code);
+      assert.equal(buf.readUInt32LE(4) + 8, buf.length, code);
+    }
+  }
+});
+
 test('The welcome team contains four distinct valid level-one units', () => {
   assert.equal(starter.length, 4);
   assert.equal(new Set(starter).size, 4);
@@ -87,20 +103,18 @@ test('Legacy team migration and account-specific team slots survive signing back
   }
 });
 
-test('Local resources exist on each main screen and in the install manifest', () => {
-  for (const name of ['game', 'friends', 'guild', 'pvp']) {
-    const file = asset('pages/' + name + '.html');
-    const html = readFileSync(file, 'utf8');
-    for (const [, src] of html.matchAll(/<(?:script|link)\b[^>]*?\b(?:src|href)="([^"]+)"/g)) {
-      if (!src.startsWith('/') && !src.startsWith('..')) continue;
-      assert.ok(
-        existsSync(
-          path.resolve(src.startsWith('/') ? asset('') : path.dirname(file), src.replace(/^\//, '')),
-        ),
-        src,
-      );
-    }
+test('One player shell loads one script and one stylesheet plus the install manifest', () => {
+  const html = readFileSync(asset('pages/game.html'), 'utf8');
+  assert.doesNotMatch(html, /<style\b|\s(?:onclick|style)=|<script(?![^>]* src=)/);
+  assert.equal(html.match(/<script\b/g).length, 1);
+  assert.equal(html.match(/rel="stylesheet"/g).length, 1);
+  for (const screen of ['friends', 'guild', 'pvp']) {
+    assert.ok(html.includes(`<template id="${screen}-view">`));
   }
+  for (const [, src] of html.matchAll(/<(?:script|link)\b[^>]*?\b(?:src|href)="(\/[^"]+)"/g)) {
+    assert.ok(existsSync(asset(src.slice(1))), src);
+  }
+  assert.doesNotMatch(readFileSync(asset('dist/game.css'), 'utf8'), /@import/);
   for (const { src } of require('../public/manifest.json').icons)
     assert.ok(existsSync(asset(src.slice(1))), src);
 });
@@ -142,4 +156,32 @@ test('battle feedback uses damage after shields, real recovery and poison ticks'
     ['buff', 0, 100], ['absorb', 0, 100], ['hit', 19, 81],
     ['heal', 19, 100], ['debuff', 0, 100], ['poison', 7, 93],
   ]);
+});
+
+test('Replay reports control triggers, resistance, and a consumed mirror in order', async () => {
+  const { addStatusEffect, applyStatusEffects, applyDamage, endRoundAll } = require('../battle/engine');
+  const unit = { name: 'A', hp: 100, atk: 12 };
+  const attacker = { name: 'B', hp: 100 };
+  const events = [];
+  const ctx = {
+    actor: attacker, log() {},
+    effect(type, source, target, value, status) { events.push([type, status]); },
+  };
+  addStatusEffect(unit, { type: 'TimeStop', turns: 1 }, ctx);
+  applyStatusEffects(unit, ctx);
+  assert.ok(!unit.skipTurn);
+  endRoundAll([unit], ctx);
+  applyStatusEffects(unit, ctx);
+  assert.ok(unit.skipTurn);
+  endRoundAll([unit], ctx);
+  addStatusEffect(unit, { type: 'DebuffResist', turns: 2 }, ctx);
+  addStatusEffect(unit, { type: 'Burn', turns: 2, damage: 10 }, ctx);
+  addStatusEffect(unit, { type: 'Mirror', turns: 2 }, ctx);
+  await applyDamage(attacker, unit, 4, ctx);
+  assert.deepEqual(events, [
+    ['debuff', 'TimeStop'], ['trigger', 'TimeStop'], ['buff', 'DebuffResist'],
+    ['resist', undefined], ['buff', 'Mirror'], ['hit', undefined],
+    ['trigger', 'Mirror'], ['hit', undefined],
+  ]);
+  assert.deepEqual(unit.statusEffects.map(e => e.type), ['DebuffResist']);
 });

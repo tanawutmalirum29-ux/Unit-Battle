@@ -1,0 +1,174 @@
+/* Roster, collection and inventory */
+#app .heading {
+  margin: 4px 0;
+}
+.heading span,
+.heading small {
+  color: #c8d6f8;
+}
+.heading b {
+  color: var(--gold);
+}
+.quick {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+}
+.quick .row button {
+  flex: 1;
+}
+#app .quick p {
+  margin: 0;
+}
+.shift {
+  display: flex;
+  align-items: center;
+  border-radius: 7px;
+  border: 1px solid #344b79;
+  background: #141f3c;
+  margin-top: 7px;
+}
+#app .shift button {
+  font-size: 14px;
+  min-width: 30px;
+  color: #cbdcff;
+  min-height: 34px;
+  flex: 1;
+}
+#app .shift button:nth-child(2) {
+  white-space: nowrap;
+  flex: 2;
+}
+#app .shift button:not(:nth-child(2)) {
+  font: 600 21px sans-serif;
+  color: #7cb9ff;
+}
+.filters {
+  margin: 16px 0;
+}
+.filters input {
+  flex: 1;
+  min-width: 50px;
+}
+.filters input::placeholder {
+  color: #9daed0;
+}
+.filters :is(select,.game-choice) {
+  min-width: 128px;
+}
+.box > .filters:first-child {
+  margin-top: 0;
+}
+.collection {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(162px, 100%), 1fr));
+  gap: 15px;
+}
+#app .collection .unit {
+  padding-bottom: 11px;
+  background: #101a33;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--tier) 47%, #172040);
+  box-shadow: 0 3px 0 #0d162d;
+  gap: 4px;
+}
+#app .collection .unit .image {
+  border-radius: 0;
+  box-shadow: none;
+  border: 0;
+  border-bottom: 2px solid var(--tier);
+  aspect-ratio: 1.15;
+}
+.collection .unit strong {
+  margin-top: 5px;
+  line-height: 1.35;
+  font-size: 15px;
+}
+.collection .unit .rarity {
+  font-size: 14px;
+}
+.stats {
+  color: #eff5ff;
+  gap: 8px;
+  font-size: 14px;
+  flex-wrap: wrap;
+}
+.stats > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.stats .pix {
+  width: 18px;
+  height: 18px;
+}
+.collection .stats {
+  font-size: 12px;
+  gap: 5px;
+  justify-content: center;
+}
+.collection .stats .pix {
+  width: 15px;
+  height: 15px;
+}
+.gear-grid,
+.inventory {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr));
+  gap: 10px;
+  margin: 14px 0;
+}
+.gear-row,
+.check,
+.inventory > div {
+  border-radius: 8px;
+  background: #121b36;
+  border: 1px solid #35496f;
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.gear-row > div,
+.check > span:first-of-type,
+.banners button > div {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+  overflow-wrap: anywhere;
+}
+.gear-row .pix {
+  width: 44px;
+  height: 44px;
+}
+.gear-row + .gear-row,
+.check + .check {
+  margin-top: 6px;
+}
+.gear-grid .gear-row {
+  margin: 0;
+}
+.check {
+  cursor: pointer;
+}
+.check:hover {
+  background: #1f3057;
+}
+.check .portrait,
+.check > .pix {
+  width: 46px;
+  height: 46px;
+  border-radius: 6px;
+}
+#shade .inventory {
+  grid-template-columns: 1fr 1fr;
+}
+.inventory > div {
+  font-size: 14px;
+  flex-wrap: wrap;
+}
+.inventory .amount {
+  min-width: 44px;
+}

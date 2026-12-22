@@ -1,0 +1,382 @@
+/* Guild */
+:where([data-social='guild']) .row-name-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+:where([data-social='guild']) .guild-card {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border);
+  margin-bottom: 10px;
+}
+:where([data-social='guild']) .guild-emblem {
+  font-size: 34px;
+  line-height: 1;
+}
+:where([data-social='guild']) .guild-card-info {
+  flex: 1;
+  min-width: 0;
+}
+:where([data-social='guild']) .guild-card-name {
+  font-weight: 800;
+  font-size: 16px;
+}
+:where([data-social='guild']) .guild-card-tag {
+  color: var(--accent-2);
+  font-size: 12px;
+  font-weight: 700;
+  margin-left: 6px;
+}
+:where([data-social='guild']) .guild-card-meta {
+  color: var(--muted);
+  font-size: 12.5px;
+  margin-top: 3px;
+  line-height: 1.6;
+}
+:where([data-social='guild']) .guild-card-desc {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 6px;
+  white-space: pre-wrap;
+}
+:where([data-social='guild']) .guild-card-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+:where([data-social='guild']) .row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 6px;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+:where([data-social='guild']) .row:last-child {
+  border-bottom: none;
+}
+:where([data-social='guild']) .row-name {
+  font-weight: 700;
+}
+:where([data-social='guild']) .row-sub {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 2px;
+}
+:where([data-social='guild']) .row-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+:where([data-social='guild']) .row-actions button {
+  font-size: 12.5px;
+  padding: 6px 10px;
+}
+:where([data-social='guild']) .empty-hint {
+  color: var(--muted);
+  font-size: 13px;
+  padding: 8px 4px;
+}
+
+:where([data-social='guild']) .role-pill {
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-weight: 700;
+  margin-left: 6px;
+}
+:where([data-social='guild']) .role-leader {
+  background: rgba(250, 204, 21, 0.18);
+  color: #facc15;
+}
+:where([data-social='guild']) .role-officer {
+  background: rgba(96, 165, 250, 0.18);
+  color: #60a5fa;
+}
+:where([data-social='guild']) .role-member {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--muted);
+}
+:where([data-social='guild']) .rank-pill {
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-weight: 700;
+  margin-left: 6px;
+  background: rgba(167, 139, 250, 0.18);
+  color: #a78bfa;
+  border: 1px solid rgba(167, 139, 250, 0.35);
+}
+
+:where([data-social='guild']) .rank-card {
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border);
+  margin-bottom: 10px;
+}
+:where([data-social='guild']) .rank-card-name {
+  font-weight: 800;
+  font-size: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+:where([data-social='guild']) .rank-card-meta {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 2px;
+}
+:where([data-social='guild']) .rank-perm-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 8px;
+}
+:where([data-social='guild']) .rank-perm-chip {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(47, 226, 216, 0.12);
+  color: var(--accent-2);
+  border: 1px solid rgba(47, 226, 216, 0.3);
+}
+:where([data-social='guild']) .rank-perm-chip.off {
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--muted);
+  border-color: var(--border);
+  text-decoration: line-through;
+}
+:where([data-social='guild']) .rank-card-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+}
+:where([data-social='guild']) .perm-check-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+:where([data-social='guild']) .perm-check-list label {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12.5px;
+}
+:where([data-social='guild']) .perm-check-list input {
+  width: auto;
+  margin-top: 2px;
+}
+
+:where([data-social='guild']) .accept-btn {
+  background: linear-gradient(135deg, #1f7a3d, #124d26);
+  border: 1px solid rgba(74, 222, 128, 0.4);
+  color: #d7ffe4;
+}
+:where([data-social='guild']) .accept-btn:hover {
+  background: linear-gradient(135deg, #249149, #155c2d);
+}
+:where([data-social='guild']) .danger-btn {
+  background: linear-gradient(135deg, #7a1c1c, #4d0f0f);
+  border: 1px solid rgba(255, 77, 100, 0.4);
+  color: #ffd5d5;
+}
+:where([data-social='guild']) .danger-btn:hover {
+  background: linear-gradient(135deg, #9c2424, #601313);
+}
+
+:where([data-social='guild']) .hp-bar-outer {
+  width: 100%;
+  height: 18px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+:where([data-social='guild']) .hp-bar-inner {
+  height: 100%;
+  background: linear-gradient(90deg, #e53e3e, #f4b942);
+  transition: width 0.3s ease;
+}
+:where([data-social='guild']) .hp-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+:where([data-social='guild']) .exp-bar-outer {
+  width: 100%;
+  height: 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  margin-top: 6px;
+}
+:where([data-social='guild']) .exp-bar-inner {
+  height: 100%;
+  background: linear-gradient(90deg, #2fe2d8, #5b6ef5);
+  transition: width 0.3s ease;
+}
+:where([data-social='guild']) .level-badge {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 800;
+  color: #facc15;
+  background: rgba(250, 204, 21, 0.15);
+  padding: 2px 8px;
+  border-radius: 999px;
+  margin-left: 6px;
+}
+:where([data-social='guild']) .shop-item-lock {
+  color: #f4b942;
+  font-size: 11px;
+  margin-bottom: 6px;
+}
+
+:where([data-social='guild']) .shop-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+@media (min-width: 420px) {
+  #social .shop-grid {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+}
+:where([data-social='guild']) .shop-item {
+  padding: 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border);
+  text-align: center;
+}
+:where([data-social='guild']) .shop-item-name {
+  font-size: 12.5px;
+  font-weight: 700;
+  min-height: 32px;
+}
+:where([data-social='guild']) .shop-item-cost {
+  color: var(--accent-2);
+  font-size: 13px;
+  margin: 4px 0;
+}
+:where([data-social='guild']) .shop-item-left {
+  color: var(--muted);
+  font-size: 11px;
+  margin-bottom: 6px;
+}
+:where([data-social='guild']) .shop-item button {
+  width: 100%;
+  font-size: 12px;
+  padding: 6px;
+}
+
+:where([data-social='guild']) .chat-box {
+  height: 320px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px;
+  background: rgba(0, 0, 0, 0.15);
+  margin-bottom: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+:where([data-social='guild']) .chat-msg {
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+:where([data-social='guild']) .chat-msg .who {
+  font-weight: 700;
+  color: var(--accent-2);
+}
+:where([data-social='guild']) .chat-msg .when {
+  color: var(--muted);
+  font-size: 10.5px;
+  margin-left: 4px;
+}
+:where([data-social='guild']) .chat-input-row {
+  display: flex;
+  gap: 8px;
+}
+:where([data-social='guild']) .chat-input-row input {
+  flex: 1;
+}
+
+:where([data-social='guild']) .form-field {
+  margin-bottom: 10px;
+}
+:where([data-social='guild']) .form-field label {
+  display: block;
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+:where([data-social='guild']) .emblem-picker {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+:where([data-social='guild']) .emblem-opt {
+  font-size: 22px;
+  padding: 6px 9px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.04);
+  cursor: pointer;
+}
+:where([data-social='guild']) .emblem-opt.sel {
+  background: linear-gradient(135deg, var(--accent), #4450d9);
+}
+:where([data-social='guild']) .join-mode-opt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  margin-bottom: 4px;
+}
+
+:where([data-social='guild']) #guildLoggedOutMsg {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+#social #createTagInput {
+  text-transform: uppercase;
+}
+#social .contribution {
+  color: var(--accent-2);
+}
+
+@media (min-width: 900px) {
+  #guildNoneView:not([hidden]) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    align-items: start;
+  }
+  #myInvitesPanel,
+  #myAppsPanel {
+    grid-column: 1/-1;
+  }
+}
+
+#social .form-field input[type='text'] {
+  width: 100%;
+}

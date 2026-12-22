@@ -58,9 +58,9 @@ export const drops = (obj) =>
     .filter(([, v]) => v > 0)
     .map(([k, v]) => resource(k, v))
     .join('');
-export function portrait(unit, cls = '') {
+export function portrait(unit, cls = '', art) {
   const name = unit.name || unit;
-  const code =
+  const code = art ||
     UNIT_ART[name === 'Dragon' && unit.isEnemy ? 'Dragon (boss)' : name] ||
     UNIT_ART[unit.class || name.split(' Lv')[0]];
   if (!code) return icon('helmet', cls);
@@ -308,11 +308,11 @@ export function headerAction(action, id) {
   if (action === 'social') {
     modal(
       'สังคม',
-      `<div class="social-links"><a href="friends.html">${icon('friends')} เพื่อนและผู้ช่วย</a>
-      <a href="guild.html">${icon('castle')} กิลด์</a><a href="pvp.html">${icon('trophy')} สมรภูมิ PvP</a>
+      `<div class="social-links"><a data-screen href="friends.html">${icon('friends')} เพื่อนและผู้ช่วย</a>
+      <a data-screen href="guild.html">${icon('castle')} กิลด์</a><a data-screen href="pvp.html">${icon('trophy')} สมรภูมิ PvP</a>
       <button data-do="ranking">${icon('crown')} อันดับการต่อสู้</button></div>`,
     );
-  } else if (action === 'account' && guard()) AccountPanel.open();
+  } else if (action === 'account' && guard() && state.initialized) AccountPanel.open(state);
   else if (action === 'quests' && guard()) window.openDaily();
   else if (action === 'mail' && guard()) window.openMail();
   else if (action === 'inventory')

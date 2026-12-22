@@ -1,0 +1,163 @@
+/* Arena */
+.fighting #mast,
+.fighting #navigation {
+  display: none !important;
+}
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 14px 20px;
+}
+#round {
+  color: var(--gold);
+}
+#damage {
+  margin-right: auto;
+}
+#app .speed button {
+  min-width: 43px;
+  padding: 5px 12px;
+  font-size: 16px;
+}
+.field {
+  display: grid;
+  grid-template-columns: 1fr 8% 1fr;
+  border-radius: 16px;
+  align-items: center;
+  padding: 22px 4%;
+  background:
+    linear-gradient(#0614357a, #061435c4),
+    var(--art) center/cover;
+  border: 1px solid #5673a1;
+}
+.field > div {
+  display: grid;
+  gap: 11px;
+  min-width: 0;
+}
+.field .rival h2 {
+  justify-content: end;
+}
+.field h2 {
+  text-shadow: 0 2px 5px black;
+}
+.vs {
+  text-align: center;
+  font-size: 28px;
+  color: var(--gold);
+  text-shadow: 0 4px #482632;
+  font-style: italic;
+}
+.combatant {
+  display: flex;
+  position: relative;
+  gap: 12px;
+  align-items: center;
+  min-width: 0;
+  background: #111e3beb;
+  border: 1px solid #6398d4;
+  border-radius: 10px;
+  padding: 7px 14px 7px 7px;
+  box-shadow: 0 3px 10px #08142c7a;
+}
+.combatant .portrait {
+  width: clamp(55px, 7vw, 85px);
+  border-radius: 6px;
+}
+.combatant > div {
+  min-width: 0;
+  flex: 1;
+}
+.combatant b,
+.combatant small {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: 500;
+}
+.combatant span {
+  font-size: 14px;
+}
+.combatant.out {
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+.combatant .health {
+  background: #050c1d;
+  border-radius: 8px;
+  height: 10px;
+  overflow: hidden;
+  margin-top: 4px;
+}
+.combatant .health i {
+  background: linear-gradient(#66f1ab, #20bd82);
+  height: 100%;
+  display: block;
+}
+.rival .health i {
+  background: linear-gradient(#ff9782, #ec5065);
+}
+.rival .combatant {
+  flex-direction: row-reverse;
+  text-align: right;
+  border-color: #d48288;
+  padding: 7px 7px 7px 14px;
+  background: #301e36eb;
+}
+#combat-log {
+  min-height: 80px;
+  max-height: 145px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  font-size: 14px;
+  color: #bac9ee;
+  margin-top: 6px;
+}
+.good {
+  color: #7be6c2;
+}
+.bad {
+  color: #ff9b99;
+}
+.result {
+  max-width: 700px;
+  width: 100%;
+  margin: auto;
+  text-align: center;
+}
+.result > .pix {
+  display: block;
+  margin: 4px auto 15px;
+  width: 78px;
+  height: 78px;
+}
+.result h1,
+.result .row {
+  justify-content: center;
+  color: var(--gold);
+  margin: 12px auto !important;
+}
+.result table .portrait {
+  display: inline-block;
+  width: 34px;
+  border-radius: 5px;
+  vertical-align: middle;
+  margin-right: 7px;
+}
+.end-actions .btn {
+  flex: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+body.fighting #navigation { display: none !important; }

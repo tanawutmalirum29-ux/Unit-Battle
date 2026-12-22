@@ -17,24 +17,35 @@ import {
   toast,
 } from './shared.js';
 
-import { delay, playAction, statuses } from './effects.js';
+import { delay, playAction } from './effects.js';
+import { aura, badges } from './statuses.js';
 let speed = Math.min(4, Math.max(1, Number(localStorage.getItem('speedMul')) || 1));
-function squad(list) {
+function battlePortrait(f, unit, id = unit.instanceId) {
+  if (s.mode !== 'inf' || !unit.isEnemy) return portrait(unit);
+  const options = TOWER_ART[unit.class || unit.name];
+  if (!f.art.has(id) && options) {
+    f.art.set(id, options[Math.floor(Math.random() * options.length)]);
+  }
+  return portrait(unit, '', f.art.get(id));
+}
+
+function squad(f, list) {
   return list
     .map((u) => {
       const hp = Math.max(0, u.hp);
-      const fx = (u.statusEffects || []).map((x) => esc(statuses[x.type] || x.type)).join(' · ');
+      const effects = hp > 0 ? u.statusEffects || [] : [];
       return `<div class="combatant ${hp === 0 ? 'out' : ''}" data-unit="${esc(u.instanceId)}" data-entry="${esc(u.instanceId)}" data-role="${esc(u.class)}" data-max="${u.maxHp}">
-      ${portrait(u)}<div><b>${esc(u.name)}</b><div class="health"><i style="width:${Math.min(100, (hp * 100) / u.maxHp)}%"></i></div>
+      <span class="fighter-art">${battlePortrait(f, u)}<span class="aura" aria-hidden="true">${aura(effects)}</span></span>
+      <div class="fighter-info"><b>${esc(u.name)}</b><div class="health"><i style="width:${Math.min(100, (hp * 100) / u.maxHp)}%"></i></div>
       <span class="hp">${fmt(hp)} / ${fmt(u.maxHp)}</span><small>${esc(u.skill)} ${u.cooldown > 0 ? ' · ' + u.cooldown : ''}</small>
-      ${fx ? `<small class="effect">${fx}</small>` : ''}</div></div>`;
+      <span class="conditions">${badges(effects)}</span></div></div>`;
     })
     .join('');
 }
 function board(f, reply) {
   const area = $('#field');
-  GameUpdates.patch(area, `<div class="ally"><h2>${icon('shield')} ทีมของฉัน</h2>${squad(reply.playerTeam)}</div>
-    <strong class="vs">VS</strong><div class="rival"><h2>${icon('dragon')} ศัตรู</h2>${squad(reply.enemyTeam)}</div>`);
+  GameUpdates.patch(area, `<div class="ally"><h2>${icon('shield')} ทีมของฉัน</h2>${squad(f, reply.playerTeam)}</div>
+    <strong class="vs">VS</strong><div class="rival"><h2>${icon('dragon')} ศัตรู</h2>${squad(f, reply.enemyTeam)}</div>`);
   $('#round').textContent = `เทิร์น ${reply.round || 1}`;
   if (s.mode === 'boss' || s.mode === 'guildboss')
     $('#damage').textContent = 'ดาเมจ ' + fmt(reply.bossDamageDealt);
@@ -48,6 +59,7 @@ function title(f) {
   }[s.mode];
 }
 function arena(f, reply) {
+  f.art = new Map();
   document.body.classList.add('fighting');
   app.innerHTML = `<div class="controls box"><h2>${title(f)}</h2><span id="round"></span><b id="damage"></b>
     <div class="row speed">${[1, 2, 3, 4].map((n) => `<button class="btn ${n === speed ? 'gold' : ''}" data-do="speed" data-id="${n}">×${n}</button>`).join('')}</div>
@@ -84,7 +96,7 @@ async function replay(f, reply) {
       while (i + 1 < actions.length) {
         const next = actions[i + 1];
         if (next.skill !== action.skill || next.attackerId !== action.attackerId ||
-            next.type !== action.type || group.some(e => e.targetId === next.targetId)) break;
+            next.type !== action.type || next.status !== action.status || group.some(e => e.targetId === next.targetId)) break;
         group.push(next);
         i++;
       }
@@ -112,15 +124,15 @@ function finish(f, outcome) {
   const won = outcome === 'win',
     next = won && s.mode === 'normal' && s.stage < Object.keys(STAGES).length;
   const caption = won ? 'ชัยชนะ!' : outcome === 'stop' ? 'ถอนตัวแล้ว' : 'พ่ายแพ้';
-  const rows = Object.values(f.damage).sort((a, b) => b.dealt - a.dealt);
+  const rows = Object.entries(f.damage).sort(([, a], [, b]) => b.dealt - a.dealt);
   app.innerHTML = `<section class="box result ${won ? 'won' : ''}">
     ${icon(won ? 'trophy' : 'helmet')}<small>${title(f)}</small><h1>${caption}</h1>
     <div class="row">${f.money ? coin(f.money) : ''}${drops(f.drops)}
       ${s.mode === 'guildboss' ? 'ดาเมจที่ทำได้ ' + fmt(f.guildDamage) + (f.guildLevel ? ' · กิลด์เลเวล ' + f.guildLevel : '') : ''}</div>
     <div class="row end-actions"><button class="btn" data-do="lobby">กลับหน้าต่อสู้</button>
-      ${s.mode !== 'guildboss' ? `<button class="btn gold" data-do="${next ? 'next' : 'fight'}">${icon('battle')} ${next ? 'ด่านถัดไป' : 'สู้อีกครั้ง'}</button>` : '<a class="btn gold" href="guild.html">กลับกิลด์</a>'}</div>
+      ${s.mode !== 'guildboss' ? `<button class="btn gold" data-do="${next ? 'next' : 'fight'}">${icon('battle')} ${next ? 'ด่านถัดไป' : 'สู้อีกครั้ง'}</button>` : '<a class="btn gold" data-screen href="guild.html?tab=boss">กลับกิลด์</a>'}</div>
     <table><thead><tr><th>ตัวละคร</th><th>ทำดาเมจ</th><th>ได้รับ</th></tr></thead>
-      <tbody>${rows.map((u) => `<tr><td class="${u.isEnemy ? 'bad' : 'good'}">${portrait(u)} ${esc(u.name)}</td><td>${fmt(u.dealt)}</td><td>${fmt(u.taken)}</td></tr>`).join('')}</tbody></table>
+      <tbody>${rows.map(([id, u]) => `<tr><td class="${u.isEnemy ? 'bad' : 'good'}">${battlePortrait(f, u, id)} ${esc(u.name)}</td><td>${fmt(u.dealt)}</td><td>${fmt(u.taken)}</td></tr>`).join('')}</tbody></table>
   </section>`;
   if (next) s.stage++;
   if (s.mode === 'guildboss') GameAPI.guildBossStatus().then((b) => (s.guild = b));

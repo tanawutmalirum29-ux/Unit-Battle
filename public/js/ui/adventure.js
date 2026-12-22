@@ -31,7 +31,7 @@ const choices = [
 ];
 const lastStage = Object.keys(STAGES).length;
 const modeBar = () => `<nav class="modes" aria-label="โหมดการต่อสู้">
-  ${choices.map(([id, pic, label]) => `<a class="${s.mode === id ? 'on' : ''}" href="${id === 'pvp' ? 'pvp.html' : 'game.html?mode=' + id}" ${id !== 'pvp' ? 'data-screen' : ''}>${icon(pic)}${label}</a>`).join('')}</nav>`;
+  ${choices.map(([id, pic, label]) => `<a class="${s.mode === id ? 'on' : ''}" href="${id === 'pvp' ? 'pvp.html' : 'game.html?mode=' + id}" data-screen>${icon(pic)}${label}</a>`).join('')}</nav>`;
 
 export function party(editable = false) {
   const cards = team();
@@ -113,11 +113,11 @@ function guild() {
     title: b?.bossName || 'บอสกิลด์',
     label: 'ศึกกิลด์',
     subtitle: '<p>ร่วมมือกันโจมตีบอสประจำสัปดาห์</p>',
-    extra: '<a class="btn map" href="guild.html">กลับกิลด์</a>',
+    extra: '<a class="btn map" data-screen href="guild.html?tab=boss">กลับกิลด์</a>',
     disabled: !b || b.defeated || !b.attacksLeftToday,
     panel: `<h2>${icon('dragon')} บอสกิลด์</h2>${
       !b
-        ? '<p>เข้าร่วมกิลด์เพื่อสู้กับบอส</p>'
+        ? (b === undefined ? '<p>กำลังโหลดบอสกิลด์…</p>' : '<p>เข้าร่วมกิลด์เพื่อสู้กับบอส</p>')
         : `<h3>HP ${fmt(b.currentHp)} / ${fmt(b.maxHp)}</h3><progress value="${b.currentHp}" max="${b.maxHp}"></progress>
       <p>${b.defeated ? 'ปราบบอสแล้ว รอรอบถัดไป' : `วันนี้โจมตีได้อีก ${b.attacksLeftToday} ครั้ง`}</p>`
     }`,

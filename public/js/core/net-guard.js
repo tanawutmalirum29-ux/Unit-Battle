@@ -25,35 +25,7 @@ const NetGuard = (() => {
 
   function ensureOverlay() {
     if (overlayEl) return overlayEl;
-    const el = document.createElement("div");
-    el.id = "net-guard-overlay";
-    el.setAttribute("aria-live", "polite");
-    el.style.cssText = [
-      "position:fixed", "inset:0", "z-index:2147483647",
-      "display:none", "align-items:center", "justify-content:center",
-      "flex-direction:column", "gap:14px",
-      "background:rgba(7,10,16,0.94)", "backdrop-filter:blur(3px)",
-      "color:#eef1fa", "font-family:inherit", "text-align:center",
-      "padding:24px", "pointer-events:auto",
-    ].join(";");
-    el.innerHTML = `
-      <div style="width:44px;height:44px;border-radius:50%;
-        border:3px solid rgba(255,255,255,.18); border-top-color:#5aa9ff;
-        animation:net-guard-spin 0.9s linear infinite;"></div>
-      <div style="font-size:17px;font-weight:600;">ขาดการเชื่อมต่อเซิร์ฟเวอร์</div>
-      <div style="font-size:13.5px;opacity:.75;max-width:320px;line-height:1.5;">
-        เกมนี้ต้องเล่นออนไลน์เท่านั้น กรุณาตรวจสอบอินเทอร์เน็ตของคุณ
-        ระบบกำลังพยายามเชื่อมต่อใหม่ให้อัตโนมัติ...
-      </div>
-      <div id="net-guard-retry-note" style="font-size:12px;opacity:.5;"></div>
-      <button id="net-guard-retry-btn" style="margin-top:6px;padding:9px 22px;border-radius:10px;
-        border:1px solid rgba(255,255,255,.18); background:rgba(255,255,255,.06); color:#eef1fa;
-        font-size:13.5px; cursor:pointer;">ลองใหม่ตอนนี้</button>
-      <style>
-        @keyframes net-guard-spin { to { transform: rotate(360deg); } }
-      </style>
-    `;
-    document.documentElement.appendChild(el);
+    const el = document.getElementById("net-guard-overlay");
     overlayEl = el;
     retryCountEl = el.querySelector("#net-guard-retry-note");
     el.querySelector("#net-guard-retry-btn").addEventListener("click", () => {
@@ -66,13 +38,13 @@ const NetGuard = (() => {
 
   function showOverlay() {
     const el = ensureOverlay();
-    el.style.display = "flex";
+    el.hidden = false;
     document.body && document.body.classList.add("net-guard-locked");
   }
 
   function hideOverlay() {
     if (!overlayEl) return;
-    overlayEl.style.display = "none";
+    overlayEl.hidden = true;
     document.body && document.body.classList.remove("net-guard-locked");
   }
 

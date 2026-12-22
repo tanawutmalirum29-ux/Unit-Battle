@@ -90,9 +90,35 @@ npm start
 
 ชุดทดสอบ HTTP ครอบคลุมหน้าหลัก ลิงก์เดิม ไฟล์ภาพ เซสชันผู้ดูแล การผูกบัญชี การเปิดและเปลี่ยนซีซัน PvP พร้อมกัน การเปลี่ยนรอบร้านค้า การสุ่ม อัปเกรด รางวัล และการต่อสู้จริง
 
-## จุดแก้ไขหลัก
+## แก้หน้าจอเกม
 
-- [หน้าต่างเกม](public/pages/game.html) ใช้ [โมดูลหน้าจอ](public/js/ui) และ [สไตล์หลัก](public/css/realm.css) ร่วมกัน URL เดิมของหน้าทีม อุปกรณ์ ร้านค้า และสุ่มยังเปิดได้
+[game.html](public/pages/game.html) เป็น HTML ไฟล์เดียวสำหรับผู้เล่น ดูโครงหลักที่ `#app` และค้นหา `<template>` ด้วยชื่อในตาราง หน้าต่อสู้และรายการที่ขึ้นกับข้อมูลผู้เล่นจะสร้างจากโมดูล JS ของหน้านั้น
+
+| หน้าจอหรือส่วนที่จะแก้ | JavaScript | CSS |
+| --- | --- | --- |
+| เมนูหลัก การเปลี่ยนหน้า และข้อมูลผู้เล่น | [app.js](public/js/ui/app.js) และ [shared.js](public/js/ui/shared.js) | [realm.css](public/css/realm.css) |
+| ผจญภัย หอคอย ล่าบอส และทีมก่อนออกรบ | [adventure.js](public/js/ui/adventure.js) | [adventure.css](public/css/adventure.css) |
+| สนามต่อสู้ เล่นเหตุการณ์ทีละจังหวะ และสรุปผล | [combat.js](public/js/ui/combat.js) | [combat.css](public/css/combat.css) |
+| เอฟเฟกต์โจมตี ตัวเลขดาเมจ และการฟื้นพลัง | [effects.js](public/js/ui/effects.js) | [effects.css](public/css/effects.css) |
+| ชื่อ ไอคอน สี และจำนวนเทิร์นของบัฟและดีบัฟ | [statuses.js](public/js/ui/statuses.js) | [statuses.css](public/css/statuses.css) |
+| จัดทีม อัปเกรดตัวละครและสกิล อุปกรณ์ และสมุดภาพ | [roster.js](public/js/ui/roster.js) | [roster.css](public/css/roster.css) |
+| ร้านค้า สุ่มตัวละคร และสุ่มอุปกรณ์ | [market.js](public/js/ui/market.js) | [market.css](public/css/market.css) |
+| เมนูสังคมและการหยุดตัวจับเวลาเมื่อออกจากหน้า | [social.js](public/js/ui/social.js) | [social.css](public/css/social.css) |
+| เพื่อนและผู้ช่วย `#friends-view` | [friends.js](public/js/ui/friends.js) | [friends.css](public/css/friends.css) |
+| กิลด์ `#guild-view` | [guild.js](public/js/ui/guild.js) | [guild.css](public/css/guild.css) |
+| PvP `#pvp-view` | [pvp.js](public/js/ui/pvp.js) | [pvp.css](public/css/pvp.css) |
+| เข้าสู่ระบบ `#login-view` และบัญชี `#acctpOverlay` | [auth-ui.js](public/js/core/auth-ui.js) และ [account-panel.js](public/js/core/account-panel.js) | [auth-ui.css](public/css/auth-ui.css) และ [account-panel.css](public/css/account-panel.css) |
+| ภารกิจ `#daily-view` และจดหมาย `#mail-view` | [daily-fab.js](public/js/core/daily-fab.js) และ [mail-fab.js](public/js/core/mail-fab.js) | [daily-fab.css](public/css/daily-fab.css) และ [mail-fab.css](public/css/mail-fab.css) |
+| ขนาดจอ การหมุนเครื่อง และแบ่งหน้ารายการ | [pages.js](public/js/ui/pages.js) และ [viewport.js](public/js/core/viewport.js) | [viewport.css](public/css/viewport.css) |
+
+- เพิ่มลิงก์ภายในเกมด้วย `data-screen` เพื่อสลับหน้าและใช้ปุ่มย้อนกลับได้ในเอกสารเดิม ทั้ง Node.js และ Worker อ่าน [page-routes.js](page-routes.js) เพื่อให้ลิงก์เดิม เช่น `/pages/guild.html?tab=boss` เปิดตรงหน้าที่ต้องการได้ เครื่องมือแอดมินกับหน้าตรวจไอคอนแยกจากเกมผู้เล่น
+- [player.css](public/css/player.css) รวมรายชื่อสไตล์ที่ใช้งานจริง และ [build-client.mjs](scripts/build-client.mjs) รวมสคริปต์ที่ใช้ร่วมกับเซิร์ฟเวอร์และโมดูลจาก `app.js` เมื่อรัน `npm ci`, `npm start`, `npm run dev` หรือ Wrangler จะสร้าง `public/dist/game.css` และ `public/dist/game.js` ให้อัตโนมัติ
+- ระหว่างเปิดเซิร์ฟเวอร์ Node.js หลังแก้ต้นฉบับ CSS หรือ JS ให้รัน `npm run build:client` แล้วรีเฟรชเพื่อทดสอบ ไฟล์ใน `public/dist/` จะถูกสร้างทับทุกครั้ง
+- สถานะมาจาก [engine.js](battle/engine.js) ผ่าน [routes/battle.js](routes/battle.js) การ์ดจะแสดงจำนวนเทิร์น หรือพลังป้องกันที่เหลือสำหรับโล่ ผู้เล่นที่ตั้งค่าลดการเคลื่อนไหวยังเห็นไอคอนและตัวเลขได้
+- เพิ่มภาพศัตรูหอคอยที่ `TOWER_ART` ใน [portraits.js](public/js/data/portraits.js) และใส่ WebP ใน [img/units](public/img/units) เกมสุ่มแยกตามตัวเมื่อเข้าชั้นและเก็บภาพเดิมจนจบการต่อสู้ ภาพไม่มีผลต่อสกิลหรือค่าสถานะ
+
+## ข้อมูลเกม
+
 - [ภาพตัวละคร](public/js/data/portraits.js) และ [ภาพอุปกรณ์](public/js/data/equipment-art.js) จับคู่ตามชื่อในฐานข้อมูล รูป WebP อยู่ใน [public/img](public/img)
 - [ทีมเริ่มต้น](public/js/shared/starter.js) และ [สูตรค่าสถานะ](public/js/shared/battle-math.js) ใช้ร่วมกันทั้งหน้าเกมและเซิร์ฟเวอร์
 - [ระบบต่อสู้](battle) และ [API](routes) ใช้ [SQLite](db/worker.sql) หรือ [PostgreSQL](db/schema.sql)

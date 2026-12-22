@@ -484,9 +484,19 @@ const ZONES = [
   "หุบเขาสุริยะ",
   "บัลลังก์เทพจุติ"
 ];
-if (typeof module !== "undefined") module.exports = { UNIT_ART, ZONES };
+// Cosmetic only. The combat view retains the chosen key for this instance.
+const TOWER_ROLES = [
+  'Tank', 'Warrior', 'Healer', 'Rogue', 'Summoner', 'Trickster',
+  'Assassin', 'CC', 'Bomb', 'Mage', 'Helper', 'Summoned Golem',
+];
+const TOWER_ART = Object.fromEntries(TOWER_ROLES.map(role => {
+  const key = role === 'Summoned Golem' ? 'golem' : role.toLowerCase();
+  return [role, [UNIT_ART[role], 'dusk-' + key, 'moon-' + key]];
+}));
 
-// Used by the profile, friends, PvP and mailbox views outside the game shell.
+if (typeof module !== "undefined") module.exports = { UNIT_ART, ZONES, TOWER_ART };
+
+// Shared by profiles, friends, PvP and the mailbox.
 function unitThumbnail(card) {
   const code = UNIT_ART[card?.name];
   if (!Object.hasOwn(UNIT_ART, card?.name)) return '';
