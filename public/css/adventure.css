@@ -399,11 +399,32 @@
 .chapters button {
   flex: 1;
 }
-.stages {
-  max-height: 58dvh;
-  overflow-y: auto;
-  overscroll-behavior: contain;
+#shade .adventure-map .dialog-body {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+  overflow: hidden;
 }
+#shade .adventure-map .dialog-body > :not(.stages) { flex: none; }
+#shade .adventure-map .stages {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden auto;
+  overscroll-behavior: none;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 4px;
+}
+#shade .adventure-map .stages * { touch-action: pan-y; }
+#shade .adventure-map .stages::-webkit-scrollbar { width: 5px; }
+#shade .adventure-map .stages::-webkit-scrollbar-thumb { background: #617fad; border-radius: 4px; }
+@media (max-width: 445px) {
+  #shade .adventure-map .stage-row { flex-wrap: wrap; gap: 6px; }
+  #shade .adventure-map .stage-row > div { flex: 1 0 100%; justify-content: space-between; gap: 3px; }
+}
+
 .stage-row {
   display: flex;
   align-items: center;

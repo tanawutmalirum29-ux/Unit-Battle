@@ -843,11 +843,17 @@ body.fighting { --foot: 0px; }
 #app .scout p { margin-block: 0; }
 #app .scout .game-choice { width: 100%; }
 #app .modes, .tabs { gap: min(1.5vw, 12px); }
+/* A press begun in landscape must not carry a translated link into the fixed portrait bar. */
+#navigation > :is(a,button) {
+  transform: none !important;
+  transition: filter .16s, background-color .16s;
+}
+#navigation > :is(a,button):active:not(:disabled) { filter: brightness(1.2); }
 #app .scene p { margin-block: 6px; }
 @media (max-width: 930px) {
   :root { --foot: clamp(50px, 8dvh, 70px); --head: clamp(46px, 7.2dvh, 65px); }
   #navigation { height: calc(var(--foot) + var(--safe-y)); }
-  #navigation > * { height: var(--foot); gap: 2px; padding-block: 2px; }
+  #navigation > * { height: var(--foot); min-width: 0; gap: 2px; padding-block: 2px; }
   #navigation .pix { width: min(4.1dvh, 29px); height: min(4.1dvh, 29px); }
   #app .modes > .on:before, #app .modes > .on:after { display: none; }
 }
@@ -1221,6 +1227,7 @@ html [data-off-page], html .pager[hidden] { display: none !important; }
   scrollbar-width: thin;
   scrollbar-color: #617fad #111d38;
 }
+html :is(#rankings,.adventure-map .stages) { overflow-anchor: none; scroll-behavior: auto; }
 html :is(.daily-fab-body,.popup-scroll):focus-visible { outline: 2px solid #94b7ed; outline-offset: -2px; }
 #app .codex-list {
   grid-auto-rows: max-content;
@@ -1307,12 +1314,14 @@ html #shade .dialog, html :is(.acctp-sheet,.daily-fab-modal,.mail-fab-modal,.hel
 html .acctp-sheet { padding-bottom: 10px; }
 html .helper-picker-sheet { margin: 0; }
 html .dialog > header { flex: none; }
+html #shade .adventure-map { height: min(100%, 94dvh); touch-action: pan-y; }
+html #shade:has(.adventure-map) { touch-action: pan-y; }
 #shade .scroll {
   min-height: 0;
   overflow: clip;
 }
 html .mail-fab-list > * { flex: none; }
-#shade .stages, #social :is(.battle-log,.chat-box) {
+#social :is(.battle-log,.chat-box) {
   height: auto;
   max-height: none;
   overflow: visible;

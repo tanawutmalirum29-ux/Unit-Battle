@@ -138,27 +138,38 @@ export function adventure() {
   if (app.querySelector('.modes')) GameUpdates.patch(app, html);
   else app.innerHTML = html;
 }
-function map(zoneNo = chapter(s.stage)) {
+function map(zoneNo = chapter(s.stage), center = true) {
   const start = (zoneNo - 1) * 100 + 1;
   modal(
     'แผนที่ผจญภัย',
     `<div class="line"><p>ผ่านแล้ว ${s.best} / ${lastStage} ด่าน</p>
     <button class="btn" data-do="stage" data-id="${Math.min(s.best + 1, lastStage)}">ไปด่านล่าสุด</button></div>
-    <div class="chapters">${[1, 2, 3, 4, 5].map((i) => `<button class="btn ${zoneNo === i ? 'gold' : ''}" data-do="chapter" data-id="${i}">บท ${i}</button>`).join('')}</div>
-    <div class="stages">${Array.from({ length: 20 }, (_, i) => {
+    <div class="chapters">${[1, 2, 3, 4, 5].map((i) => `<button class="btn ${zoneNo === i ? 'gold' : ''}" aria-pressed="${zoneNo === i}" data-do="chapter" data-id="${i}">บท ${i}</button>`).join('')}</div>
+    <div class="stages popup-scroll" data-entry="chapter-${zoneNo}" tabindex="0" aria-label="รายการด่าน">${Array.from({ length: 20 }, (_, i) => {
       const n = start + i * 5;
       return `<div class="stage-row ${s.stage >= n && s.stage < n + 5 ? 'here' : ''}">${portrait(STAGES[n + 4][0])}
         <span>${zone(n)}</span><div>${Array.from({ length: 5 }, (_, j) => `<button class="btn ${s.stage === n + j ? 'gold' : ''}" data-do="stage" data-id="${n + j}" ${s.best + 1 < n + j ? 'disabled' : ''}>${localStage(n + j)}</button>`).join('')}</div></div>`;
     }).join('')}</div>`,
-    { wide: true },
+    { wide: true, layout: 'adventure-map' },
   );
+  const list = $('#shade .adventure-map .stages');
+  // Replace the scroll container on chapter changes to discard native momentum and retained focus.
+  if (!center) {
+    const fresh = list.cloneNode(true);
+    list.replaceWith(fresh);
+    fresh.scrollTop = 0;
+    return;
+  }
+  // Measure in the list's layout coordinates, unaffected by the dialog's opening scale.
+  const row = list.querySelector('.here');
+  list.scrollTop = row ? row.offsetTop - (list.clientHeight - row.offsetHeight) / 2 : 0;
 }
 export function adventureAction(cmd, id) {
   switch (cmd) {
     case 'map':
       return map();
     case 'chapter':
-      return map(+id);
+      return map(+id, false);
     case 'stage':
       if (+id > s.best + 1 || !STAGES[id]) return;
       s.stage = +id;

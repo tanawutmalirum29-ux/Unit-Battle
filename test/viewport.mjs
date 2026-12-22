@@ -23,6 +23,22 @@ async function swipeUp(cdp, x, y) {
   await touch('touchEnd');
 }
 
+// A real touch fling can consume the next tap while scrolling is still active.
+// Wait for native scrolling to settle before testing a separate control.
+async function settleScroll(locator) {
+  await locator.evaluate(el => new Promise((resolve, reject) => {
+    const start = performance.now();
+    let last = el.scrollTop, stable = start;
+    function tick(now) {
+      if (el.scrollTop !== last) { last = el.scrollTop; stable = now; }
+      if (now - stable >= 220) return resolve();
+      if (now - start > 5000) return reject(new Error('Native scrolling did not settle'));
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }));
+}
+
 async function checkScreen(page) {
   const issues = await page.evaluate(() => {
     const errors = [];
@@ -33,7 +49,7 @@ async function checkScreen(page) {
     for (const el of document.querySelectorAll('button:not([data-do="catalog-item"], #dailyFabBody button), input, select, a[href], .combatant, .pager, .codex-list, #dailyFabBody, .popup-scroll')) {
       const r = el.getBoundingClientRect();
       if (!el.offsetWidth || getComputedStyle(el).visibility === 'hidden') continue;
-      const name = el.id || el.dataset.do || el.className || el.tagName;
+      const name = el.id || el.dataset.do || el.getAttribute('href') || el.className || el.tagName;
       // Children may move vertically in their scroll region, never sideways.
       const list = el.parentElement.closest('.popup-scroll');
       if (list && list.scrollHeight > list.clientHeight) {
@@ -41,7 +57,7 @@ async function checkScreen(page) {
         continue;
       }
       if (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1) {
-        errors.push(name + ' off screen');
+        errors.push(name + ' off screen ' + JSON.stringify({ x: r.x, y: r.y, width: r.width, height: r.height }));
       }
       for (let parent = el.parentElement; parent; parent = parent.parentElement) {
         const style = getComputedStyle(parent);
@@ -131,19 +147,58 @@ test('player screens fit, reject scroll and pinch, and page through long lists',
         !document.body.dispatchEvent(new Event(type, { bubbles: true, cancelable: true })))), true);
   });
 
-  await t.test('home, stage picker and PIN form', async () => {
+  await t.test('home and stage picker', async (sub) => {
+    sub.after(async () => {
+      const close = page.locator('#shade [data-close]');
+      if (await close.count()) await close.click();
+    });
     for (const size of sizes) {
       await frame(page, size);
       await checkScreen(page);
     }
     await page.locator('[data-do="map"]').tap();
-    await page.waitForSelector('#shade .pager:visible');
-    await checkScreen(page);
-    const stages = page.locator('#shade .stage-row:visible');
-    const first = await stages.first().innerText();
-    await page.locator('#shade .pager button:last-child').tap();
-    assert.notEqual(await stages.first().innerText(), first);
+    const dialog = page.locator('#shade .adventure-map');
+    const list = dialog.locator('.stages');
+    const cdp = await page.context().newCDPSession(page);
+    await dialog.evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)));
+    for (const size of [...sizes, [768, 1024], [1024, 768], [1280, 740]]) {
+      await frame(page, size);
+      const fixed = () => Promise.all([dialog.locator('header'), dialog.locator('.dialog-body > .line'),
+        dialog.locator('.chapters'), list].map(el => el.boundingBox()));
+      const initial = await fixed();
+      for (let chapter = 1; chapter <= 5; chapter++) {
+        await settleScroll(list);
+        await dialog.locator('[data-do=chapter][data-id="' + chapter + '"]').tap();
+        await page.waitForFunction(chapter => document.querySelector('#shade .stages')?.dataset.entry === 'chapter-' + chapter, chapter);
+        assert.equal(await dialog.locator('.pager, [data-off-page]').count(), 0);
+        assert.equal(await list.locator('[data-do=stage]').count(), 100);
+        assert.equal(await list.evaluate(el => el.scrollTop), 0);
+        const area = await list.boundingBox();
+        await page.mouse.move(area.x + area.width / 2, area.y + area.height / 2);
+        await page.mouse.wheel(0, 20000);
+        await page.waitForFunction(() => {
+          const el = document.querySelector('#shade .stages');
+          return el.scrollTop > 0 && el.scrollHeight - el.clientHeight - el.scrollTop <= 1;
+        });
+        const last = list.locator('[data-do=stage]').last();
+        assert.equal(await last.getAttribute('data-id'), String(chapter * 100));
+        const rect = await last.boundingBox();
+        assert.ok(rect.y >= area.y && rect.y + rect.height <= area.y + area.height + 1);
+        assert.deepEqual(await fixed(), initial);
+        await checkScreen(page);
+      }
+      await settleScroll(list);
+      await dialog.locator('[data-do=chapter][data-id="1"]').tap();
+      const area = await list.boundingBox();
+      await swipeUp(cdp, area.x + area.width / 2, area.y + area.height * .85);
+      await page.waitForFunction(() => document.querySelector('#shade .stages').scrollTop > 0);
+      assert.equal(await dialog.count(), 1);
+    }
+    await settleScroll(list);
     await page.locator('#shade [data-close]').tap();
+  });
+
+  await t.test('PIN form and guest registration', async () => {
     await page.locator('[data-do="account"]').tap();
     await page.locator('#authui-submit').tap();
     await page.waitForSelector('#authui-error:visible');
@@ -195,6 +250,31 @@ test('player screens fit, reject scroll and pinch, and page through long lists',
     }
   });
 
+  await t.test('the map centers the selected row after the opening animation', async (sub) => {
+    const player = await browser.newPage({
+      isMobile: true, hasTouch: true, serviceWorkers: 'block', storageState: await page.context().storageState(),
+    });
+    sub.after(() => player.close());
+    await player.route('**/api/progress/normal/*', route => route.fulfill({ json: { maxStage: 253 } }));
+    await player.goto(worker.root);
+    await player.waitForSelector('.trail .current[data-id="254"]');
+    const dialog = player.locator('#shade .adventure-map');
+    for (const size of [[320, 510], [667, 320], [1024, 768]]) {
+      await frame(player, size);
+      await player.locator('[data-do=map]').tap();
+      await dialog.evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)));
+      const list = dialog.locator('.stages');
+      const selected = list.locator('.here .gold');
+      assert.equal(await selected.getAttribute('data-id'), '254');
+      const area = await list.boundingBox();
+      const row = await list.locator('.here').boundingBox();
+      const delta = row.y + row.height / 2 - (area.y + area.height / 2);
+      assert.ok(Math.abs(delta) <= 2, size.join('x') + ' row offset: ' + delta);
+      await selected.tap();
+      await dialog.waitFor({ state: 'detached' });
+    }
+  });
+
   await t.test('the bag shows each memory tier using the shared artwork', async () => {
     await frame(page, [944, 545]);
     await page.locator('[data-do="inventory"]').tap();
@@ -241,7 +321,11 @@ test('player screens fit, reject scroll and pinch, and page through long lists',
     await dialog.locator('[data-close]').tap();
   });
 
-  await t.test('rankings keep their frame across long, empty and late responses', async () => {
+  await t.test('rankings keep their frame across long, empty and late responses', async (sub) => {
+    sub.after(async () => {
+      const close = page.locator('#shade [data-close]');
+      if (await close.count()) await close.click();
+    });
     await frame(page, sizes[0]);
     await page.evaluate(() => {
       const entries = Array.from({ length: 50 }, (_, i) => ({
@@ -268,7 +352,9 @@ test('player screens fit, reject scroll and pinch, and page through long lists',
     await page.waitForFunction(() => document.querySelector('#rankings').scrollTop > 0);
     assert.deepEqual(await fixed(), initial);
     for (const mode of ['inf', 'normal', 'inf']) {
+      await settleScroll(list);
       await dialog.locator(`[data-id="${mode}"]`).tap();
+      await page.waitForFunction(mode => document.querySelector('#rankings')?.dataset.entry === mode, mode);
       assert.deepEqual(await fixed(), initial);
       assert.equal(await list.evaluate(el => el.scrollTop), 0);
     }
