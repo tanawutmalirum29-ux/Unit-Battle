@@ -1,14 +1,4 @@
 /* Roster, collection and inventory */
-#app .heading {
-  margin: 4px 0;
-}
-.heading span,
-.heading small {
-  color: #c8d6f8;
-}
-.heading b {
-  color: var(--gold);
-}
 .quick {
   display: flex;
   flex-direction: column;

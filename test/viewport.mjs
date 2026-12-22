@@ -159,6 +159,42 @@ test('player screens fit, reject scroll and pinch, and page through long lists',
     assert.equal(await page.evaluate(() => localStorage.username), 'ViewportTest');
   });
 
+  await t.test('backdrops cover the whole game even when the visual viewport is shorter', async () => {
+    await frame(page, [1280, 740]);
+    const visibleArea = (top, height) => page.evaluate(([top, height]) => {
+      const style = document.documentElement.style;
+      style.setProperty('--visible-top', top + 'px');
+      style.setProperty('--visible-height', height + 'px');
+    }, [top, height]);
+    const fullScreen = { x: 0, y: 0, width: 1280, height: 740 };
+    try {
+      // A stale toolbar measurement must not expose the bottom of the board.
+      await visibleArea(0, 649);
+      for (const [action, overlay, close] of [
+        ['social', '#shade', '[data-close]'],
+        ['account', '#acctpOverlay.open', '#acctpCloseBtn'],
+      ]) {
+        await page.locator(`[data-do=${action}]`).tap();
+        const backdrop = page.locator(overlay);
+        await backdrop.waitFor();
+        assert.deepEqual(await backdrop.boundingBox(), fullScreen);
+        assert.equal(await backdrop.evaluate(el => el.contains(document.elementFromPoint(4, innerHeight - 1))), true);
+        await backdrop.locator(close).tap();
+      }
+
+      // A panned keyboard moves the form inside its full-screen backdrop.
+      await page.evaluate(() => { void window.uiPrompt('ชื่อทีม', ''); });
+      await page.locator('.ui-popup-input').focus();
+      await visibleArea(42, 340);
+      assert.deepEqual(await page.locator('.ui-popup-overlay.open').boundingBox(), fullScreen);
+      const form = await page.locator('.ui-popup-prompt').boundingBox();
+      assert.ok(form.y >= 42 && form.y + form.height <= 382);
+      await page.keyboard.press('Escape');
+    } finally {
+      await page.evaluate(() => window.dispatchEvent(new Event('resize')));
+    }
+  });
+
   await t.test('the bag shows each memory tier using the shared artwork', async () => {
     await frame(page, [944, 545]);
     await page.locator('[data-do="inventory"]').tap();
@@ -453,7 +489,10 @@ test('player screens fit, reject scroll and pinch, and page through long lists',
       await page.locator(`[data-do=catalog][data-id="${category}"]`).tap();
       await list.locator('.unit').first().waitFor();
       await frame(page, [944, 545]);
-      assert.equal(await page.locator('#app .pager, #collection [data-off-page]').count(), 0);
+      assert.equal(await page.locator('#app > .tabs:first-child [data-do=catalog]').count(), 3);
+      assert.equal(await page.locator('#app .heading, #app .pager, #collection [data-off-page]').count(), 0);
+      assert.ok(await page.locator('#app').evaluate(app =>
+        Math.abs(app.firstElementChild.getBoundingClientRect().top - app.getBoundingClientRect().top) < 2));
       assert.equal(await list.evaluate(el => el.scrollTop === 0 && el.scrollWidth === el.clientWidth), true);
       const filters = await page.locator('.filters').boundingBox();
       const area = await list.boundingBox();

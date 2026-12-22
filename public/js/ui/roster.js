@@ -136,9 +136,8 @@ export function roster() {
   const catalog = s.page === 'codex',
     edit = s.page === 'deck';
   if (catalog) {
-    const count = heroes.filter((c) => owned(c.name)).length;
-    app.innerHTML = `<div class="line heading"><h1>${icon('book')}สมุดภาพ</h1><small>ฮีโร่ในคลัง ${count} / ${heroes.length}</small></div>
-      <div class="tabs"><button class="${source === 'heroes' ? 'on' : ''}" data-do="catalog" data-id="heroes">ฮีโร่ · ${heroes.length}</button>
+    app.innerHTML = `<div class="tabs" role="group" aria-label="หมวดหมู่สมุดภาพ">
+      <button class="${source === 'heroes' ? 'on' : ''}" data-do="catalog" data-id="heroes">ฮีโร่ · ${heroes.length}</button>
       <button class="${source === 'foes' ? 'on' : ''}" data-do="catalog" data-id="foes">ศัตรูและบอส · ${bestiary.length}</button>
       <button class="${source === 'gear' ? 'on' : ''}" data-do="catalog" data-id="gear">อุปกรณ์ · ${gearList.length}</button></div>
       <div class="box">${filters()}</div>`;
@@ -189,8 +188,6 @@ export function refreshRoster() {
     grid();
     const count = $('#app > section.box > .line h2 small');
     if (count && count.textContent !== s.deck.length + ' ใบ') count.textContent = s.deck.length + ' ใบ';
-    const codex = $('#app .heading small');
-    if (codex) codex.textContent = `ฮีโร่ในคลัง ${heroes.filter(c => owned(c.name)).length} / ${heroes.length}`;
     const bag = $('[data-do="gear-bag"]');
     if (bag && bag.lastChild.nodeValue !== ' กระเป๋า · ' + s.equip_bag.length)
       bag.lastChild.nodeValue = ' กระเป๋า · ' + s.equip_bag.length;
