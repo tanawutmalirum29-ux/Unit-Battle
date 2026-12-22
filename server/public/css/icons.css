@@ -1,0 +1,1479 @@
+/* File: server/public/css/icons.css */
+/* =========================================================
+   ICON SYSTEM — drawn entirely in CSS (no emoji, no images)
+   Usage: <span class=gicon-gear></span>  (single unquoted class, no spaces —
+   safe to drop straight into any JS string, single- or double-quoted)
+   Icons scale with font-size (1em square).
+
+   COLOR: most icons still inherit `currentColor` from whatever text they
+   sit next to (gear, user, card, sword, arrows, etc.) — that's intentional,
+   it's how an icon glued onto a button/header label should behave, and it's
+   how rarity-colored text (Legendary/Epic/...) tints its icons correctly.
+
+   A smaller set of icons has a *fixed* real-world color baked directly into
+   the rule instead (coin/gem = currency, star/crown/trophy/medal =
+   gold, check/check-circle/unlock/handshake = green, warning/block = hazard
+   colors, fire/snowflake/moon/dragon/wolf/eagle/skull = their natural
+   color). Those never need — and must never get — a different color
+   depending on where they're dropped in, so baking it in here means every
+   page automatically matches without a manual color:... wrapper, and a
+   future currentColor context (white text, a colored button, a dark popup)
+   can't turn a coin white or a warning triangle blue by accident.
+   ========================================================= */
+
+/* Each icon uses ONE unquoted class token in markup, e.g. <span class=gicon-shield></span>
+   (no base .gicon class needed) so it never collides with surrounding JS string quotes. */
+.gicon-arrow-down,
+.gicon-arrow-up,
+.gicon-bag,
+.gicon-battle,
+.gicon-block,
+.gicon-bolt,
+.gicon-card,
+.gicon-cart,
+.gicon-castle,
+.gicon-chart-up,
+.gicon-chat,
+.gicon-check,
+.gicon-check-circle,
+.gicon-clock,
+.gicon-close,
+.gicon-coin,
+.gicon-crown,
+.gicon-door,
+.gicon-dragon,
+.gicon-eagle,
+.gicon-fire,
+.gicon-frame,
+.gicon-gear,
+.gicon-gem,
+.gicon-handshake,
+.gicon-help,
+.gicon-hourglass,
+.gicon-infinity,
+.gicon-lock,
+.gicon-mail,
+.gicon-mailbox,
+.gicon-medal,
+.gicon-moon,
+.gicon-note,
+.gicon-party,
+.gicon-pencil,
+.gicon-plus,
+.gicon-refresh,
+.gicon-search,
+.gicon-shield,
+.gicon-skull,
+.gicon-snowflake,
+.gicon-star,
+.gicon-star-up,
+.gicon-store,
+.gicon-sword,
+.gicon-trash,
+.gicon-trophy,
+.gicon-unlock,
+.gicon-user,
+.gicon-users,
+.gicon-warning,
+.gicon-wolf,
+.gicon-x {
+  display: inline-block;
+  position: relative;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.15em;
+  flex-shrink: 0;
+  line-height: 1;
+}
+.gicon-arrow-down::before,.gicon-arrow-up::before,.gicon-bag::before,.gicon-battle::before,.gicon-block::before,.gicon-bolt::before,.gicon-card::before,.gicon-cart::before,.gicon-castle::before,.gicon-chart-up::before,.gicon-chat::before,.gicon-check::before,.gicon-check-circle::before,.gicon-clock::before,.gicon-close::before,.gicon-coin::before,.gicon-crown::before,.gicon-door::before,.gicon-dragon::before,.gicon-eagle::before,.gicon-fire::before,.gicon-frame::before,.gicon-gear::before,.gicon-gem::before,.gicon-handshake::before,.gicon-help::before,.gicon-hourglass::before,.gicon-infinity::before,.gicon-lock::before,.gicon-mail::before,.gicon-mailbox::before,.gicon-medal::before,.gicon-moon::before,.gicon-note::before,.gicon-party::before,.gicon-pencil::before,.gicon-plus::before,.gicon-refresh::before,.gicon-search::before,.gicon-shield::before,.gicon-skull::before,.gicon-snowflake::before,.gicon-star::before,.gicon-star-up::before,.gicon-star-up::after,.gicon-store::before,.gicon-sword::before,.gicon-trash::before,.gicon-trophy::before,.gicon-unlock::before,.gicon-user::before,.gicon-users::before,.gicon-warning::before,.gicon-wolf::before,.gicon-x::before,
+.gicon-arrow-down::after,.gicon-arrow-up::after,.gicon-bag::after,.gicon-battle::after,.gicon-block::after,.gicon-bolt::after,.gicon-card::after,.gicon-cart::after,.gicon-castle::after,.gicon-chart-up::after,.gicon-chat::after,.gicon-check::after,.gicon-check-circle::after,.gicon-clock::after,.gicon-close::after,.gicon-coin::after,.gicon-crown::after,.gicon-door::after,.gicon-dragon::after,.gicon-eagle::after,.gicon-fire::after,.gicon-frame::after,.gicon-gear::after,.gicon-gem::after,.gicon-handshake::after,.gicon-help::after,.gicon-hourglass::after,.gicon-infinity::after,.gicon-lock::after,.gicon-mail::after,.gicon-mailbox::after,.gicon-medal::after,.gicon-moon::after,.gicon-note::after,.gicon-party::after,.gicon-pencil::after,.gicon-plus::after,.gicon-refresh::after,.gicon-search::after,.gicon-shield::after,.gicon-skull::after,.gicon-snowflake::after,.gicon-star::after,.gicon-store::after,.gicon-sword::after,.gicon-trash::after,.gicon-trophy::after,.gicon-unlock::after,.gicon-user::after,.gicon-users::after,.gicon-warning::after,.gicon-wolf::after,.gicon-x::after {
+  content: "";
+  position: absolute;
+  box-sizing: border-box;
+}
+
+/* ---------- gear / settings ---------- */
+.gicon-gear::before {
+  inset: 8%;
+  border-radius: 50%;
+  border: 0.14em dashed currentColor;
+}
+.gicon-gear::after {
+  inset: 38%;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* ---------- user / person ---------- */
+.gicon-user::before {
+  top: 6%;
+  left: 30%;
+  width: 40%;
+  height: 40%;
+  border-radius: 50%;
+  background: currentColor;
+}
+.gicon-user::after {
+  bottom: 0;
+  left: 12%;
+  width: 76%;
+  height: 46%;
+  border-radius: 50% 50% 0 0;
+  background: currentColor;
+}
+
+/* ---------- users / group (two overlapping people) ---------- */
+.gicon-users::before {
+  top: 20%;
+  left: 4%;
+  width: 52%;
+  height: 52%;
+  border-radius: 50%;
+  border: 0.12em solid currentColor;
+}
+.gicon-users::after {
+  top: 20%;
+  right: 4%;
+  width: 52%;
+  height: 52%;
+  border-radius: 50%;
+  border: 0.12em solid currentColor;
+}
+
+/* ---------- coin / money ---------- */
+/* Money is always gold, regardless of the surrounding text color (buttons,
+   alerts, logs, white UI text, etc.) — bake the color into the icon itself
+   instead of relying on currentColor so every gicon-coin usage matches. */
+.gicon-coin::before {
+  inset: 4%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 28%, rgba(255,255,255,.55), transparent 42%),
+    var(--gold, #ffc94d);
+  box-shadow: inset 0 0 0 0.05em rgba(255, 255, 255, 0.35);
+}
+.gicon-coin::after {
+  inset: 20%;
+  border-radius: 50%;
+  border: 0.08em solid rgba(0, 0, 0, 0.3);
+}
+
+/* ---------- gem / diamond ---------- */
+/* Second currency (memory shards / contribution points) — always cyan-blue,
+   like the coin above, so it doesn't need a manual color:var(--accent-2)
+   wrapper wherever it's used. */
+.gicon-gem::before {
+  inset: 14%;
+  background: var(--accent-2, #2fe2d8);
+  clip-path: polygon(50% 0%, 100% 35%, 50% 100%, 0% 35%);
+}
+.gicon-gem::after {
+  top: 14%;
+  left: 30%;
+  width: 40%;
+  height: 22%;
+  background: rgba(255, 255, 255, 0.5);
+  clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+}
+
+/* ---------- close / x ---------- */
+.gicon-close::before,
+.gicon-close::after,
+.gicon-x::before,
+.gicon-x::after {
+  top: 48%;
+  left: 8%;
+  width: 84%;
+  height: 0.13em;
+  background: currentColor;
+  border-radius: 0.1em;
+}
+.gicon-close::before,
+.gicon-x::before {
+  transform: rotate(45deg);
+}
+.gicon-close::after,
+.gicon-x::after {
+  transform: rotate(-45deg);
+}
+
+/* ---------- check / checkmark ---------- */
+/* Success is always green. */
+.gicon-check::before {
+  top: 22%;
+  left: 16%;
+  width: 55%;
+  height: 30%;
+  border-left: 0.14em solid var(--good, #20d888);
+  border-bottom: 0.14em solid var(--good, #20d888);
+  transform: rotate(-45deg);
+}
+
+/* ---------- check-circle (success ) ---------- */
+.gicon-check-circle::before {
+  inset: 3%;
+  border-radius: 50%;
+  border: 0.1em solid var(--good, #20d888);
+}
+.gicon-check-circle::after {
+  top: 30%;
+  left: 24%;
+  width: 42%;
+  height: 22%;
+  border-left: 0.12em solid var(--good, #20d888);
+  border-bottom: 0.12em solid var(--good, #20d888);
+  transform: rotate(-45deg);
+}
+
+/* ---------- shield ---------- */
+.gicon-shield::before {
+  inset: 4%;
+  background: currentColor;
+  clip-path: polygon(50% 0%, 100% 18%, 100% 55%, 50% 100%, 0% 55%, 0% 18%);
+}
+.gicon-shield::after {
+  top: 16%;
+  left: 46%;
+  width: 8%;
+  height: 56%;
+  background: rgba(0, 0, 0, 0.32);
+  border-radius: 0.06em;
+}
+
+/* ---------- lock ---------- */
+/* Restricted/locked — always muted grey. */
+.gicon-lock::before {
+  top: 8%;
+  left: 24%;
+  width: 52%;
+  height: 40%;
+  border: 0.11em solid var(--muted, #98a3bd);
+  border-bottom: none;
+  border-radius: 0.5em 0.5em 0 0;
+}
+.gicon-lock::after {
+  top: 42%;
+  left: 12%;
+  width: 76%;
+  height: 50%;
+  background: var(--muted, #98a3bd);
+  border-radius: 0.12em;
+}
+
+/* ---------- unlocked padlock (for "unlock" states) ---------- */
+/* Open/available — always green. */
+.gicon-unlock::before {
+  top: 4%;
+  left: 10%;
+  width: 52%;
+  height: 40%;
+  border: 0.11em solid var(--good, #20d888);
+  border-bottom: none;
+  border-radius: 0.5em 0.5em 0 0;
+  transform: rotate(-18deg);
+}
+.gicon-unlock::after {
+  top: 42%;
+  left: 12%;
+  width: 76%;
+  height: 50%;
+  background: var(--good, #20d888);
+  border-radius: 0.12em;
+}
+
+/* ---------- pencil / edit ---------- */
+.gicon-pencil::before {
+  top: 38%;
+  left: 8%;
+  width: 74%;
+  height: 20%;
+  background: currentColor;
+  border-radius: 0.05em;
+  transform: rotate(-45deg);
+}
+.gicon-pencil::after {
+  bottom: 12%;
+  left: 8%;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 0 0 0.32em 0.32em;
+  border-color: transparent transparent currentColor transparent;
+  transform: rotate(-45deg);
+}
+
+/* ---------- mailbox / envelope ---------- */
+/* Communication — always the same accent blue. */
+.gicon-mail::before,
+.gicon-mailbox::before {
+  inset: 20% 5%;
+  border: 0.1em solid var(--accent, #5b6ef5);
+  border-radius: 0.08em;
+}
+.gicon-mail::after,
+.gicon-mailbox::after {
+  top: 20%;
+  left: 5%;
+  width: 90%;
+  height: 0;
+  border-left: 0.45em solid transparent;
+  border-right: 0.45em solid transparent;
+  border-top: 0.32em solid var(--accent, #5b6ef5);
+}
+
+/* ---------- card (game card) ---------- */
+.gicon-card::before {
+  inset: 6% 22%;
+  border: 0.1em solid currentColor;
+  border-radius: 0.14em;
+}
+.gicon-card::after {
+  top: 42%;
+  left: 42%;
+  width: 16%;
+  height: 16%;
+  background: currentColor;
+  clip-path: polygon(50% 0%, 100% 35%, 50% 100%, 0% 35%);
+}
+
+/* ---------- bag / backpack ---------- */
+.gicon-bag::before {
+  inset: 26% 8% 4% 8%;
+  border: 0.1em solid currentColor;
+  border-radius: 0 0 0.2em 0.2em;
+}
+.gicon-bag::after {
+  top: 6%;
+  left: 32%;
+  width: 36%;
+  height: 24%;
+  border: 0.1em solid currentColor;
+  border-bottom: none;
+  border-radius: 0.25em 0.25em 0 0;
+}
+
+/* ---------- medal / badge ---------- */
+/* Gold medal, red ribbon — always, like a real achievement medal. */
+.gicon-medal::before {
+  bottom: 4%;
+  left: 22%;
+  width: 56%;
+  height: 56%;
+  border-radius: 50%;
+  border: 0.11em solid var(--gold, #ffc94d);
+  background: rgba(255, 201, 77, 0.15);
+}
+.gicon-medal::after {
+  top: 0;
+  left: 36%;
+  width: 28%;
+  height: 34%;
+  background: var(--bad, #ff4d64);
+  clip-path: polygon(0 0, 100% 0, 68% 100%, 50% 65%, 32% 100%);
+}
+
+/* ---------- picture frame ---------- */
+.gicon-frame::before {
+  inset: 8%;
+  border: 0.13em solid currentColor;
+  border-radius: 0.1em;
+}
+.gicon-frame::after {
+  bottom: 22%;
+  left: 22%;
+  width: 30%;
+  height: 30%;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.55;
+}
+
+/* ---------- sword (single) ---------- */
+/* detailed silhouette (tapered blade + centre fuller, curled-flourish
+   crossguard, grip, round pommel) via an SVG mask so the curves are
+   properly smooth instead of built from flat CSS shapes; still tints with
+   currentColor like every other icon here */
+.gicon-sword::before {
+  inset: 0;
+  background: currentColor;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cpath%20d%3D%22M50%204%20L57.5%2059%20L42.5%2059%20Z%22%20fill%3D%22black%22/%3E%3Cpath%20d%3D%22M50%2059%20L57.5%2059%20C%2064%2057.5%2C%2072%2057%2C%2079%2060%20C%2085%2062.5%2C%2088%2066.5%2C%2085.5%2070%20C%2082.5%2068%2C%2078.5%2065.5%2C%2072%2065%20C%2065.5%2064.5%2C%2059%2065.5%2C%2053%2068%20L%2047%2068%20C%2041%2065.5%2C%2034.5%2064.5%2C%2028%2065%20C%2021.5%2065.5%2C%2017.5%2068%2C%2014.5%2070%20C%2012%2066.5%2C%2015%2062.5%2C%2021%2060%20C%2028%2057%2C%2036%2057.5%2C%2042.5%2059%20Z%22%20fill%3D%22black%22/%3E%3Crect%20x%3D%2245.5%22%20y%3D%2265%22%20width%3D%229%22%20height%3D%2219%22%20rx%3D%223%22%20fill%3D%22black%22/%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2289%22%20r%3D%226.5%22%20fill%3D%22black%22/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cpath%20d%3D%22M50%204%20L57.5%2059%20L42.5%2059%20Z%22%20fill%3D%22black%22/%3E%3Cpath%20d%3D%22M50%2059%20L57.5%2059%20C%2064%2057.5%2C%2072%2057%2C%2079%2060%20C%2085%2062.5%2C%2088%2066.5%2C%2085.5%2070%20C%2082.5%2068%2C%2078.5%2065.5%2C%2072%2065%20C%2065.5%2064.5%2C%2059%2065.5%2C%2053%2068%20L%2047%2068%20C%2041%2065.5%2C%2034.5%2064.5%2C%2028%2065%20C%2021.5%2065.5%2C%2017.5%2068%2C%2014.5%2070%20C%2012%2066.5%2C%2015%2062.5%2C%2021%2060%20C%2028%2057%2C%2036%2057.5%2C%2042.5%2059%20Z%22%20fill%3D%22black%22/%3E%3Crect%20x%3D%2245.5%22%20y%3D%2265%22%20width%3D%229%22%20height%3D%2219%22%20rx%3D%223%22%20fill%3D%22black%22/%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2289%22%20r%3D%226.5%22%20fill%3D%22black%22/%3E%3C/svg%3E");
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+}
+.gicon-sword::after {
+  inset: 0;
+  background: rgba(0, 0, 0, 0.35);
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cpath%20d%3D%22M50%209%20L51.4%2057%20L48.6%2057%20Z%22%20fill%3D%22black%22/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cpath%20d%3D%22M50%209%20L51.4%2057%20L48.6%2057%20Z%22%20fill%3D%22black%22/%3E%3C/svg%3E");
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+}
+
+/* ---------- crossed swords (battle) ---------- */
+/* each blade is a pointed lens (sharp both ends) so the cross actually
+   reads as two blades, not a plain X */
+.gicon-battle::before,
+.gicon-battle::after {
+  top: 40%;
+  left: 0;
+  width: 100%;
+  height: 0.22em;
+  background: currentColor;
+  clip-path: polygon(0% 50%, 10% 30%, 90% 30%, 100% 50%, 90% 70%, 10% 70%);
+}
+.gicon-battle::before {
+  transform: rotate(45deg);
+}
+.gicon-battle::after {
+  transform: rotate(-45deg);
+}
+
+/* ---------- infinity ---------- */
+/* two rings, overlapped in the middle so they actually cross into a single
+   continuous ∞ shape instead of sitting apart as two separate "o"s
+   (border-radius:50% is rotationally symmetric, so the old rotate() calls
+   had no visible effect — the real fix is closing the gap) */
+.gicon-infinity::before,
+.gicon-infinity::after {
+  top: 23%;
+  width: 62%;
+  height: 56%;
+  border: 0.125em solid currentColor;
+  border-radius: 50%;
+  background: transparent;
+}
+.gicon-infinity::before {
+  left: -5%;
+}
+.gicon-infinity::after {
+  right: -5%;
+}
+
+/* ---------- castle ---------- */
+.gicon-castle::before {
+  inset: 26% 6% 0 6%;
+  background: currentColor;
+  clip-path: polygon(
+    0% 100%, 0% 32%, 14% 32%, 14% 14%, 28% 14%, 28% 32%,
+    42% 32%, 42% 14%, 58% 14%, 58% 32%,
+    72% 32%, 72% 14%, 86% 14%, 86% 32%, 100% 32%, 100% 100%
+  );
+}
+.gicon-castle::after {
+  top: 2%;
+  left: 42%;
+  width: 0.26em;
+  height: 24%;
+  background: currentColor;
+  clip-path: polygon(
+    0% 100%, 0% 0%, 18% 0%, 18% 10%,
+    100% 28%, 18% 46%, 18% 100%
+  );
+}
+
+/* ---------- shopping cart / basket ---------- */
+.gicon-cart::before {
+  bottom: 6%;
+  left: 6%;
+  width: 82%;
+  height: 46%;
+  background: currentColor;
+  clip-path: polygon(12% 0%, 100% 0%, 86% 100%, 0% 100%);
+}
+.gicon-cart::after {
+  top: 2%;
+  left: 18%;
+  width: 48%;
+  height: 36%;
+  border: 0.1em solid currentColor;
+  border-bottom: none;
+  border-radius: 0.6em 0.6em 0 0;
+}
+
+/* ---------- store (guild shop building) ---------- */
+.gicon-store::before {
+  bottom: 4%;
+  left: 8%;
+  width: 84%;
+  height: 50%;
+  border: 0.1em solid currentColor;
+  border-top: none;
+}
+.gicon-store::after {
+  top: 6%;
+  left: 2%;
+  width: 96%;
+  height: 34%;
+  background: currentColor;
+  clip-path: polygon(0% 100%, 10% 0%, 90% 0%, 100% 100%);
+}
+
+/* ---------- door ---------- */
+.gicon-door::before {
+  inset: 4% 20% 0 20%;
+  border: 0.11em solid currentColor;
+  border-radius: 0.5em 0.5em 0 0;
+}
+.gicon-door::after {
+  top: 46%;
+  right: 24%;
+  width: 12%;
+  height: 12%;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* ---------- search / magnifier ---------- */
+.gicon-search::before {
+  top: 6%;
+  left: 6%;
+  width: 60%;
+  height: 60%;
+  border-radius: 50%;
+  border: 0.13em solid currentColor;
+}
+.gicon-search::after {
+  bottom: 6%;
+  right: 6%;
+  width: 38%;
+  height: 0.13em;
+  background: currentColor;
+  transform: rotate(45deg);
+  transform-origin: right center;
+}
+
+/* ---------- plus ---------- */
+.gicon-plus::before,
+.gicon-plus::after {
+  top: 46%;
+  left: 8%;
+  width: 84%;
+  height: 0.15em;
+  background: currentColor;
+  border-radius: 0.1em;
+}
+.gicon-plus::after {
+  transform: rotate(90deg);
+}
+
+/* ---------- chart up ---------- */
+.gicon-chart-up::before {
+  bottom: 6%;
+  left: 4%;
+  width: 92%;
+  height: 0.1em;
+  background: currentColor;
+}
+.gicon-chart-up::after {
+  top: 8%;
+  left: 4%;
+  width: 92%;
+  height: 70%;
+  background: currentColor;
+  clip-path: polygon(
+    0% 100%, 0% 88%, 28% 55%, 48% 72%, 78% 20%, 78% 34%, 48% 86%, 28% 69%, 8% 100%
+  );
+}
+
+/* ---------- refresh / reload ---------- */
+.gicon-refresh::before {
+  inset: 8%;
+  border-radius: 50%;
+  border: 0.13em solid currentColor;
+  border-right-color: transparent;
+}
+.gicon-refresh::after {
+  top: 2%;
+  right: 14%;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 0.22em 0.22em 0 0;
+  border-color: currentColor transparent transparent transparent;
+  transform: rotate(20deg);
+}
+
+/* ---------- trash / delete ---------- */
+.gicon-trash::before {
+  top: 22%;
+  left: 16%;
+  width: 68%;
+  height: 66%;
+  border: 0.1em solid currentColor;
+  border-top: none;
+  border-radius: 0 0 0.1em 0.1em;
+}
+.gicon-trash::after {
+  top: 12%;
+  left: 8%;
+  width: 84%;
+  height: 0.12em;
+  background: currentColor;
+  box-shadow: 0 -0.16em 0 0 currentColor;
+}
+
+/* ---------- warning ---------- */
+/* Hazard amber, always. */
+.gicon-warning::before {
+  inset: 4%;
+  background: #ffb020;
+  clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+}
+.gicon-warning::after {
+  top: 42%;
+  left: 46%;
+  width: 8%;
+  height: 8%;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 -0.24em 0 0 #fff;
+}
+
+/* ---------- block / suspended ---------- */
+/* Danger red, always. */
+.gicon-block::before {
+  inset: 4%;
+  border-radius: 50%;
+  border: 0.14em solid var(--bad, #ff4d64);
+}
+.gicon-block::after {
+  top: 50%;
+  left: 8%;
+  width: 84%;
+  height: 0.14em;
+  background: var(--bad, #ff4d64);
+  transform: rotate(45deg);
+}
+
+/* ---------- star ---------- */
+/* Rating/quality bullet — glossy gold with a dark outline (matches the
+   painted 5-point "character star" reference art), used for card rarity
+   1-5★. Two-layer trick: ::before draws a slightly bigger dark silhouette
+   (the outline), ::after draws a smaller gold-gradient star centered on
+   top of it — same polygon, different inset, so the dark layer only shows
+   as a thin even edge around the gold star instead of a flat solid color. */
+.gicon-star::before {
+  inset: 3%;
+  background: #241705;
+  filter: drop-shadow(0 0.02em 0.05em rgba(0, 0, 0, 0.55));
+  clip-path: polygon(
+    50% 0%, 63% 35%, 100% 38%, 72% 60%,
+    82% 96%, 50% 75%, 18% 96%, 28% 60%,
+    0% 38%, 37% 35%
+  );
+}
+.gicon-star::after {
+  inset: 11%;
+  background: radial-gradient(circle at 34% 26%,
+    #fff8d9 0%, #ffe166 24%, var(--gold, #ffc94d) 58%, #d98a12 100%);
+  filter: drop-shadow(0 0 0.09em rgba(255, 201, 77, 0.65));
+  clip-path: polygon(
+    50% 0%, 63% 35%, 100% 38%, 72% 60%,
+    82% 96%, 50% 75%, 18% 96%, 28% 60%,
+    0% 38%, 37% 35%
+  );
+}
+/* การ์ดที่มีมากกว่า 1 ดาว (getStarsDisplay() ใน render.js วนพิมพ์
+   <span class=gicon-star></span> ติดกันหลายตัว) ให้ดาวถัดไปทางขวาเลื่อนมา
+   ซ้อนทับดาวก่อนหน้าบางส่วน (แทนวางเรียงห่างเท่ากันแบบเดิม) — ดาวที่อยู่ขวากว่า
+   ลอยทับดาวที่อยู่ซ้ายกว่าเองโดยอัตโนมัติอยู่แล้ว (position:relative + z-index:auto
+   จากกฎรวมด้านบนของทุก gicon-* ทำให้ธาตุที่มาทีหลังใน DOM วาดทับธาตุก่อนหน้าเสมอ
+   ไม่ต้องไล่ z-index เอง — ปลอดภัยกว่าใช้ :nth-of-type ด้วย เพราะตัวนั้นนับ <span>
+   ทุกตัวที่เป็นพี่น้องกัน ไม่ใช่แค่ .gicon-star ถ้าบางที่มี span อื่นแทรกอยู่ข้างๆ
+   (เช่น gicon-arrow-right ในข้อความ Lv. ข้างๆ) ตัวเลขจะเพี้ยนได้)
+   ใช้ selector ล้วน ไม่ต้องแก้ getStarsDisplay()/HTML ที่เรียกใช้เลยแม้แต่ที่เดียว
+   เพราะจับคู่จาก "ดาวที่ตามหลังดาวตัวอื่นทันที" ไม่สนใจว่าห่อด้วย wrapper อะไร */
+.gicon-star + .gicon-star {
+  margin-left: -0.26em;
+}
+
+/* ---------- rank badge, tier 2 (6★/7★/8★ / "awakened" stars) ---------- */
+/* These are NOT the same icon repeated (unlike 1-5★, which is just
+   .gicon-star stamped N times). 6-8★ are their own fixed artwork per the
+   reference image: 6★ = one big star with wings, 7★ = two stars with
+   wings, 8★ = three stars with wings — 7★/8★ sit snug (small negative
+   margin) but never overlap/stack on each other. Composed from small .rb-star / .rb-wing parts
+   (still pure CSS, no images) instead of a single gicon because a single
+   1em box can't hold "star + wings" — this is a small composite badge,
+   not a 1em inline icon. Markup:
+     <span class="rank-badge rank-badge-6">
+       <span class=rb-wing-l></span><span class=rb-star></span><span class=rb-wing-r></span>
+     </span>
+   (rank-badge-7 = two .rb-star, rank-badge-8 = three .rb-star). See
+   getStarsDisplay() in render.js for the generator. */
+.rank-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 1em;
+  line-height: 1;
+  vertical-align: -0.15em;
+}
+.rank-badge .rb-star {
+  position: relative;
+  width: 1em;
+  height: 1em;
+  flex-shrink: 0;
+}
+.rank-badge .rb-star::before {
+  content: "";
+  position: absolute;
+  inset: 3%;
+  background: #241705;
+  filter: drop-shadow(0 0.02em 0.05em rgba(0, 0, 0, 0.55));
+  clip-path: polygon(
+    50% 0%, 63% 35%, 100% 38%, 72% 60%,
+    82% 96%, 50% 75%, 18% 96%, 28% 60%,
+    0% 38%, 37% 35%
+  );
+}
+.rank-badge .rb-star::after {
+  content: "";
+  position: absolute;
+  inset: 11%;
+  background: radial-gradient(circle at 34% 26%,
+    #fff8d9 0%, #ffe166 24%, var(--gold, #ffc94d) 58%, #d98a12 100%);
+  filter: drop-shadow(0 0 0.09em rgba(255, 201, 77, 0.65));
+  clip-path: polygon(
+    50% 0%, 63% 35%, 100% 38%, 72% 60%,
+    82% 96%, 50% 75%, 18% 96%, 28% 60%,
+    0% 38%, 37% 35%
+  );
+}
+/* small default breathing room removed so 7★/8★'s stars sit snug
+   (matches reference: close together, not overlapping, not touching) */
+.rank-badge .rb-star + .rb-star { margin-left: -0.1em; }
+
+/* wing = one clip-path per side drawing all 3 feather bars at once
+   (same dark-outline + gold-fill two-layer trick as .rb-star above) */
+.rank-badge .rb-wing-l,
+.rank-badge .rb-wing-r {
+  position: relative;
+  width: 0.9em;
+  height: 1em;
+  flex-shrink: 0;
+}
+.rank-badge .rb-wing-l::before,
+.rank-badge .rb-wing-r::before {
+  content: "";
+  position: absolute;
+  inset: 4%;
+  background: #241705;
+  clip-path: polygon(
+    0% 15%, 70% 10%, 40% 25%, 85% 35%,
+    45% 50%, 100% 60%, 45% 72%, 75% 88%, 0% 85%
+  );
+}
+.rank-badge .rb-wing-l::after,
+.rank-badge .rb-wing-r::after {
+  content: "";
+  position: absolute;
+  inset: 11%;
+  background: linear-gradient(135deg, #ffe9a8 0%, #e8b94a 50%, #a97418 100%);
+  clip-path: polygon(
+    0% 15%, 70% 10%, 40% 25%, 85% 35%,
+    45% 50%, 100% 60%, 45% 72%, 75% 88%, 0% 85%
+  );
+}
+.rank-badge .rb-wing-l { transform: scaleX(-1); margin-right: -0.06em; }
+.rank-badge .rb-wing-r { margin-left: -0.06em; }
+
+/* 6★ — one star only, drawn slightly bigger since it carries the badge alone */
+.rank-badge-6 .rb-star { width: 1.18em; height: 1.18em; }
+.rank-badge-6 .rb-wing-l,
+.rank-badge-6 .rb-wing-r { width: 1em; height: 1.1em; }
+
+/* 7★ — two stars, wings a touch bigger than 6★ */
+.rank-badge-7 .rb-wing-l,
+.rank-badge-7 .rb-wing-r { width: 1.05em; height: 1.15em; }
+
+/* 8★ — three stars, all snug side-by-side (no overlap); wings biggest of the three */
+.rank-badge-8 .rb-wing-l,
+.rank-badge-8 .rb-wing-r { width: 1.12em; height: 1.2em; }
+
+/* ---------- crown ---------- */
+/* Royal gold, always — with a slightly darker band so the points pop. */
+.gicon-crown::before {
+  bottom: 10%;
+  left: 6%;
+  width: 88%;
+  height: 24%;
+  background: #e0a800;
+}
+.gicon-crown::after {
+  bottom: 30%;
+  left: 6%;
+  width: 88%;
+  height: 46%;
+  background: var(--gold, #ffc94d);
+  clip-path: polygon(
+    0% 100%, 0% 40%, 20% 65%, 32% 10%,
+    50% 45%, 68% 10%, 80% 65%, 100% 40%, 100% 100%
+  );
+}
+
+/* ---------- bolt / lightning ---------- */
+.gicon-bolt::before {
+  inset: 2%;
+  background: currentColor;
+  clip-path: polygon(60% 0%, 20% 55%, 45% 55%, 35% 100%, 80% 40%, 55% 40%);
+}
+
+/* ---------- fire / flame ---------- */
+/* Always a warm flame gradient — this icon sits next to real  emoji in
+   the guild emblem picker, so it needs real fire color, not currentColor. */
+.gicon-fire::before {
+  inset: 4%;
+  background: linear-gradient(180deg, #ff7a3d, #ff3d3d);
+  border-radius: 45% 45% 45% 45% / 60% 60% 40% 40%;
+  clip-path: polygon(50% 0%, 90% 45%, 90% 80%, 50% 100%, 10% 80%, 10% 45%);
+}
+.gicon-fire::after {
+  bottom: 10%;
+  left: 32%;
+  width: 36%;
+  height: 36%;
+  background: rgba(255, 255, 255, 0.35);
+  border-radius: 50% 50% 50% 0%;
+}
+
+/* ---------- snowflake ---------- */
+/* Icy cyan, always — sits next to plain colors in the emblem picker too. */
+.gicon-snowflake::before {
+  inset: 0;
+  border-radius: 50%;
+  background: repeating-conic-gradient(#a8e6ff 0deg 3deg, transparent 3deg 60deg);
+  -webkit-mask: radial-gradient(circle, transparent 6%, black 7%);
+  mask: radial-gradient(circle, transparent 6%, black 7%);
+}
+
+/* ---------- moon (crescent) ---------- */
+/* Pale moonlight silver, always. */
+.gicon-moon::before {
+  inset: 8%;
+  border-radius: 50%;
+  background: #dfe6f5;
+  -webkit-mask: radial-gradient(circle at 66% 32%, transparent 54%, black 55%);
+  mask: radial-gradient(circle at 66% 32%, transparent 54%, black 55%);
+}
+
+/* ---------- hourglass ---------- */
+/* Time/cooldown — always the same warm amber. */
+.gicon-hourglass::before {
+  inset: 6% 18%;
+  background: #e8b34d;
+  clip-path: polygon(
+    0% 0%, 100% 0%, 100% 10%, 55% 50%, 100% 90%, 100% 100%,
+    0% 100%, 0% 90%, 45% 50%, 0% 10%
+  );
+}
+
+/* ---------- clock ---------- */
+/* Same warm amber as the hourglass — both mean "time". */
+.gicon-clock::before {
+  inset: 4%;
+  border-radius: 50%;
+  border: 0.12em solid #e8b34d;
+}
+.gicon-clock::after {
+  top: 16%;
+  left: 47%;
+  width: 0.1em;
+  height: 36%;
+  background: #e8b34d;
+  transform-origin: bottom center;
+  transform: rotate(35deg);
+}
+
+/* ---------- SOS / help ---------- */
+.gicon-help::before {
+  inset: 4%;
+  border-radius: 50%;
+  border: 0.12em solid currentColor;
+}
+.gicon-help::after {
+  top: 22%;
+  left: 40%;
+  width: 20%;
+  height: 20%;
+  border-radius: 50% 50% 50% 0%;
+  border: 0.09em solid currentColor;
+  border-bottom: none;
+  border-left: none;
+  transform: rotate(45deg);
+}
+
+/* ---------- handshake ---------- */
+/* Cooperation/helper — always green, matching accept/positive actions. */
+.gicon-handshake::before {
+  top: 30%;
+  left: 4%;
+  width: 44%;
+  height: 22%;
+  background: var(--good, #20d888);
+  border-radius: 0.3em 0 0 0.3em;
+  transform: rotate(-8deg);
+}
+.gicon-handshake::after {
+  top: 30%;
+  right: 4%;
+  width: 44%;
+  height: 22%;
+  background: var(--good, #20d888);
+  border-radius: 0 0.3em 0.3em 0;
+  transform: rotate(8deg);
+}
+
+/* ---------- chat bubble ---------- */
+.gicon-chat::before {
+  inset: 6% 4% 22% 4%;
+  border: 0.11em solid currentColor;
+  border-radius: 0.3em;
+}
+.gicon-chat::after {
+  bottom: 6%;
+  left: 20%;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 0.2em 0.16em 0 0.16em;
+  border-color: currentColor transparent transparent transparent;
+}
+
+/* ---------- arrows ---------- */
+.gicon-arrow-up::before {
+  top: 46%;
+  left: 24%;
+  width: 52%;
+  height: 0.13em;
+  background: currentColor;
+  transform: rotate(-90deg);
+}
+.gicon-arrow-up::after {
+  top: 8%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 0 0.22em 0.3em 0.22em;
+  border-color: transparent transparent currentColor transparent;
+  transform: translateX(-50%);
+}
+.gicon-arrow-down::before {
+  top: 46%;
+  left: 24%;
+  width: 52%;
+  height: 0.13em;
+  background: currentColor;
+  transform: rotate(-90deg);
+}
+.gicon-arrow-down::after {
+  bottom: 8%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 0.3em 0.22em 0 0.22em;
+  border-color: currentColor transparent transparent transparent;
+  transform: translateX(-50%);
+}
+
+/* ---------- eagle (stylised wings) ---------- */
+/* Amber-brown plumage, always. */
+.gicon-eagle::before {
+  inset: 20% 2% 30% 2%;
+  background: #c98a3d;
+  clip-path: polygon(50% 0%, 0% 85%, 22% 60%, 50% 90%, 78% 60%, 100% 85%);
+}
+
+/* ---------- wolf (stylised head) ---------- */
+/* Slate grey-blue, always. */
+.gicon-wolf::before {
+  inset: 10%;
+  background: #8291a8;
+  clip-path: polygon(50% 100%, 12% 55%, 2% 8%, 26% 32%, 50% 0%, 74% 32%, 98% 8%, 88% 55%);
+}
+
+/* ---------- dragon (stylised head, side profile) ---------- */
+/* Crimson — a dragon should look like a dragon, not plain white text.
+   Horned brow + snout + open jaw, facing right. Eye punched out with a mask. */
+.gicon-dragon::before {
+  inset: 8% 4% 14% 2%;
+  background: #d1453b;
+  clip-path: polygon(
+    2% 46%, 16% 20%, 30% 28%, 40% 6%, 46% 30%,
+    64% 22%, 100% 40%, 90% 52%, 100% 60%,
+    68% 62%, 50% 78%, 34% 64%, 14% 66%
+  );
+  -webkit-mask-image: radial-gradient(circle at 58% 40%, transparent 7%, black 8%);
+  mask-image: radial-gradient(circle at 58% 40%, transparent 7%, black 8%);
+}
+.gicon-dragon::after {
+  top: 52%;
+  left: 62%;
+  width: 34%;
+  height: 14%;
+  background: #ffb347;
+  clip-path: polygon(0% 0%, 100% 30%, 60% 40%, 100% 60%, 0% 100%);
+}
+
+/* ---------- trophy ---------- */
+/* Always gold — the base a shade darker than the cup for a bit of depth. */
+.gicon-trophy::before {
+  top: 6%;
+  left: 22%;
+  width: 56%;
+  height: 50%;
+  background: var(--gold, #ffc94d);
+  clip-path: polygon(10% 0%, 90% 0%, 78% 100%, 22% 100%);
+}
+.gicon-trophy::after {
+  bottom: 4%;
+  left: 32%;
+  width: 36%;
+  height: 14%;
+  background: #e0a800;
+}
+
+/* ---------- note / document ---------- */
+.gicon-note::before {
+  inset: 8% 18%;
+  border: 0.1em solid currentColor;
+  border-radius: 0.08em;
+}
+.gicon-note::after {
+  top: 30%;
+  left: 32%;
+  width: 36%;
+  height: 0.1em;
+  background: currentColor;
+  box-shadow: 0 0.18em 0 0 currentColor, 0 0.36em 0 0 currentColor;
+}
+
+/* ---------- party / celebration (confetti) ---------- */
+.gicon-party::before {
+  top: 40%;
+  left: 40%;
+  width: 20%;
+  height: 20%;
+  background: currentColor;
+  border-radius: 50%;
+  box-shadow:
+    -0.36em -0.3em 0 0 currentColor,
+    0.36em -0.32em 0 0 currentColor,
+    -0.3em 0.36em 0 0 currentColor,
+    0.32em 0.3em 0 0 currentColor;
+}
+
+/* ---------- skull (stylised) ---------- */
+/* Bone white, always. */
+.gicon-skull::before {
+  inset: 10% 14% 26% 14%;
+  border-radius: 50% 50% 42% 42%;
+  background: #e8e2d0;
+  -webkit-mask-image:
+    radial-gradient(circle at 32% 48%, transparent 13%, black 14%),
+    radial-gradient(circle at 68% 48%, transparent 13%, black 14%);
+  mask-image:
+    radial-gradient(circle at 32% 48%, transparent 13%, black 14%),
+    radial-gradient(circle at 68% 48%, transparent 13%, black 14%);
+}
+.gicon-skull::after {
+  bottom: 6%;
+  left: 34%;
+  width: 32%;
+  height: 16%;
+  background: #e8e2d0;
+  border-radius: 0 0 0.15em 0.15em;
+}
+
+/* =========================================================
+   EXTENDED ICON SET — added to fully replace remaining emoji
+   across the whole game (battle log, alerts, popups, admin).
+   Same rules as above: single unquoted class, self-contained
+   ::before/::after (position/box-sizing declared per-rule so
+   these don't need to be threaded into the shared selector
+   list above).
+   ========================================================= */
+
+/* ---------- status dot (small colored circle) ---------- */
+.gicon-dot-green, .gicon-dot-blue, .gicon-dot-purple, .gicon-dot-white, .gicon-dot-gray {
+  position: relative; display: inline-block; width: 1em; height: 1em;
+}
+.gicon-dot-green::before, .gicon-dot-blue::before, .gicon-dot-purple::before,
+.gicon-dot-white::before, .gicon-dot-gray::before {
+  content: ""; position: absolute; inset: 22%; border-radius: 50%;
+  box-shadow: inset 0 0 0 0.55em currentColor;
+}
+.gicon-dot-green  { color: var(--good, #20d888); }
+.gicon-dot-blue   { color: var(--accent-2, #4dabf7); }
+.gicon-dot-purple { color: #a78bfa; }
+.gicon-dot-white  { color: #f1f3f5; }
+.gicon-dot-gray   { color: #868e96; }
+
+/* ---------- sparkle / shine ---------- */
+.gicon-sparkle { position: relative; display: inline-block; width: 1em; height: 1em; }
+.gicon-sparkle::before, .gicon-sparkle::after {
+  content: ""; position: absolute; background: currentColor;
+}
+.gicon-sparkle::before {
+  top: 4%; left: 44%; width: 12%; height: 92%; border-radius: 0.1em;
+  clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+  transform: scaleY(2.2); transform-origin: center;
+}
+.gicon-sparkle::after {
+  top: 55%; left: 68%; width: 7%; height: 45%; border-radius: 0.1em;
+  clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+  transform: scaleY(1.6); transform-origin: center;
+}
+
+/* ---------- target / aim ---------- */
+.gicon-target { position: relative; display: inline-block; width: 1em; height: 1em; }
+.gicon-target::before {
+  content: ""; position: absolute; inset: 4%; border-radius: 50%;
+  border: 0.11em solid #e03131;
+}
+.gicon-target::after {
+  content: ""; position: absolute; inset: 38%; border-radius: 50%;
+  background: #e03131;
+}
+
+/* ---------- gift box (closed) ---------- */
+/* Box body + lid each get a soft pink gradient (instead of a flat fill) for
+   a little roundness, plus a gold ribbon bow on top drawn straight on the
+   element itself — so the two pseudo-elements stay free for lid + box. */
+.gicon-gift {
+  position: relative; display: inline-block; width: 1em; height: 1em;
+  filter: drop-shadow(0 0.05em 0.06em rgba(0,0,0,.35));
+}
+.gicon-gift {
+  background:
+    radial-gradient(circle at 50% 50%, #ffe082 0%, #ffca28 55%, #f9a825 100%) 22% 6% / 34% 34% no-repeat,
+    radial-gradient(circle at 50% 50%, #ffe082 0%, #ffca28 55%, #f9a825 100%) 66% 6% / 34% 34% no-repeat;
+}
+.gicon-gift::before {
+  /* lid */
+  content: ""; position: absolute; left: 6%; top: 24%; width: 88%; height: 20%;
+  background:
+    linear-gradient(90deg, transparent 41%, #ffc94d 41%, #ffc94d 59%, transparent 59%),
+    linear-gradient(180deg, #ff9ec4 0%, #ef7ba0 55%, #e5628e 100%);
+  border-radius: 0.12em 0.12em 0.02em 0.02em;
+  box-shadow: 0 0.05em 0 rgba(255,255,255,.25) inset, 0 0.04em 0.05em rgba(0,0,0,.25);
+}
+.gicon-gift::after {
+  /* box body */
+  content: ""; position: absolute; left: 11%; top: 44%; width: 78%; height: 48%;
+  background:
+    linear-gradient(90deg, transparent 41%, #ffc94d 41%, #ffc94d 59%, transparent 59%),
+    linear-gradient(160deg, #f490ab 0%, #e2628a 55%, #d1517c 100%);
+  border-radius: 0 0 0.1em 0.1em;
+  box-shadow: 0.06em 0 0 rgba(255,255,255,.12) inset, -0.06em 0 0.15em rgba(0,0,0,.18) inset;
+}
+
+/* ---------- gift box, opened (already claimed) ---------- */
+/* Used in place of a plain checkmark for a claimed daily-login day: the lid
+   has fallen off to one side, the box reads empty/taken, and a little
+   sparkle pops out on top — "already opened" at a glance. */
+.gicon-gift-open { position: relative; display: inline-block; width: 1em; height: 1em; }
+.gicon-gift-open {
+  /* 4-point sparkle, drawn on the element itself with a conic-gradient */
+  background:
+    conic-gradient(from 0deg,
+      transparent 0deg, #fff3c4 8deg, transparent 20deg,
+      transparent 70deg, #fff3c4 90deg, transparent 110deg,
+      transparent 160deg, #fff3c4 180deg, transparent 200deg,
+      transparent 250deg, #fff3c4 270deg, transparent 290deg,
+      transparent 340deg, #fff3c4 360deg)
+    62% 2% / 40% 40% no-repeat;
+}
+.gicon-gift-open::before {
+  /* lid, fallen off to the side at an angle */
+  content: ""; position: absolute; left: -2%; top: 30%; width: 46%; height: 16%;
+  background:
+    linear-gradient(90deg, transparent 34%, #ffca47 34%, #ffca47 66%, transparent 66%),
+    linear-gradient(200deg, #ffb0d0 0%, #ef7ba0 60%, #e5628e 100%);
+  border-radius: 0.1em;
+  transform: rotate(-32deg);
+  box-shadow: 0 0.03em 0.05em rgba(0,0,0,.3);
+}
+.gicon-gift-open::after {
+  /* open box, drawn as a trapezoid so the inside reads as empty/taken */
+  content: ""; position: absolute; left: 22%; top: 40%; width: 76%; height: 46%;
+  background:
+    linear-gradient(90deg, transparent 40%, #ffca47 40%, #ffca47 60%, transparent 60%),
+    linear-gradient(180deg, #f490ab 0%, #d1517c 100%);
+  clip-path: polygon(6% 0%, 94% 0%, 100% 100%, 0% 100%);
+  border-radius: 0 0 0.08em 0.08em;
+  box-shadow: inset 0 0.16em 0.1em rgba(0,0,0,.28);
+}
+
+/* ---------- impact / burst (critical hit) ---------- */
+.gicon-impact { position: relative; display: inline-block; width: 1em; height: 1em; }
+.gicon-impact::before {
+  content: ""; position: absolute; inset: 8%; background: #ffb703;
+  clip-path: polygon(50% 0%, 65% 35%, 100% 30%, 70% 55%, 90% 90%,
+    50% 68%, 10% 90%, 30% 55%, 0% 30%, 35% 35%);
+}
+.gicon-impact::after { content: none; }
+
+/* ---------- blood drop ---------- */
+.gicon-blood { position: relative; display: inline-block; width: 1em; height: 1em; }
+.gicon-blood::before {
+  content: ""; position: absolute; inset: 10%; background: #c92a2a;
+  clip-path: polygon(50% 0%, 85% 60%, 50% 100%, 15% 60%);
+  border-radius: 0 50% 50% 50%;
+}
+
+/* ---------- anger burst ---------- */
+.gicon-anger { position: relative; display: inline-block; width: 1em; height: 1em; }
+.gicon-anger::before {
+  content: ""; position: absolute; inset: 6%; background: #e8590c;
+  clip-path: polygon(50% 0%, 62% 30%, 92% 12%, 68% 42%, 100% 50%,
+    68% 58%, 92% 88%, 62% 70%, 50% 100%, 38% 70%, 8% 88%, 32% 58%,
+    0% 50%, 32% 42%, 8% 12%, 38% 30%);
+}
+
+/* ---------- heart (generic + color variants) ---------- */
+.gicon-heart, .gicon-heart-green, .gicon-heart-purple, .gicon-heart-blue, .gicon-heart-yellow {
+  position: relative; display: inline-block; width: 1em; height: 1em;
+}
+.gicon-heart::before, .gicon-heart-green::before, .gicon-heart-purple::before,
+.gicon-heart-blue::before, .gicon-heart-yellow::before {
+  content: ""; position: absolute; left: 20%; top: 32%; width: 30%; height: 30%;
+  background: currentColor; border-radius: 50% 50% 0 0; transform: rotate(-45deg);
+  transform-origin: bottom right;
+}
+.gicon-heart::after, .gicon-heart-green::after, .gicon-heart-purple::after,
+.gicon-heart-blue::after, .gicon-heart-yellow::after {
+  content: ""; position: absolute; right: 20%; top: 32%; width: 30%; height: 30%;
+  background: currentColor; border-radius: 50% 50% 0 0; transform: rotate(45deg);
+  transform-origin: bottom left;
+}
+.gicon-heart        { color: #ff6b9d; }
+.gicon-heart-green   { color: var(--good, #20d888); }
+.gicon-heart-purple  { color: #a78bfa; }
+.gicon-heart-blue    { color: #4dabf7; }
+.gicon-heart-yellow  { color: #ffc94d; }
+
+/* ---------- mirror (reflect effect) ---------- */
+.gicon-mirror { position: relative; display: inline-block; width: 1em; height: 1em; }
+.gicon-mirror::before {
+  content: ""; position: absolute; inset: 8%; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  border: 0.09em solid currentColor; background: rgba(125,211,252,0.25);
+}
+.gicon-mirror::after {
+  content: ""; position: absolute; left: 20%; top: 22%; width: 25%; height: 45%;
+  background: rgba(255,255,255,0.6); border-radius: 50%; transform: rotate(20deg);
+}
+
+/* ---------- tag / label ---------- */
+.gicon-tag { position: relative; display: inline-block; width: 1em; height: 1em; }
+.gicon-tag::before {
+  content: ""; position: absolute; inset: 12%; background: currentColor;
+  clip-path: polygon(0% 0%, 65% 0%, 100% 35%, 100% 100%, 35% 100%, 0% 65%);
+}
+.gicon-tag::after {
+  content: ""; position: absolute; top: 24%; left: 24%; width: 16%; height: 16%;
+  border-radius: 50%; background: var(--panel, #141a2c);
+}
+
+/* ---------- mute / silence ---------- */
+.gicon-mute { position: relative; display: inline-block; width: 1em; height: 1em; }
+.gicon-mute::before {
+  content: ""; position: absolute; left: 6%; top: 30%; width: 30%; height: 40%;
+  background: currentColor; clip-path: polygon(0% 25%, 40% 25%, 100% 0%, 100% 100%, 40% 75%, 0% 75%);
+}
+.gicon-mute::after {
+  content: ""; position: absolute; top: 46%; left: 55%; width: 0.13em; height: 62%;
+  background: #e03131; border-radius: 0.1em; transform: rotate(45deg); transform-origin: top;
+}
+
+/* ---------- rock / stone ---------- */
+.gicon-rock { position: relative; display: inline-block; width: 1em; height: 1em; }
+.gicon-rock::before {
+  content: ""; position: absolute; inset: 14% 6% 10% 6%; background: #868e96;
+  clip-path: polygon(15% 0%, 70% 5%, 100% 45%, 85% 100%, 25% 95%, 0% 50%);
+}
+
+/* ---------- bomb ---------- */
+.gicon-bomb { position: relative; display: inline-block; width: 1em; height: 1em; }
+.gicon-bomb::before {
+  content: ""; position: absolute; left: 8%; top: 28%; width: 68%; height: 68%;
+  border-radius: 50%; background: #212529;
+}
+.gicon-bomb::after {
+  content: ""; position: absolute; right: 10%; top: 0%; width: 0.13em; height: 32%;
+  background: #f59f00; border-radius: 0.1em; transform: rotate(25deg); transform-origin: bottom;
+}
+
+/* ---------- pin ---------- */
+.gicon-pin { position: relative; display: inline-block; width: 1em; height: 1em; }
+.gicon-pin::before {
+  content: ""; position: absolute; inset: 6% 18% 34% 18%; border-radius: 50% 50% 50% 0%;
+  background: #e03131; transform: rotate(45deg);
+}
+.gicon-pin::after {
+  content: ""; position: absolute; left: 44%; bottom: 0%; width: 0.1em; height: 24%;
+  background: currentColor;
+}
+
+/* ---------- muscle / strength ---------- */
+.gicon-muscle { position: relative; display: inline-block; width: 1em; height: 1em; }
+.gicon-muscle::before {
+  content: ""; position: absolute; left: 6%; bottom: 10%; width: 55%; height: 34%;
+  background: currentColor; border-radius: 0.2em 0.6em 0.2em 0.2em;
+}
+.gicon-muscle::after {
+  content: ""; position: absolute; right: 10%; top: 8%; width: 42%; height: 50%;
+  background: currentColor; border-radius: 50% 50% 40% 40%;
+}
+
+/* ---------- box / package ---------- */
+.gicon-box { position: relative; display: inline-block; width: 1em; height: 1em; }
+.gicon-box::before {
+  content: ""; position: absolute; inset: 12%; background: #c98a4b;
+  border: 0.07em solid rgba(0,0,0,0.35); box-sizing: border-box;
+}
+.gicon-box::after {
+  content: ""; position: absolute; top: 12%; left: 46%; width: 8%; height: 76%;
+  background: rgba(0,0,0,0.35);
+}
+
+/* ---------- palette ---------- */
+.gicon-palette { position: relative; display: inline-block; width: 1em; height: 1em; }
+.gicon-palette::before {
+  content: ""; position: absolute; inset: 6%; border-radius: 50% 50% 50% 5%;
+  background: #d9a066;
+}
+.gicon-palette::after {
+  content: ""; position: absolute; top: 32%; left: 30%; width: 20%; height: 20%;
+  border-radius: 50%; background: #4dabf7; box-shadow: 0.32em 0.05em 0 #e03131, 0.16em 0.32em 0 #2f9e44;
+}
+
+/* ---------- numbers / count ---------- */
+.gicon-numbers { position: relative; display: inline-block; width: 1em; height: 1em; }
+.gicon-numbers::before {
+  content: ""; position: absolute; left: 10%; top: 14%; width: 0.12em; height: 72%; background: currentColor;
+  box-shadow: 0.28em 0 0 currentColor, 0.56em 0 0 currentColor;
+}
+.gicon-numbers::after {
+  content: ""; position: absolute; left: 6%; top: 46%; width: 88%; height: 0.1em; background: currentColor;
+}
+
+/* ---------- droplet ---------- */
+.gicon-droplet { position: relative; display: inline-block; width: 1em; height: 1em; }
+.gicon-droplet::before {
+  content: ""; position: absolute; inset: 8%; background: #4dabf7;
+  clip-path: polygon(50% 0%, 85% 60%, 50% 100%, 15% 60%);
+  border-radius: 0 50% 50% 50%;
+}
+
+/* ---------- arrow left / right ---------- */
+.gicon-arrow-left, .gicon-arrow-right { position: relative; display: inline-block; width: 1em; height: 1em; }
+.gicon-arrow-left::before, .gicon-arrow-right::before {
+  content: ""; position: absolute; top: 44%; left: 12%; width: 76%; height: 0.13em;
+  background: currentColor; border-radius: 0.1em;
+}
+.gicon-arrow-left::after, .gicon-arrow-right::after {
+  content: ""; position: absolute; top: 28%; width: 40%; height: 40%;
+  border-top: 0.13em solid currentColor; border-right: 0.13em solid currentColor;
+}
+.gicon-arrow-left::after  { left: 10%; transform: rotate(-135deg); }
+.gicon-arrow-right::after { right: 10%; transform: rotate(45deg); }
+
+/* ---------- hamburger menu ---------- */
+.gicon-menu { position: relative; display: inline-block; width: 1em; height: 1em; }
+.gicon-menu::before {
+  content: ""; position: absolute; left: 10%; top: 22%; width: 80%; height: 0.11em;
+  background: currentColor; box-shadow: 0 0.28em 0 currentColor, 0 0.56em 0 currentColor;
+}
+
+/* ---------- lightbulb / idea ---------- */
+.gicon-bulb { position: relative; display: inline-block; width: 1em; height: 1em; }
+.gicon-bulb::before {
+  content: ""; position: absolute; inset: 6% 18% 34% 18%; border-radius: 50%;
+  background: #ffc94d;
+}
+.gicon-bulb::after {
+  content: ""; position: absolute; left: 32%; bottom: 6%; width: 36%; height: 16%;
+  background: currentColor; border-radius: 0.1em;
+}
+
+/* ---------- dice ---------- */
+.gicon-dice { position: relative; display: inline-block; width: 1em; height: 1em; }
+.gicon-dice::before {
+  content: ""; position: absolute; inset: 8%; border-radius: 0.18em;
+  background: #f1f3f5; border: 0.06em solid rgba(0,0,0,0.25); box-sizing: border-box;
+}
+.gicon-dice::after {
+  content: ""; position: absolute; top: 26%; left: 26%; width: 16%; height: 16%;
+  border-radius: 50%; background: #212529;
+  box-shadow: 0.32em 0.32em 0 #212529, 0.16em 0.16em 0 #212529;
+}
+
+/* ---------- bell / notification ---------- */
+.gicon-bell { position: relative; display: inline-block; width: 1em; height: 1em; }
+.gicon-bell::before {
+  content: ""; position: absolute; inset: 10% 16% 34% 16%; border-radius: 50% 50% 10% 10%;
+  background: currentColor;
+}
+.gicon-bell::after {
+  content: ""; position: absolute; bottom: 8%; left: 38%; width: 24%; height: 12%;
+  border-radius: 0 0 0.3em 0.3em; background: currentColor;
+}
+
+/* =========================================================
+   BOSS PORTRAIT ICONS — full illustrated boss art, embedded as
+   inline SVG data-URIs so each stays a single drop-in class
+   (no <img> tag, no extra asset file, no network request).
+   Sized bigger than the small glyph icons above — use at
+   3-5em+ on boss-select cards, not inline with text.
+   ========================================================= */
+
+.gicon-slime-king {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cdefs%3E%3CradialGradient id='bodyGrad' cx='38%25' cy='28%25' r='75%25'%3E%3Cstop offset='0%25' stop-color='%23baf7c0'/%3E%3Cstop offset='45%25' stop-color='%2351cf66'/%3E%3Cstop offset='80%25' stop-color='%232f9e44'/%3E%3Cstop offset='100%25' stop-color='%231c6b2a'/%3E%3C/radialGradient%3E%3CradialGradient id='shine' cx='50%25' cy='50%25' r='50%25'%3E%3Cstop offset='0%25' stop-color='%23ffffff' stop-opacity='0.85'/%3E%3Cstop offset='100%25' stop-color='%23ffffff' stop-opacity='0'/%3E%3C/radialGradient%3E%3ClinearGradient id='crownGrad' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23fff3bf'/%3E%3Cstop offset='60%25' stop-color='%23ffd43b'/%3E%3Cstop offset='100%25' stop-color='%23f08c00'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cellipse cx='120' cy='212' rx='76' ry='14' fill='%23000000' opacity='0.28'/%3E%3Cpath d='M120 60 C165 60 200 95 205 140 C210 175 198 190 182 200 C205 205 208 222 190 226 C160 236 92 236 60 224 C42 218 46 202 68 200 C50 190 38 175 42 140 C46 95 75 60 120 60 Z' fill='url(%23bodyGrad)' stroke='%231c6b2a' stroke-width='3'/%3E%3Cellipse cx='88' cy='105' rx='34' ry='26' fill='url(%23shine)'/%3E%3Cpath d='M64 200 C60 214 66 226 78 224 C84 210 78 200 64 200 Z' fill='%232f9e44' stroke='%231c6b2a' stroke-width='2.5'/%3E%3Cpath d='M176 200 C182 214 176 228 164 224 C158 210 164 200 176 200 Z' fill='%232f9e44' stroke='%231c6b2a' stroke-width='2.5'/%3E%3Cellipse cx='95' cy='128' rx='15' ry='19' fill='%230b1f10'/%3E%3Cellipse cx='150' cy='128' rx='15' ry='19' fill='%230b1f10'/%3E%3Ccircle cx='100' cy='121' r='5' fill='%23ffffff'/%3E%3Ccircle cx='155' cy='121' r='5' fill='%23ffffff'/%3E%3Cpath d='M85 158 Q120 190 158 156 Q150 176 120 180 Q92 178 85 158 Z' fill='%230b1f10'/%3E%3Cpath d='M100 160 L108 168 L96 170 Z' fill='%23f1f3f5'/%3E%3Cpath d='M140 160 L148 168 L136 170 Z' fill='%23f1f3f5'/%3E%3Cg transform='translate(120 40)'%3E%3Cpath d='M-46 34 L-46 6 L-28 22 L-14 -6 L0 18 L14 -6 L28 22 L46 6 L46 34 Z' fill='url(%23crownGrad)' stroke='%23b8860b' stroke-width='3' stroke-linejoin='round'/%3E%3Ccircle cx='0' cy='16' r='6' fill='%23e03131'/%3E%3Ccircle cx='-24' cy='20' r='4' fill='%234dabf7'/%3E%3Ccircle cx='24' cy='20' r='4' fill='%234dabf7'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+.gicon-dragon {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cdefs%3E%3ClinearGradient id='scaleGrad' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ff8c73'/%3E%3Cstop offset='45%25' stop-color='%23e8402f'/%3E%3Cstop offset='100%25' stop-color='%238a1207'/%3E%3C/linearGradient%3E%3ClinearGradient id='wingGrad' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23a61b0f'/%3E%3Cstop offset='100%25' stop-color='%234a0904'/%3E%3C/linearGradient%3E%3CradialGradient id='fireGrad' cx='30%25' cy='50%25' r='70%25'%3E%3Cstop offset='0%25' stop-color='%23fff3bf'/%3E%3Cstop offset='45%25' stop-color='%23ffd43b'/%3E%3Cstop offset='80%25' stop-color='%23ff922b'/%3E%3Cstop offset='100%25' stop-color='%23e8590c'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cellipse cx='120' cy='214' rx='90' ry='12' fill='%23000000' opacity='0.28'/%3E%3Cpath d='M40 150 C10 120 6 74 34 46 C30 78 42 98 60 108 Z' fill='url(%23wingGrad)' stroke='%233a0a04' stroke-width='2'/%3E%3Cpath d='M200 150 C230 120 234 74 206 46 C210 78 198 98 180 108 Z' fill='url(%23wingGrad)' stroke='%233a0a04' stroke-width='2'/%3E%3Cpath d='M120 214 C90 214 66 196 62 168 C58 140 74 116 92 104 C86 90 90 74 100 62 C96 52 100 38 112 30 C110 44 118 50 126 44 C132 34 146 30 158 36 C150 42 148 52 156 58 C172 66 184 82 186 102 C202 112 210 136 200 162 C192 190 162 214 120 214 Z' fill='url(%23scaleGrad)' stroke='%235c0d05' stroke-width='3'/%3E%3Cpath d='M108 34 L118 4 L124 32 Z' fill='%23ffe066' stroke='%238a1207' stroke-width='2'/%3E%3Cpath d='M144 36 L156 8 L160 34 Z' fill='%23ffe066' stroke='%238a1207' stroke-width='2'/%3E%3Cpath d='M96 108 C90 112 86 120 88 128 C96 122 104 122 110 128 C108 116 104 108 96 108 Z' fill='%235c0d05'/%3E%3Cpath d='M164 108 C170 112 174 120 172 128 C164 122 156 122 150 128 C152 116 156 108 164 108 Z' fill='%235c0d05'/%3E%3Cellipse cx='98' cy='120' rx='9' ry='11' fill='%230b0602'/%3E%3Cellipse cx='158' cy='120' rx='9' ry='11' fill='%230b0602'/%3E%3Cellipse cx='98' cy='120' rx='9' ry='11' fill='none' stroke='%23ffd43b' stroke-width='2'/%3E%3Cellipse cx='158' cy='120' rx='9' ry='11' fill='none' stroke='%23ffd43b' stroke-width='2'/%3E%3Ccircle cx='100' cy='116' r='2.4' fill='%23ffe066'/%3E%3Ccircle cx='160' cy='116' r='2.4' fill='%23ffe066'/%3E%3Cpath d='M92 168 Q128 200 176 158 Q168 186 130 194 Q98 192 92 168 Z' fill='%233a0a04'/%3E%3Cpath d='M104 172 L112 182 L98 184 Z' fill='%23fff5eb'/%3E%3Cpath d='M124 178 L132 190 L116 190 Z' fill='%23fff5eb'/%3E%3Cpath d='M146 174 L154 184 L140 186 Z' fill='%23fff5eb'/%3E%3Cpath d='M84 174 C60 176 34 168 18 148 C36 154 54 156 76 150 C70 168 74 178 84 174 Z' fill='url(%23fireGrad)'/%3E%3C/svg%3E");
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+.gicon-golem {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cdefs%3E%3ClinearGradient id='stoneGrad' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23adaa9f'/%3E%3Cstop offset='55%25' stop-color='%23787564'/%3E%3Cstop offset='100%25' stop-color='%234a4739'/%3E%3C/linearGradient%3E%3ClinearGradient id='stoneArm' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%238a8878'/%3E%3Cstop offset='100%25' stop-color='%234a4739'/%3E%3C/linearGradient%3E%3CradialGradient id='runeGlow' cx='50%25' cy='50%25' r='50%25'%3E%3Cstop offset='0%25' stop-color='%23fff3bf'/%3E%3Cstop offset='45%25' stop-color='%23ffd43b'/%3E%3Cstop offset='100%25' stop-color='%23f08c00' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cellipse cx='120' cy='220' rx='82' ry='12' fill='%23000000' opacity='0.3'/%3E%3Cpath d='M46 214 L36 150 L60 118 L54 96 L86 96 L96 214 Z' fill='url(%23stoneArm)' stroke='%23332f22' stroke-width='3'/%3E%3Cpath d='M194 214 L204 150 L180 118 L186 96 L154 96 L144 214 Z' fill='url(%23stoneArm)' stroke='%23332f22' stroke-width='3'/%3E%3Cpath d='M78 214 L70 130 C68 96 90 74 120 74 C150 74 172 96 170 130 L162 214 Z' fill='url(%23stoneGrad)' stroke='%23332f22' stroke-width='3'/%3E%3Cpath d='M92 96 C86 66 100 40 120 40 C140 40 154 66 148 96 C138 84 102 84 92 96 Z' fill='url(%23stoneGrad)' stroke='%23332f22' stroke-width='3'/%3E%3Cpath d='M100 46 L96 30 M112 40 L110 22 M128 40 L130 22 M140 46 L144 30' stroke='%23332f22' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M78 130 L96 138 M150 140 L168 132 M90 170 L108 176 M150 178 L134 172' stroke='%23332f22' stroke-width='3' stroke-linecap='round' fill='none'/%3E%3Ccircle cx='103' cy='70' r='18' fill='%23332f22'/%3E%3Ccircle cx='137' cy='70' r='18' fill='%23332f22'/%3E%3Ccircle cx='103' cy='70' r='10' fill='url(%23runeGlow)'/%3E%3Ccircle cx='137' cy='70' r='10' fill='url(%23runeGlow)'/%3E%3Ccircle cx='103' cy='70' r='4' fill='%23fff3bf'/%3E%3Ccircle cx='137' cy='70' r='4' fill='%23fff3bf'/%3E%3Cg transform='translate(120 155)'%3E%3Ccircle r='26' fill='none' stroke='%23ffd43b' stroke-width='3' opacity='0.9'/%3E%3Cpath d='M0 -26 L6 -6 L26 0 L6 6 L0 26 L-6 6 L-26 0 L-6 -6 Z' fill='url(%23runeGlow)'/%3E%3Cpath d='M0 -26 L6 -6 L26 0 L6 6 L0 26 L-6 6 L-26 0 L-6 -6 Z' fill='none' stroke='%23fff3bf' stroke-width='2'/%3E%3C/g%3E%3Cellipse cx='60' cy='180' rx='16' ry='10' fill='%235c7a3b' opacity='0.7'/%3E%3Cellipse cx='180' cy='118' rx='14' ry='9' fill='%235c7a3b' opacity='0.7'/%3E%3Cellipse cx='94' cy='200' rx='10' ry='7' fill='%235c7a3b' opacity='0.6'/%3E%3C/svg%3E");
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+.gicon-deity {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cdefs%3E%3CradialGradient id='auraGlow' cx='50%25' cy='42%25' r='60%25'%3E%3Cstop offset='0%25' stop-color='%23fff9db' stop-opacity='0.9'/%3E%3Cstop offset='55%25' stop-color='%23ffd43b' stop-opacity='0.35'/%3E%3Cstop offset='100%25' stop-color='%23ffd43b' stop-opacity='0'/%3E%3C/radialGradient%3E%3ClinearGradient id='robeGrad' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23fff3bf'/%3E%3Cstop offset='45%25' stop-color='%23ffd43b'/%3E%3Cstop offset='100%25' stop-color='%23e8590c'/%3E%3C/linearGradient%3E%3ClinearGradient id='skinGrad' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ffe8cc'/%3E%3Cstop offset='100%25' stop-color='%23f4b183'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='120' cy='120' r='112' fill='url(%23auraGlow)'/%3E%3Cg stroke='%23ffd43b' stroke-width='2' opacity='0.85'%3E%3Cline x1='120' y1='4' x2='120' y2='26'/%3E%3Cline x1='120' y1='214' x2='120' y2='236'/%3E%3Cline x1='4' y1='120' x2='26' y2='120'/%3E%3Cline x1='214' y1='120' x2='236' y2='120'/%3E%3Cline x1='36' y1='36' x2='52' y2='52'/%3E%3Cline x1='204' y1='36' x2='188' y2='52'/%3E%3Cline x1='36' y1='204' x2='52' y2='188'/%3E%3Cline x1='204' y1='204' x2='188' y2='188'/%3E%3C/g%3E%3Cellipse cx='120' cy='220' rx='70' ry='12' fill='%23000000' opacity='0.22'/%3E%3Cpath d='M60 220 C56 160 66 118 90 100 C82 84 90 60 120 58 C150 60 158 84 150 100 C174 118 184 160 180 220 Z' fill='url(%23robeGrad)' stroke='%23a15c00' stroke-width='3'/%3E%3Cpath d='M92 104 C86 96 88 84 96 78 C90 92 96 100 104 100 Z' fill='%23fff3bf' opacity='0.8'/%3E%3Cpath d='M148 104 C154 96 152 84 144 78 C150 92 144 100 136 100 Z' fill='%23fff3bf' opacity='0.8'/%3E%3Ccircle cx='120' cy='76' r='30' fill='url(%23skinGrad)' stroke='%23a15c00' stroke-width='2.5'/%3E%3Cpath d='M96 62 Q120 40 144 62 C146 48 134 34 120 34 C106 34 94 48 96 62 Z' fill='url(%23robeGrad)' stroke='%23a15c00' stroke-width='2.5'/%3E%3Ccircle cx='120' cy='30' r='6' fill='%23fff3bf' stroke='%23a15c00' stroke-width='2'/%3E%3Cellipse cx='109' cy='78' rx='4' ry='5' fill='%233a2a1a'/%3E%3Cellipse cx='131' cy='78' rx='4' ry='5' fill='%233a2a1a'/%3E%3Cpath d='M112 92 Q120 98 128 92' stroke='%238a5a2a' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='60' cy='150' r='9' fill='%23fff3bf' opacity='0.9'/%3E%3Ccircle cx='182' cy='146' r='7' fill='%23fff3bf' opacity='0.8'/%3E%3Ccircle cx='76' cy='60' r='5' fill='%23fff3bf' opacity='0.7'/%3E%3Ccircle cx='168' cy='58' r='5' fill='%23fff3bf' opacity='0.7'/%3E%3C/svg%3E");
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+}

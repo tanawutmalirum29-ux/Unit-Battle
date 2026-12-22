@@ -1,0 +1,157 @@
+/* File: server/public/css/pvp-theme.css */
+/* ============================================================
+   ARENA — visual identity for the PvP ranked battleground (pvp.html)
+   ------------------------------------------------------------
+   Direction: this page should feel like there's something at
+   stake — blood-red + gold, competitive tension, ceremony for
+   the top ranks. The one signature move (per roadmap Phase 5):
+   the leaderboard's top 3 read as a podium (gold/silver/bronze)
+   instead of a plain numbered list, and each rank card carries its
+   league icon inside a medallion frame instead of bare emoji text.
+
+   Scope: loaded ONLY on pvp.html (after the page's own inline
+   <style> block, so it safely wins the cascade on shared
+   selectors like .rank-card/.lb-row/.pick-card that are only ever
+   defined there). Only re-skins existing classes/ids already
+   rendered by the inline script in pvp.html — no markup or
+   behaviour is assumed beyond what it already produces.
+
+   Note: pvp.html has no <header class="topbar"> (title is a bare
+   <h2>), unlike the other renovated pages — handled below.
+   ============================================================ */
+
+:root{
+  --arena-accent:   #e6394a;
+  --arena-accent-2: #f4b942;
+}
+
+/* ---------------- AMBIENT BACKDROP — arena floor lighting ---------------- */
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  background:
+    radial-gradient(680px 420px at 50% -8%, color-mix(in srgb, var(--arena-accent) 16%, transparent), transparent 62%),
+    radial-gradient(560px 360px at 50% 112%, color-mix(in srgb, var(--arena-accent-2) 12%, transparent), transparent 60%);
+  opacity:.9;
+}
+
+/* ---------------- TITLE — no .topbar on this page, style the bare h2 ---------------- */
+body > h2{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  text-shadow:0 0 14px color-mix(in srgb, var(--arena-accent) 45%, transparent);
+}
+body > h2::after{
+  content:"";
+  flex:1;
+  height:1px;
+  margin-left:4px;
+  background:linear-gradient(90deg, color-mix(in srgb, var(--arena-accent) 55%, transparent), transparent);
+}
+
+/* ---------------- SEASON BANNER ---------------- */
+.season-banner{
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--arena-accent) 14%, transparent), color-mix(in srgb, var(--arena-accent-2) 8%, transparent)) !important;
+  border-color:color-mix(in srgb, var(--arena-accent) 30%, var(--border)) !important;
+}
+
+/* ---------------- TABS ---------------- */
+.pvp-tabs button.active{
+  background:linear-gradient(135deg, var(--arena-accent), var(--arena-accent-2)) !important;
+  border-color:transparent !important;
+  color:#1a0505 !important;
+  box-shadow:0 4px 14px color-mix(in srgb, var(--arena-accent) 40%, transparent);
+}
+
+/* ---------------- RANK CARD — league medallion instead of bare emoji ---------------- */
+.rank-card{
+  position:relative;
+  border-color:color-mix(in srgb, var(--arena-accent) 20%, var(--border)) !important;
+}
+.rank-icon{
+  position:relative;
+  width:58px; height:58px;
+  display:flex; align-items:center; justify-content:center;
+  border-radius:50%;
+  background:radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--arena-accent-2) 22%, var(--panel)), var(--panel) 70%);
+  border:2px solid color-mix(in srgb, var(--arena-accent-2) 55%, var(--border));
+  box-shadow:0 0 14px color-mix(in srgb, var(--arena-accent-2) 30%, transparent), inset 0 0 8px rgba(0,0,0,.3);
+}
+.rank-name{ color:var(--arena-accent-2); }
+
+/* ---------------- TICKET DOTS — attack charges as arena tokens ---------------- */
+.ticket-dot.filled{
+  background:linear-gradient(135deg, var(--arena-accent), var(--arena-accent-2)) !important;
+  box-shadow:0 0 6px color-mix(in srgb, var(--arena-accent) 55%, transparent);
+}
+
+/* ---------------- OPPONENT CARDS — target-lock feel ---------------- */
+.opp-card{
+  position:relative;
+  border-left:3px solid transparent;
+  transition:border-color .15s ease, background .15s ease;
+}
+.opp-card:hover{
+  border-left-color:var(--arena-accent);
+  background:color-mix(in srgb, var(--arena-accent) 6%, rgba(255,255,255,.04)) !important;
+}
+
+/* ---------------- DECK PICK GRID — selection reads as "locked in" ---------------- */
+.pick-card.selected{
+  border-color:var(--arena-accent) !important;
+  box-shadow:0 0 0 2px color-mix(in srgb, var(--arena-accent) 35%, transparent) !important;
+}
+.pick-order-badge{
+  background:linear-gradient(135deg, var(--arena-accent), var(--arena-accent-2)) !important;
+}
+
+/*  PHASE 5 SIGNATURE — leaderboard podium: the first three rows in the list
+   are always rank #1-3 (the API returns them in rank order), so nth-child
+   safely targets them without any JS change. Gold / silver / bronze reads
+   at a glance instead of a flat numbered list. */
+#leaderboardList .lb-row:nth-child(1),
+#leaderboardList .lb-row:nth-child(2),
+#leaderboardList .lb-row:nth-child(3){
+  border-radius:10px;
+  border-bottom:none;
+  margin-bottom:6px;
+  padding:11px 10px;
+  font-size:14.5px;
+}
+#leaderboardList .lb-row:nth-child(1){
+  background:linear-gradient(90deg, rgba(250,204,21,.16), rgba(250,204,21,.04));
+  border:1px solid rgba(250,204,21,.4);
+}
+#leaderboardList .lb-row:nth-child(2){
+  background:linear-gradient(90deg, rgba(203,213,225,.14), rgba(203,213,225,.04));
+  border:1px solid rgba(203,213,225,.35);
+}
+#leaderboardList .lb-row:nth-child(3){
+  background:linear-gradient(90deg, rgba(205,127,50,.16), rgba(205,127,50,.04));
+  border:1px solid rgba(205,127,50,.4);
+}
+#leaderboardList .lb-row:nth-child(1) .lb-rank{ color:#facc15; font-size:16px; }
+#leaderboardList .lb-row:nth-child(2) .lb-rank{ color:#cbd5e1; font-size:15.5px; }
+#leaderboardList .lb-row:nth-child(3) .lb-rank{ color:#cd7f32; font-size:15px; }
+#leaderboardList .lb-row:nth-child(1) .lb-rank::before{ content:"🥇"; display:block; font-size:15px; }
+#leaderboardList .lb-row:nth-child(2) .lb-rank::before{ content:"🥈"; display:block; font-size:14px; }
+#leaderboardList .lb-row:nth-child(3) .lb-rank::before{ content:"🥉"; display:block; font-size:14px; }
+#leaderboardList .lb-row:nth-child(-n+3) .lb-name{ font-size:14.5px; }
+#leaderboardList .lb-row:nth-child(-n+3) .lb-rating{ color:var(--arena-accent-2); }
+/* row 1-3's "#N" text sits alongside the medal emoji since it isn't wrapped
+   in its own span in the markup — keep both visible, medal just leads */
+#leaderboardList .lb-row:nth-child(-n+3) .lb-rank{ display:flex; flex-direction:column; align-items:center; gap:1px; line-height:1.1; }
+
+.lb-row.me{
+  background:color-mix(in srgb, var(--arena-accent) 10%, rgba(91,110,245,.08)) !important;
+  border-left:2px solid var(--arena-accent);
+}
+
+/* ---------------- SEASON SUMMARY MODAL — ceremony framing ---------------- */
+.ss-icon{ color:var(--arena-accent-2); text-shadow:0 0 16px color-mix(in srgb, var(--arena-accent-2) 55%, transparent); }
+.ss-block{ border-color:color-mix(in srgb, var(--arena-accent-2) 25%, var(--border)) !important; }

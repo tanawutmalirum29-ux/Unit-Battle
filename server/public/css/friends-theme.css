@@ -1,0 +1,117 @@
+/* File: server/public/css/friends-theme.css */
+/* ============================================================
+   SIGNAL NETWORK — visual identity for the social page (friends.html)
+   ------------------------------------------------------------
+   Direction: light cyan-green, "who's on the network right now"
+   feeling. The one signature move (per roadmap Phase 6): the
+   online/offline dot reads as a live blinking signal instead of a
+   flat colour dot, and the friends list quietly re-sorts itself so
+   online friends float to the top — done with the CSS `order`
+   property inside a flex container driven by `:has()`, so nothing
+   in renderFriendsList() needs to change at all.
+
+   Scope: loaded ONLY on friends.html (after the page's own inline
+   <style> block, so it safely wins the cascade on shared
+   selectors like .presence-pill/.friend-row that are only ever
+   defined there — guild.html defines the same class names in its
+   own separate <style> block and never loads this file, so nothing
+   here leaks over to it). Only re-skins existing classes/ids
+   already rendered by the inline script in friends.html — no
+   markup or behaviour is assumed beyond what it already produces.
+   Falls back gracefully wherever :has() isn't supported (list just
+   keeps server order, nothing breaks).
+   ============================================================ */
+
+:root{
+  --signal-accent:   #4dd9c0;
+  --signal-accent-2: #7fe0a8;
+}
+
+/* ---------------- AMBIENT BACKDROP — quiet network glow ---------------- */
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  background:
+    radial-gradient(680px 420px at 10% -6%, color-mix(in srgb, var(--signal-accent) 13%, transparent), transparent 60%),
+    radial-gradient(560px 380px at 100% 108%, color-mix(in srgb, var(--signal-accent-2) 11%, transparent), transparent 58%);
+  opacity:.9;
+}
+
+/* ---------------- TOPBAR ---------------- */
+header.topbar{
+  border-color:color-mix(in srgb, var(--signal-accent) 32%, var(--border)) !important;
+}
+header.topbar::after{
+  background:linear-gradient(90deg, transparent, var(--signal-accent), var(--signal-accent-2), transparent) !important;
+}
+.topbar h1{ text-shadow:0 0 14px color-mix(in srgb, var(--signal-accent) 45%, transparent) !important; }
+
+/* ---------------- PANELS ---------------- */
+.panel{
+  position:relative;
+  clip-path:polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+  border-color:color-mix(in srgb, var(--signal-accent) 20%, var(--border)) !important;
+}
+
+/* ---------------- TABS ---------------- */
+.friends-tab-btn.active{
+  background:linear-gradient(135deg, var(--signal-accent), var(--signal-accent-2)) !important;
+  border-color:transparent !important;
+  color:#04211a !important;
+  box-shadow:0 4px 14px color-mix(in srgb, var(--signal-accent) 35%, transparent);
+}
+
+/*  PHASE 6 SIGNATURE (part 1) — the online dot reads as a live blinking
+   signal instead of a flat coloured dot. Scoped tightly to the friends
+   list / helper lists on this page only. */
+.presence-online .gicon-dot-green{ position:relative; }
+.presence-online .gicon-dot-green::after{
+  content:"";
+  position:absolute;
+  inset:22%;
+  border-radius:50%;
+  box-shadow:0 0 0 0 color-mix(in srgb, var(--good) 70%, transparent);
+  animation:signalPing 1.8s ease-out infinite;
+}
+@keyframes signalPing{
+  0%{ box-shadow:0 0 0 0 color-mix(in srgb, var(--good) 55%, transparent); }
+  100%{ box-shadow:0 0 0 7px transparent; }
+}
+@media (prefers-reduced-motion:reduce){ .presence-online .gicon-dot-green::after{ animation:none; } }
+
+/*  PHASE 6 SIGNATURE (part 2) — friends re-sort by status without touching
+   renderFriendsList() at all: the mount is made a flex column and each row's
+   visual position is driven purely by which presence class it contains.
+   Online first, then regular members, then suspended/banned last. */
+#friendsList{ display:flex; flex-direction:column; }
+#friendsList .friend-row{ order:1; }
+#friendsList .friend-row:has(.presence-online){ order:0; }
+#friendsList .friend-row:has(.presence-suspended),
+#friendsList .friend-row:has(.presence-banned){ order:2; }
+
+.friend-row:has(.presence-online){
+  border-left:2px solid color-mix(in srgb, var(--good) 45%, transparent);
+  padding-left:8px;
+}
+
+/* ---------------- SEARCH / HELPERS ---------------- */
+.searchbar input:focus, .searchbar select:focus{
+  border-color:var(--signal-accent) !important;
+  outline:none;
+  box-shadow:0 0 0 2px color-mix(in srgb, var(--signal-accent) 22%, transparent);
+}
+.helper-card, .helper-pick-item, .friend-helper-row{
+  border-color:color-mix(in srgb, var(--signal-accent) 16%, var(--border)) !important;
+}
+.helper-pick-item:hover{
+  border-color:color-mix(in srgb, var(--signal-accent) 40%, var(--border)) !important;
+  background:color-mix(in srgb, var(--signal-accent) 8%, rgba(255,255,255,.04)) !important;
+}
+.set-helper-btn, .change-helper-btn, .view-profile-btn{
+  background:linear-gradient(135deg, color-mix(in srgb, var(--signal-accent) 70%, #12394d), color-mix(in srgb, var(--signal-accent-2) 40%, #12394d)) !important;
+  border-color:color-mix(in srgb, var(--signal-accent) 45%, transparent) !important;
+  color:#eafff8 !important;
+}

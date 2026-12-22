@@ -1,0 +1,1599 @@
+/* File: server/public/css/theme.css */
+/* ============================================================
+   UNIFIED GAME THEME — ใช้ร่วมกันทุกหน้า (game/shop/upgrade/gacha/boss/inf)
+   ============================================================ */
+
+/* ตัวอักษร: "Chakra Petch" (ไทย, ทรงเหลี่ยม-เทคโน) ใช้กับหัวข้อ/ปุ่ม/ตัวเลข ให้ความรู้สึก
+   HUD ของเกมแทคติก, "Prompt" (ไทยเช่นกัน, อ่านง่าย) ใช้กับเนื้อหา — เดิมหน้าเว็บพึ่ง
+   font ของระบบเครื่องล้วนๆ (ไม่เคยโหลด webfont จริง) เลยหน้าตาเป็น default ของ
+   browser ทั่วไป ไม่มีคาแรกเตอร์ของเกมเลย */
+@import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Prompt:wght@400;500;600&display=swap');
+
+/* กันกดค้างแล้วเด้งเมนู "คัดลอก/แชร์" ของเบราว์เซอร์ + กันลากเลือกข้อความในเกมโดยไม่ตั้งใจ
+   (viewport meta ในแต่ละหน้าใส่ maximum-scale=1,user-scalable=no กันซูมด้วยนิ้วบีบไปแล้ว
+   ส่วน touch-action:manipulation ตรงนี้กันซูมจากการแตะรัวๆ/double-tap ซ้ำอีกชั้น) */
+html, body{
+  -webkit-touch-callout:none;
+  -webkit-user-select:none;
+  -khtml-user-select:none;
+  -moz-user-select:none;
+  -ms-user-select:none;
+  user-select:none;
+  touch-action:manipulation;
+}
+/* ยกเว้นช่องกรอกข้อมูล (ชื่อผู้เล่น/PIN ฯลฯ) ต้องพิมพ์/เลือก/วางได้ตามปกติ */
+input, textarea{
+  -webkit-touch-callout:default;
+  -webkit-user-select:text;
+  -moz-user-select:text;
+  -ms-user-select:text;
+  user-select:text;
+}
+
+:root{
+  color-scheme: dark;
+
+  /*  RENOVATE PASS — โทนใหม่ "Aurora Nightforge": พื้นหลังลึกขึ้น/อุ่นน้อยลง (เดิมออก
+     น้ำเงินกลางๆ ธรรมดา) คู่สีหลักเปลี่ยนจาก periwinkle-blue เฉยๆ เป็นคู่ indigo→teal
+     ที่มีเอกลักษณ์กว่า ส่วนระบบสี rarity ปรับใหม่ทั้งหมด (ดูหมายเหตุที่ RARITY SYSTEM
+     ด้านล่าง) ตัวแปรชื่อเดิมทุกตัวคงไว้เหมือนเดิม — ไฟล์/หน้าอื่นที่อ้างอิงค่าเหล่านี้
+     (game-hub.css, battle-hub.css, JS ที่ inject <style> ของตัวเอง, .html ที่มี style
+     ฝังใน head) จะรับสีใหม่อัตโนมัติโดยไม่ต้องแก้ทีละที่ */
+  --bg-0:#05060c;
+  --bg-1:#090b15;
+  --bg-2:#0f1420;
+  --panel:#141a2c;
+  --panel-soft:rgba(255,255,255,.045);
+  --panel-edge:rgba(255,255,255,.16);
+  --border:rgba(255,255,255,.09);
+  --text:#eef1fa;
+  --muted:#98a3bd;
+  --accent:#5b6ef5;
+  --accent-2:#2fe2d8;
+  --gold:#ffc94d;
+  --good:#20d888;
+  --bad:#ff4d64;
+
+  /*  jewel-tone ที่ตั้งใจให้ "ระดับล่าง (Common/Rare/Epic) นิ่งกว่าเดิม" เพื่อไม่ให้
+     กริดการ์ดทั้งจอ (ที่ส่วนใหญ่เป็นระดับล่างเหล่านี้) แย่งตาแข่งกันเป็นสายรุ้ง —
+     แล้วเก็บความจัดจ้าน/เรืองแสงพิเศษไว้ให้ระดับสูง (Legendary ขึ้นไป) เท่านั้น ดูสาเหตุ
+     เต็มๆ ที่คอมเมนต์ RARITY SYSTEM ด้านล่าง */
+  --c-common:#9aa4b8;
+  --c-rare:#3d8bff;
+  --c-epic:#b26bff;
+  --c-legend:#ffb43d;
+  --c-mythical:#ff4fb4;
+  --c-cosmic:#8b5cf6;
+
+  --radius:16px;
+  --radius-sm:10px;
+  --radius-lg:22px;
+  --shadow:0 10px 26px rgba(2,3,8,.5);
+  --shadow-soft:0 3px 12px rgba(2,3,8,.35);
+  --shadow-lift:0 20px 42px rgba(2,3,8,.55), 0 0 26px rgba(91,110,245,.14);
+  --ease:cubic-bezier(.2,.8,.25,1);
+
+  /*  ความกว้างสูงสุดของเนื้อหา ปรับตามขนาดจอจริงแทนค่าตายตัวเดียว (1180px เดิม
+     แคบไปสำหรับจอเดสก์ท็อป/แท็บเล็ตแนวนอน ทำให้ดูเหมือนเว็บมือถือถูกยืดขยาย) */
+  --content-max:1180px;
+
+  /*  ขนาดการ์ดกลาง ใช้ค่าเดียวกันทั้งเกม ไม่ว่าจะเป็นการ์ดร้านค้า/กาชา/เด็ค/สนามรบ/
+     ใส่อุปกรณ์/เลือกทีม PvP ก็ตาม — ถ้าเนื้อหาในการ์ดไม่พอ ให้ลดขนาดตัวอักษรแทน
+     การขยายกล่องการ์ด (ดู .card, .card-box, .equip-card, .gacha-fly-card,
+     .gacha-static-card, .pick-card ด้านล่าง และ pvp.html / equip.html ที่ import ค่านี้) */
+  --card-w:172px;
+  --card-h:196px;
+  --font-display: "Chakra Petch", "Prompt", "Noto Sans Thai", sans-serif;
+  --font: "Prompt", "Noto Sans Thai", "Segoe UI", sans-serif;
+}
+
+*{ box-sizing:border-box; }
+
+html{
+  width:100%;
+  overflow-x:hidden;
+  background:
+    radial-gradient(1100px 620px at 10% -8%, #171d3a 0%, transparent 62%),
+    radial-gradient(900px 520px at 102% 2%, #1b1030 0%, transparent 56%),
+    radial-gradient(760px 520px at 50% 112%, #0c1a2c 0%, transparent 60%),
+    linear-gradient(180deg,var(--bg-0),var(--bg-1) 40%,var(--bg-0));
+  background-attachment:fixed;
+  scrollbar-color:#2c3550 transparent;
+  position:relative;
+}
+/*  ฟิล์มเกรนบางๆ ทั่วทั้งหน้า — ตัดความรู้สึก "แบนเรียบ" ของไล่เฉดสีขนาดใหญ่ (ที่ทำให้
+   จอราคาถูก/ไฟล์บีบอัดเห็นเป็นแถบสี banding) เพิ่มพื้นผิวแบบวัสดุจริงแบบเบาๆ โดยไม่ต้องโหลด
+   รูปภาพเลย (ใช้ SVG turbulence เป็น data-uri ในตัว) — ให้ opacity ต่ำมากและ
+   pointer-events:none เพื่อไม่กระทบการอ่าน/การกดใดๆ */
+html::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  opacity:.035;
+  mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+}
+@media (prefers-reduced-motion:reduce){ html::before{ opacity:.03; } }
+
+body{
+  margin:0 auto;
+  padding:clamp(10px,3vw,14px) clamp(10px,3vw,14px) 32px;
+  width:100%;
+  max-width:var(--content-max);
+  background:transparent;
+  color:var(--text);
+  font-family:var(--font);
+  overflow-x:hidden;
+  animation:pageFadeIn .35s ease both;
+}
+/*  จอแคบมาก (พับได้/มือถือเก่า) ลดขอบ padding อีกชั้นให้เนื้อหาไม่ถูกบีบเกินจำเป็น
+    จอกว้างมาก (เดสก์ท็อป/แท็บเล็ตแนวนอน) ขยายพื้นที่เนื้อหาแทนปล่อยให้เหลือขอบขาวโล่งสองข้าง —
+   ไม่กระทบขนาดการ์ด/กริดใดๆ เพราะทุกกริดอิง auto-fill/auto-fit กับพื้นที่ที่มีอยู่แล้ว */
+@media (max-width:340px){
+  body{ padding-left:8px; padding-right:8px; }
+}
+@media (min-width:1400px){
+  :root{ --content-max:1320px; }
+}
+@media (min-width:1700px){
+  :root{ --content-max:1480px; }
+}
+@keyframes pageFadeIn{ from{ opacity:0; transform:translateY(4px); } to{ opacity:1; transform:none; } }
+@media (prefers-reduced-motion:reduce){
+  body{ animation:none; }
+}
+
+h1,h2,h3{ font-family:var(--font-display); font-weight:600; letter-spacing:.3px; margin:0 0 8px; overflow-wrap:break-word; }
+p, div, span{ overflow-wrap:break-word; }
+hr{ border:none; border-top:1px solid var(--border); margin:16px 0; }
+
+::-webkit-scrollbar{ height:8px; width:8px; }
+::-webkit-scrollbar-thumb{ background:#2c3550; border-radius:8px; }
+::-webkit-scrollbar-thumb:hover{ background:#3a4568; }
+
+/* focus outline ที่มองเห็นชัดสำหรับผู้ใช้คีย์บอร์ด/gamepad โดยไม่โผล่ตอนใช้เมาส์/นิ้วแตะ */
+:focus-visible{ outline:2px solid var(--accent-2); outline-offset:2px; border-radius:4px; }
+button:focus-visible, .card:focus-visible, .card-box:focus-visible{ outline-offset:3px; }
+
+button, a > button, .mode-button, input, select{ font-family:var(--font-display); letter-spacing:.2px; }
+
+/* ---------------- TOP BAR ---------------- */
+.topbar, header, header.panel{
+  background:
+    radial-gradient(600px 130px at 0% 0%, rgba(91,110,245,.14), transparent 70%),
+    linear-gradient(180deg,rgba(25,29,50,.96),rgba(13,15,26,.97)) !important;
+  border:1px solid var(--border) !important;
+  border-radius:var(--radius-lg) !important;
+  padding:14px 18px !important;
+  display:flex !important;
+  flex-wrap:wrap;
+  align-items:center !important;
+  gap:10px 14px;
+  box-shadow:var(--shadow), inset 0 1px 0 rgba(255,255,255,.06);
+  margin:0 0 14px;
+  position:relative;
+  overflow:hidden;
+}
+/* เส้นพลังงานบางๆ ใต้ topbar ทุกหน้า — เป็น "ลายเซ็น" เดียวที่ใช้ซ้ำทุกที่แทนการ
+   ประดับหลายจุด ให้ความรู้สึกเป็น HUD ของเกมแทคติก ไม่ใช่หน้าเว็บทั่วไป */
+.topbar::after, header.panel::after{
+  content:"";
+  position:absolute; left:0; right:0; bottom:0; height:2px;
+  background:linear-gradient(90deg, transparent, var(--accent-2), var(--accent), transparent);
+  background-size:200% 100%;
+  animation:energySeam 5s linear infinite;
+  opacity:.75;
+}
+@media (prefers-reduced-motion:reduce){
+  .topbar::after, header.panel::after{ animation:none; background-position:50% 0; }
+}
+@keyframes energySeam{
+  0%{ background-position:200% 0; }
+  100%{ background-position:-200% 0; }
+}
+.topbar h1, header h1{
+  font-size:clamp(17px,2.4vw,21px) !important;
+  font-weight:700 !important;
+  margin:0 !important;
+  flex:1 1 auto;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  text-shadow:0 0 14px rgba(91,110,245,.4);
+}
+.topbar .right-group{ display:flex; align-items:center; gap:10px; margin-left:auto; }
+
+/* back button */
+header button[onclick*="goBack"], .back-btn{
+  background:var(--panel-soft);
+  border:1px solid var(--border);
+  color:var(--text);
+  padding:8px 14px;
+  border-radius:999px;
+  cursor:pointer;
+  font-weight:600;
+  font-size:13px;
+  transition:.15s;
+  order:99;
+}
+header button[onclick*="goBack"]:hover, .back-btn:hover{
+  background:rgba(255,255,255,.1);
+  transform:translateY(-1px);
+}
+
+/* ---------------- MONEY / RESOURCE DISPLAY ---------------- */
+#moneyWindow, .money-box{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  background:linear-gradient(135deg,#2e2410,#1c1608);
+  border:1px solid rgba(255,201,77,.38);
+  color:var(--gold) !important;
+  font-weight:700;
+  font-size:15px;
+  padding:8px 16px;
+  border-radius:999px;
+  box-shadow:0 0 14px rgba(255,201,77,.16), inset 0 1px 0 rgba(255,255,255,.08);
+  margin:0 0 14px;
+}
+
+#refresh-timer{
+  text-align:center;
+  color:var(--accent-2);
+  font-size:12px;
+  opacity:.85;
+  margin:-6px 0 12px;
+}
+
+/* ---------------- BAG / RESOURCES PANEL ---------------- */
+#bag{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+  gap:8px;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:14px;
+  margin:0 0 14px;
+  box-shadow:var(--shadow);
+}
+#bag hr{ grid-column:1/-1; margin:4px 0; }
+#bag > div{
+  background:var(--panel-soft);
+  border:1px solid var(--border);
+  border-radius:var(--radius-sm);
+  padding:7px 10px;
+  font-size:13px;
+}
+
+h3{
+  font-size:15px; color:var(--accent-2); margin-top:18px;
+  display:flex; align-items:center; gap:8px;
+}
+h3::before{
+  content:""; width:4px; height:14px; border-radius:2px; flex:0 0 auto;
+  background:linear-gradient(180deg,var(--accent-2),var(--accent));
+}
+
+/* ---------------- NAV / MODE BUTTONS ---------------- */
+.mode-buttons,
+body > div[style*="flex-wrap:wrap"]{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:8px;
+  margin:0 0 16px;
+}
+@media (min-width:480px){
+  .mode-buttons{ grid-template-columns:repeat(3,1fr); }
+}
+@media (min-width:768px){
+  .mode-buttons{ grid-template-columns:repeat(4,1fr); }
+}
+.mode-buttons a{ display:block; }
+
+/* ตู้สุ่ม (การ์ด/อุปกรณ์) มีปุ่มตายตัว 3 ปุ่มเสมอ (สุ่ม 1 / 3 / 10) — เดิมใช้กริดร่วมกับ
+   .mode-buttons ซึ่งเริ่มที่ 2 คอลัมน์บนจอมือถือ ปุ่มที่ 3 (สุ่ม 10) เลยตกไปอยู่แถวใหม่
+   ชิดซ้ายเดี่ยวๆ ไม่ตรงกลาง — ใช้ flex-wrap แทนกริด ปุ่มที่ล้นแถวจะจัดกึ่งกลางเองเสมอ
+   ไม่ว่าจอจะกว้างแค่ไหน */
+.gacha-actions{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:8px;
+  margin:0 0 16px;
+}
+.gacha-actions button{
+  flex:1 1 140px;
+  max-width:220px;
+}
+
+a > button, .mode-button, button{
+  font-family:var(--font);
+}
+
+/* generic nav-style buttons (mode select links) — same fixed height/width so every
+   page's nav row lines up evenly regardless of label length */
+.topbar + div a button,
+.mode-buttons a button,
+.mode-button{
+  width:100%;
+  background:var(--panel);
+  border:1px solid var(--border);
+  color:var(--text);
+  padding:9px 10px;
+  border-radius:999px;
+  font-weight:600;
+  font-size:13px;
+  cursor:pointer;
+  transition:.15s;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.topbar + div a button:hover,
+.mode-buttons a button:hover,
+.mode-button:hover{
+  background:linear-gradient(135deg,var(--accent),#4450d9);
+  border-color:transparent;
+  color:#fff;
+  transform:translateY(-2px);
+  box-shadow:0 6px 16px rgba(91,110,245,.38);
+}
+.topbar + div a button:active,
+.mode-buttons a button:active,
+.mode-button:active{
+  transform:translateY(0) scale(.97);
+}
+
+/* current-page nav button: highlighted + inert (clicking it does nothing — already here) */
+.mode-buttons button.active,
+.mode-buttons button.mode-button.active{
+  background:linear-gradient(135deg,var(--accent),#4450d9);
+  border-color:transparent;
+  color:#fff;
+  font-weight:800;
+  box-shadow:0 0 0 2px rgba(47,226,216,.5), 0 6px 16px rgba(91,110,245,.38);
+  cursor:default;
+  opacity:1; /* override the generic button:disabled dimming — this isn't "unavailable", it's "you are here" */
+  transform:none;
+}
+
+a{ text-decoration:none; }
+
+/* ---------------- WRAPPING CARD GRID (upgrade / upgrade-skills card lists) ----------------
+   #deck-wrapper defaults to a single-row horizontal scroll strip (good for the compact
+   in-battle team picker), but the upgrade pages list many cards at once — cram them into
+   one long unscrollable row instead. .upgrade-grid overrides it to wrap into a normal grid. */
+#deck-wrapper.upgrade-grid{
+  display:grid !important;
+  flex-wrap:unset !important;
+  grid-template-columns:repeat(auto-fill,minmax(var(--card-w),1fr)) !important;
+  overflow-x:visible !important;
+  overflow-y:visible !important;
+  gap:12px !important;
+}
+/*  การ์ดขนาดเดียวกันทั้งเกม: ใช้ --card-w/--card-h เหมือนที่อื่น แค่ตัด flex-basis
+   ของ deck-wrapper ทิ้ง (แนวนอนเลื่อน) เพราะหน้านี้เป็นกริดห่อบรรทัดแทน */
+#deck-wrapper.upgrade-grid .card,
+#deck-wrapper.upgrade-grid .card-box{
+  width:var(--card-w);
+  margin:0 auto;
+  flex:unset;
+}
+
+/* ---------------- GENERIC PANEL ---------------- */
+.panel{
+  background:linear-gradient(180deg, rgba(255,255,255,.035), transparent 50%), var(--panel) !important;
+  border:1px solid var(--border) !important;
+  border-radius:var(--radius) !important;
+  padding:16px !important;
+  box-shadow:var(--shadow), inset 0 1px 0 var(--panel-edge);
+  margin:0 0 14px;
+  position:relative;
+  transition:box-shadow .2s var(--ease), border-color .2s var(--ease);
+}
+
+section{ margin:0 0 16px; }
+
+/* ---------------- GENERIC BUTTONS ---------------- */
+button{
+  background:var(--panel-soft);
+  color:var(--text);
+  border:1px solid var(--border);
+  border-radius:var(--radius-sm);
+  padding:10px 15px;
+  font-weight:600;
+  font-size:13px;
+  cursor:pointer;
+  transition:transform .15s var(--ease), background .15s, box-shadow .15s, border-color .15s;
+  min-height:38px;
+}
+button:hover{ background:rgba(255,255,255,.1); transform:translateY(-1px); box-shadow:0 4px 12px rgba(0,0,0,.28); }
+button:active{ transform:translateY(0) scale(.97); }
+button:disabled, button[disabled]{
+  opacity:.45; cursor:not-allowed; transform:none; box-shadow:none;
+}
+
+/* จอสัมผัส: กันปุ่มเล็กเกินไปจนกดพลาด (แนะนำ WCAG ~44px) โดยไม่ขยาย padding ของปุ่ม
+   ในการ์ด (ที่ตั้งใจให้เล็กเพื่อยัดในกล่องขนาดตายตัวอยู่แล้ว) */
+@media (hover:none) and (pointer:coarse){
+  button:not(.card button):not(.card-box button):not(.equip-card button){ min-height:40px; }
+}
+
+#cancelBattleBtn{
+  background:linear-gradient(135deg,#7a1c1c,#4d0f0f);
+  border:1px solid rgba(255,77,100,.4);
+  color:#ffd5d9;
+  margin:4px 0 16px;
+}
+#cancelBattleBtn:hover{ background:linear-gradient(135deg,#9c2424,#601313); }
+
+button[onclick*="startInfGame"], button[onclick*="startInfAuto"]{
+  background:linear-gradient(135deg,var(--good),#0ea86a);
+  border:none; color:#04170f; font-weight:800; margin-right:8px;
+}
+
+.speed-btn{
+  background:var(--panel-soft);
+  border:1px solid var(--border);
+  border-radius:999px;
+  padding:6px 12px;
+}
+.speed-btn.active, .speed-btn[aria-pressed="true"]{
+  background:linear-gradient(135deg,var(--accent),#4450d9);
+  border-color:transparent;
+  color:#fff;
+}
+
+/* ---------------- SEARCH / FILTER BAR ---------------- */
+.searchbar{ display:flex; gap:8px; flex-wrap:wrap; margin:0 0 14px; }
+input[type="text"], select{
+  font-family:var(--font);
+  background:var(--panel-soft);
+  border:1px solid var(--border);
+  color:var(--text);
+  padding:9px 12px;
+  border-radius:var(--radius-sm);
+  font-size:13px;
+}
+input[type="text"]{ flex:1 1 200px; }
+
+/* ---------------- CARD GRID (shop / gacha) ---------------- */
+/*  เดิมบังคับ 2 คอลัมน์เสมอแม้บนจอมือถือแคบๆ ทำให้การ์ด (ชื่อ+ATK/HP/DEF+สกิล+ราคา+ปุ่ม 2 ปุ่ม)
+   ถูกบีบจนเบียดกัน — ตอนนี้จอแคบกว่า 480px ใช้ 1 คอลัมน์ก่อน แล้วค่อยขยับเป็น 2/3/4 ตามความกว้าง */
+.grid{
+  display:grid !important;
+  grid-template-columns:repeat(1,1fr) !important;
+  gap:10px !important;
+  width:100%;
+  justify-items:center;
+}
+@media (min-width:480px){
+  .grid{ grid-template-columns:repeat(2,1fr) !important; }
+}
+@media (min-width:600px){
+  .grid{ grid-template-columns:repeat(3,1fr) !important; }
+}
+@media (min-width:900px){
+  .grid{ grid-template-columns:repeat(4,1fr) !important; }
+}
+@media (min-width:1400px){
+  .grid{ grid-template-columns:repeat(5,1fr) !important; }
+}
+
+.gacha-container{
+  display:grid !important;
+  /*  อิงจาก --card-w ตัวเดียว (ผ่าน calc) แทนตัวเลขคงที่แยกต่างหาก เผื่อพื้นที่
+     ให้หัวข้อแบนเนอร์ + การ์ดตัวอย่างข้างใน — แก้ --card-w ที่เดียวพอ ไม่ต้องมาตาม
+     แก้เลขนี้เองอีก */
+  grid-template-columns:repeat(auto-fill,minmax(calc(var(--card-w) + 38px),1fr)) !important;
+  gap:12px !important;
+  width:100%;
+}
+
+/* ---------------- DECK STRIP (เลือกการ์ดทีม) เลื่อนแนวนอน ไม่ห่อบรรทัด ---------------- */
+#deck-wrapper{
+  display:flex !important;
+  flex-wrap:nowrap !important;
+  overflow-x:auto;
+  overflow-y:hidden;
+  gap:10px;
+  padding:8px 4px 14px;
+  width:100%;
+  scroll-behavior:smooth;
+  -webkit-overflow-scrolling:touch;
+  contain:content;
+  transform:translateZ(0);
+}
+#deck-wrapper::-webkit-scrollbar{ height:8px; }
+#deck-wrapper::-webkit-scrollbar-thumb{ background:#283246; border-radius:8px; }
+#deck-wrapper .card, #deck-wrapper .card-box{
+  flex:0 0 auto;
+  width:var(--card-w);
+}
+
+/*  การ์ดขนาดเดียวกันทั้งเกม ไม่ว่าจะเป็นการ์ดอะไร (.card ตัวละครในร้าน/เด็ค,
+   .card-box ในสนามรบ, .equip-card ในกระเป๋าอุปกรณ์) ใช้ --card-w/--card-h ตายตัว
+   จากตรงนี้เป็นค่ากลาง — ถ้าเนื้อหาในการ์ดไม่พอ ให้ไปลดที่ font-size ของแต่ละ
+   context แทนการเพิ่ม width/height ตรงนี้ (ดู .gacha-fly-card/.gacha-static-card
+   และ .pick-card ในหน้า pvp.html ที่อ้างค่าตัวแปรเดียวกันนี้ด้วย)
+   .gacha-box ไม่รวมด้วยเพราะมันคือ "กล่องแบนเนอร์กาชา" (หัวข้อ+การ์ดตัวอย่าง+ปุ่มสุ่ม 3 ปุ่ม)
+   ไม่ใช่การ์ดตัวละครเดี่ยวๆ ขนาดของมันมาจาก .gacha-container grid แทน */
+.card, .card-box, .equip-card{
+  width:var(--card-w);
+  height:var(--card-h);
+  overflow:hidden;
+}
+
+.card, .card-box, .gacha-box, .equip-card{
+  /*  เดิมพื้นการ์ดเป็นแค่ rgba(255,255,255,.03) เกือบใส — ทำให้เห็นพื้นหลังหน้าเว็บทะลุ
+     เข้ามาเกือบหมด การ์ดเลยดูเหมือน "กล่องมืดว่างๆ" ที่มีแค่กรอบสี rarity ล้อมรอบ
+     ไม่มีตัวตนของตัวเอง ตอนนี้ให้ฐานเป็น var(--panel) จริงๆ (เหมือนพาเนลทั่วไป) แล้วค่อย
+     ซ้อน sheen แนวทแยง + แสงนวลจากด้านบนแบบบางๆ ให้ดูมีมิติ/พรีเมียมขึ้น
+     โดยยังไม่แย่งซีนจากสี rarity ที่ทับซ้อนไปด้านล่าง (RARITY SYSTEM) */
+  background:
+    linear-gradient(165deg, rgba(255,255,255,.07), rgba(255,255,255,.015) 60%),
+    radial-gradient(130% 90% at 50% -25%, rgba(91,110,245,.12), transparent 65%),
+    var(--panel);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:10px;
+  box-shadow:var(--shadow-soft), inset 0 1px 0 rgba(255,255,255,.06);
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  gap:3px;
+  transition:transform .2s var(--ease), box-shadow .2s var(--ease), border-color .2s;
+  contain:content;
+}
+.card:hover, .card-box:hover, .gacha-box:hover, .equip-card:hover{
+  transform:translateY(-4px);
+  box-shadow:var(--shadow-lift), inset 0 1px 0 rgba(255,255,255,.09);
+  border-color:rgba(255,255,255,.24);
+}
+
+.card .title, .card-box .title, .gacha-header{
+  display:flex; justify-content:space-between; align-items:center; gap:6px;
+  font-weight:800; font-size:12px;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+
+.stats{ font-size:10.5px; opacity:.85; display:grid; grid-template-columns:1fr 1fr; gap:2px 8px; }
+.muted{ opacity:.65; font-size:10px; }
+/*  .meta ไม่เคยถูกกำหนดสไตล์เลยในไฟล์นี้ เลยใช้ font-size เริ่มต้นของ browser (16px)
+   ซึ่งใหญ่เกินไปสำหรับการ์ดแคบๆ ในสนามรบ เป็นอีกสาเหตุที่การ์ดสูงไม่เท่ากัน
+   (ตอนนี้การ์ดสูงเท่ากันหมดโดยดีไซน์อยู่แล้วผ่าน --card-h แต่ยังคงลด font ไว้
+   เพื่อให้เนื้อหายัดพอดีกล่องที่ตายตัวแล้ว) */
+.meta{ opacity:.7; font-size:9.5px; line-height:1.35; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+/*  หน้าตีดาว/อัพเกรด (.upgrade-grid) มีเนื้อหาในการ์ดเยอะที่สุดในเกม (ชื่อ+สถานะ+
+   HP/ATK/DEF+สกิล+ต้นทุนอัพเกรด+โปรเกรสบาร์+ปุ่ม 1-2 ปุ่ม) บีบ progress-bar/ปุ่ม
+   ให้เล็กลงอีกชั้น เพื่อให้ยัดพอในกล่อง --card-h เดียวกับการ์ดอื่นทั้งเกม */
+.card .progress-bar, .card-box .progress-bar{ height:7px; margin-top:2px; }
+/* ⏳ ตัวเลขคูลดาวน์สกิล โชว์ต่อท้าย Skill: ... เฉพาะตอนยังติดคูลดาวน์อยู่ */
+.skill-cd{
+  display:inline-block;
+  margin-left:2px;
+  padding:0 5px;
+  border-radius:999px;
+  background:rgba(255,193,7,.18);
+  color:#ffc107;
+  font-weight:800;
+  opacity:1;
+}
+.price{ font-weight:800; color:var(--gold); font-size:10.5px; }
+
+.actions{ display:flex; gap:6px; flex-wrap:wrap; }
+button.buy{
+  flex:1;
+  background:linear-gradient(135deg,var(--good),#0c8c66);
+  border:none; color:#04150f; font-weight:800; border-radius:var(--radius-sm);
+  padding:9px;
+}
+button.buy[disabled]{ background:#374151 !important; color:#9ca3af !important; }
+
+/*  ปุ่ม/สกิลเลเบล ฯลฯ ที่อยู่ "ในการ์ด" (กล่องขนาดตายตัวแล้ว) ต้องเล็กลงเพื่อให้พอดี
+   กล่อง ไม่กระทบปุ่มทั่วไปนอกการ์ด */
+.card button, .card-box button, .equip-card button{
+  font-size:10px;
+  padding:5px 6px;
+}
+.card .skill-cd, .card-box .skill-cd, .equip-card .skill-cd{ font-size:9px; }
+
+.card.locked, .card-box.locked{ opacity:.4; pointer-events:none; filter:grayscale(.4); }
+
+/*  กรอบไฮไลท์การ์ดที่ถูกเลือกเข้าทีม */
+.card.selected{
+  border:2px solid var(--good, #2fd47a) !important;
+  box-shadow:0 0 0 2px rgba(47,212,122,.35), 0 0 14px rgba(47,212,122,.6) !important;
+  transform:translateY(-2px);
+}
+
+/*  เลขลำดับทีม มุมซ้ายบน */
+.team-order-badge{
+  position:absolute;
+  top:4px;
+  left:4px;
+  min-width:16px;
+  height:16px;
+  padding:0 3px;
+  border-radius:50%;
+  background:var(--good, #2fd47a);
+  color:#04150f;
+  font-size:10px;
+  font-weight:800;
+  line-height:16px;
+  text-align:center;
+  box-shadow:0 1px 3px rgba(0,0,0,.5);
+  z-index:2;
+}
+
+.footer-note{ margin-top:10px; opacity:.6; font-size:11px; text-align:center; }
+
+/* ---------------- RARITY SYSTEM (shared everywhere) ----------------
+   RENOVATE PASS: เดิมทุกระดับตั้งแต่ Rare ขึ้นไปมีทั้งกรอบเรืองแสงจัดจ้าน + ตัวอักษร
+   ไล่เฉดสี (gradient-clip-text) เหมือนกันหมด — พอวางเป็นกริดจริง (ดูภาพหน้าจอ) กลาย
+   เป็นการ์ดแต่ละใบแข่งกันเรืองคนละสีเป็นสายรุ้ง อ่านหัวข้อยาก และพื้นการ์ดที่มืดสนิท
+   (ไล่ไปหาดำ) ทำให้ดูเหมือน "กล่องว่างมีแค่กรอบสี" คือต้นตอหลักของความรู้สึก "ยุ่งๆ"
+   ที่ผู้เล่นสัมผัสได้ — ตอนนี้ปรับใหม่ให้ "ยิ่ง rarity สูง ยิ่งพิเศษ" เป็นลำดับขั้นจริงๆ:
+   Common/Rare/Epic (ที่เจอบ่อยที่สุด เต็มกริดตลอด) ใช้สีทึบอ่านง่าย + เรืองแสงแผ่วๆ
+   หรือไม่มีเลย ไม่แย่งตากัน ส่วน Legendary ขึ้นไปถึงจะได้ตัวอักษรไล่เฉด + แสงจัดเต็ม
+   เก็บไว้เป็นรางวัลสายตาตอนสุ่มได้ของหายากจริงๆ — ทุกค่าอิง color-mix() จากตัวแปร
+   --c-xxx ตัวเดียว (เทคนิคเดียวกับที่ game-hub.css ใช้อยู่แล้ว) เปลี่ยนสีหลักที่เดียวใน
+   :root ก็ไล่สีทั้งระบบตามกันหมดอัตโนมัติ ไม่ต้องมาปรับทีละเฉด */
+.rarity-Common, .card-box.common{
+  border-color:var(--c-common) !important;
+  background:
+    linear-gradient(165deg, color-mix(in srgb, var(--c-common) 9%, var(--panel)), var(--panel) 65%) !important;
+}
+.rarity-Common .title, .card-box.common b{ color:#ccd4e2; font-weight:800; }
+
+.rarity-Rare, .card-box.rare{
+  border-color:var(--c-rare) !important;
+  background:
+    linear-gradient(165deg, color-mix(in srgb, var(--c-rare) 16%, var(--panel)), var(--panel) 68%) !important;
+  box-shadow:0 0 12px color-mix(in srgb, var(--c-rare) 28%, transparent) !important;
+}
+.rarity-Rare .title, .card-box.rare b{
+  color:color-mix(in srgb, var(--c-rare) 72%, white);
+  font-weight:800;
+}
+
+.rarity-Epic, .card-box.epic{
+  border-color:var(--c-epic) !important;
+  background:
+    linear-gradient(165deg, color-mix(in srgb, var(--c-epic) 18%, var(--panel)), var(--panel) 68%) !important;
+  box-shadow:0 0 14px color-mix(in srgb, var(--c-epic) 30%, transparent) !important;
+}
+.rarity-Epic .title, .card-box.epic b{
+  color:color-mix(in srgb, var(--c-epic) 76%, white);
+  font-weight:800;
+}
+
+.rarity-Legendary, .card-box.legendary{
+  border-color:var(--c-legend) !important;
+  background:
+    linear-gradient(165deg, color-mix(in srgb, var(--c-legend) 20%, var(--panel)), var(--panel) 64%) !important;
+  box-shadow:0 0 20px color-mix(in srgb, var(--c-legend) 45%, transparent) !important;
+}
+.rarity-Legendary .title, .card-box.legendary b{
+  background:linear-gradient(90deg,#ffe28f,var(--c-legend),#ff9d3d);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  text-shadow:0 0 12px color-mix(in srgb, var(--c-legend) 55%, transparent);
+  font-weight:800;
+}
+
+.rarity-Mythical, .card-box.mythical{
+  border-color:var(--c-mythical) !important;
+  background:
+    linear-gradient(165deg, color-mix(in srgb, var(--c-mythical) 22%, var(--panel)), var(--panel) 64%) !important;
+  box-shadow:0 0 22px color-mix(in srgb, var(--c-mythical) 48%, transparent) !important;
+}
+.rarity-Mythical .title, .card-box.mythical b{
+  background:linear-gradient(90deg,#ffb3e0,var(--c-mythical),#ff2a9e);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  text-shadow:0 0 14px color-mix(in srgb, var(--c-mythical) 58%, transparent);
+  font-weight:800;
+}
+
+/*  Cosmic คือระดับสูงสุดของเกม — ใบเดียวที่ได้ตัวอักษรระยิบระยับเคลื่อนไหว (ไล่เฉด
+   3 สีวนซ้ำ) เพื่อให้รู้สึกว่านี่คือของหายากที่สุดจริงๆ เมื่อเทียบกับ 5 ระดับที่เหลือ */
+.rarity-Cosmic, .card-box.cosmic{
+  border-color:var(--c-cosmic) !important;
+  background:
+    linear-gradient(165deg, color-mix(in srgb, var(--c-cosmic) 26%, var(--panel)), var(--panel) 60%) !important;
+  box-shadow:0 0 26px color-mix(in srgb, var(--c-cosmic) 55%, transparent), 0 0 42px color-mix(in srgb, var(--accent-2) 32%, transparent) !important;
+}
+.rarity-Cosmic .title, .card-box.cosmic b{
+  background:linear-gradient(90deg, var(--c-cosmic), var(--accent-2), var(--c-mythical), var(--c-cosmic));
+  background-size:300% 100%;
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  text-shadow:0 0 14px color-mix(in srgb, var(--c-cosmic) 60%, transparent);
+  font-weight:800;
+  animation:cosmicShimmer 3.5s linear infinite;
+}
+@keyframes cosmicShimmer{
+  0%{ background-position:0% 0; }
+  100%{ background-position:300% 0; }
+}
+@media (prefers-reduced-motion:reduce){
+  .rarity-Cosmic .title, .card-box.cosmic b{ animation:none; }
+}
+
+/* ---------------- PROGRESS BARS ---------------- */
+.progress-bar{
+  background:rgba(255,255,255,.06);
+  border-radius:999px;
+  height:12px;
+  width:100%;
+  overflow:hidden;
+  margin-top:6px;
+  border:1px solid var(--border);
+}
+.progress-fill{
+  height:100%;
+  width:0%;
+  background:linear-gradient(90deg,var(--accent),var(--accent-2));
+  transition:width .6s ease;
+}
+.progress-fill.fail{ background:linear-gradient(90deg,#c81e35,#ff4d64); }
+
+.glow-stars{
+  color:var(--gold);
+  text-shadow:0 0 6px rgba(255,201,77,.7);
+}
+
+/* ---------------- UPGRADE / SKILL BUTTONS ---------------- */
+button.upgrade-btn{
+  display:block; width:100%; margin-top:10px; padding:11px;
+  border-radius:var(--radius-sm); font-weight:800; font-size:14px; border:none;
+}
+button.upgrade-btn.ok{ background:linear-gradient(90deg,var(--good),#0be0a0); color:#04170f; }
+button.upgrade-btn.fail{ background:linear-gradient(90deg,#c81e35,#ff4d64); color:#fff; }
+button.upgrade-btn:disabled{ background:#3a3f4a; color:#9aa1ab; }
+
+.card-select-btn{
+  display:block; width:100%; padding:9px; margin-top:6px;
+  border-radius:var(--radius-sm); border:1px solid var(--accent);
+  background:rgba(91,110,245,.14); color:var(--text); font-weight:700; cursor:pointer;
+}
+.card-select-btn:hover{ background:rgba(91,110,245,.26); }
+
+/* ---------------- SKILL UPGRADE LAYOUT ---------------- */
+.main-wrap{ display:flex; flex-direction:column; gap:14px; padding:0 0 220px; }
+@media (min-width:768px){ .main-wrap{ flex-direction:row; } }
+
+.skill-panel{
+  position:fixed; bottom:0; left:50%; transform:translateX(-50%);
+  width:100%; max-width:980px;
+  margin:0 !important; /* .panel ปกติมี margin-bottom:14px แต่กล่องนี้ fixed ชิดขอบล่างจอ
+                           ถ้าไม่ตัด margin ออก จะเหลือช่องว่าง 14px ให้เห็นตารางการ์ด
+                           (ที่มืดสลัวอยู่ข้างหลัง) โผล่ทะลุออกมาที่ขอบล่างสุด */
+  background:rgba(9,11,21,.97) !important;
+  border-top:1px solid var(--border) !important;
+  border-radius:var(--radius) var(--radius) 0 0 !important;
+  max-height:30%; overflow-y:auto; z-index:1000;
+  box-shadow:0 -10px 30px rgba(0,0,0,.5);
+  /* กันข้อความ/ปุ่มโดนลูกบอลลอย (นำทาง/จดหมาย มุมขวาล่าง, z-index สูงกว่านี้เสมอ)
+     บังทับซ้อน — เว้นที่ว่างด้านขวาให้เท่ากับความกว้างที่ลูกบอลกินจริง */
+  padding-right:78px !important;
+  padding-bottom:calc(14px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+/* ============================================================
+    SKILL UPGRADE PAGE — REDESIGN (upgradeskills.html)
+   ทุกคลาสด้านล่างนี้ใช้เฉพาะหน้าอัปเกรดสกิล (ไม่ชนกับหน้าอื่น) — แต่ละบล็อก
+   คอมเมนต์ไว้ว่า "วาดอะไร" เพื่อให้แก้ไขทีหลังง่าย โดยไม่ต้องไล่เดา selector เอง
+   ============================================================ */
+
+/*  บรรทัดคำอธิบายเล็กๆ ใต้หัวข้อ " อัปเกรดสกิล" ในแถบหัวเรื่อง — วาดเป็นตัวหนังสือ
+   จางๆ ต่อท้าย h1 ให้รู้ทันทีว่าหน้านี้ทำอะไร โดยไม่แย่งความสนใจจากหัวข้อหลัก */
+.page-head-sub{
+  display:block;
+  font-family:var(--font);
+  font-size:11px;
+  font-weight:400;
+  opacity:.6;
+  letter-spacing:0;
+  text-shadow:none;
+  margin-top:2px;
+}
+
+/*  หัวแถบของกล่อง "เลือกตัวละคร/การ์ด" — วาง h3 กับป้ายนับจำนวนการ์ด (เช่น "12 ใบ")
+   ให้อยู่คนละฝั่งซ้าย-ขวาของแถวเดียวกัน แทนที่ h3 จะลอยเดี่ยวๆ เหมือนเดิม */
+.panel-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin-bottom:4px;
+}
+.panel-head h3{ margin:0; } /* ตัด margin เดิมของ h3 ทิ้ง ไม่งั้นจะดันป้ายจำนวนการ์ดเยื้องแนวกับหัวข้อ */
+/* ป้ายวงรีจำนวนการ์ดในเด็ค มุมขวาของหัวแถบ */
+.deck-count-badge{
+  flex:0 0 auto;
+  background:var(--panel-soft);
+  border:1px solid var(--border);
+  color:var(--accent-2);
+  font-size:11px;
+  font-weight:700;
+  padding:4px 10px;
+  border-radius:999px;
+}
+
+/*  ริบบิ้น "MAX" มุมขวาบนของการ์ดที่อัปสกิลจนสุดแล้ว — ให้กวาดตาหาการ์ดที่ยังอัปได้
+   บนกริดได้ทันทีโดยไม่ต้องกดเข้าไปดูทีละใบ */
+.card-box{ position:relative; } /* จุดอ้างอิงตำแหน่งของ .max-ribbon ด้านล่าง */
+.max-ribbon{
+  position:absolute;
+  top:4px; right:4px;
+  background:linear-gradient(90deg,#0ee6a8,#0be0a0);
+  color:#04170f;
+  font-size:8.5px;
+  font-weight:800;
+  letter-spacing:.4px;
+  padding:2px 6px;
+  border-radius:999px;
+  box-shadow:0 0 8px rgba(14,230,168,.5);
+  z-index:2;
+}
+/* ป้ายเลเวลสกิลปัจจุบัน ต่อท้ายชื่อการ์ดในกริด (เช่น "Lv.2") */
+.skill-lv-pill{
+  flex:0 0 auto;
+  font-size:8.5px;
+  font-weight:800;
+  color:var(--accent-2);
+  background:rgba(47,226,216,.14);
+  border:1px solid rgba(47,226,216,.38);
+  border-radius:999px;
+  padding:1px 5px;
+  margin-left:auto;
+}
+.stars-row{ line-height:1; } /* แถวดาว  ใต้ชื่อการ์ด — บีบ line-height ไม่ให้เผื่อที่ว่างเกิน */
+/* บรรทัดชื่อสกิลในการ์ดกริด — ตัดคำด้วย ellipsis กันล้นกล่องขนาดตายตัว (--card-w/--card-h) */
+.card-skill-line{
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+
+/*  ข้อความชวนแตะการ์ด ตอนยังไม่ได้เลือกใบไหนเลย (ค่าเริ่มต้นของ #skillDetail) */
+.skill-empty-hint{
+  margin:6px 0;
+  font-size:12px;
+  opacity:.7;
+  text-align:center;
+}
+
+/*  หัวการ์ดในแผงรายละเอียดสกิล (ล่างสุดของจอ) — วงกลมอักษรย่อสีตาม rarity อยู่ซ้าย
+   ชื่อการ์ด + ป้าย rarity อยู่ขวา แทนที่จะเป็นแค่ <p><b>ชื่อ</b></p> โล้นๆ เหมือนเดิม */
+.skill-detail-head{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-bottom:4px;
+}
+/* วงกลมอักษรย่อชื่อการ์ด สีพื้น/ขอบเปลี่ยนตาม rarity (ใช้ตัวแปรสีชุดเดียวกับระบบ rarity
+   ทั้งเกม var(--c-common)/var(--c-rare)/... ไม่ผูกสีเอาเอง) */
+.skill-emblem{
+  flex:0 0 auto;
+  width:38px; height:38px;
+  border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-family:var(--font-display);
+  font-weight:800; font-size:16px;
+  color:#fff;
+  background:rgba(255,255,255,.06);
+  border:2px solid var(--c-common);
+  text-shadow:0 0 6px rgba(0,0,0,.5);
+}
+/* จากนี้คือ 5 บรรทัดสีเฉพาะของแต่ละ rarity — ทับสีขอบ+เรืองแสง (box-shadow) ของ
+   .skill-emblem ฐาน (สีเทา var(--c-common)) ด้านบน ทีละเฉด: */
+.skill-emblem.rarity-Rare{ border-color:var(--c-rare); box-shadow:0 0 10px color-mix(in srgb, var(--c-rare) 50%, transparent); } /* วงกลม+เรืองฟ้า สำหรับการ์ด Rare */
+.skill-emblem.rarity-Epic{ border-color:var(--c-epic); box-shadow:0 0 10px color-mix(in srgb, var(--c-epic) 50%, transparent); } /* วงกลม+เรืองม่วง สำหรับการ์ด Epic */
+.skill-emblem.rarity-Legendary{ border-color:var(--c-legend); box-shadow:0 0 10px color-mix(in srgb, var(--c-legend) 50%, transparent); } /* วงกลม+เรืองทอง สำหรับการ์ด Legendary */
+.skill-emblem.rarity-Mythical{ border-color:var(--c-mythical); box-shadow:0 0 10px color-mix(in srgb, var(--c-mythical) 50%, transparent); } /* วงกลม+เรืองชมพู สำหรับการ์ด Mythical */
+.skill-emblem.rarity-Cosmic{ border-color:var(--c-cosmic); box-shadow:0 0 10px color-mix(in srgb, var(--c-cosmic) 55%, transparent); } /* วงกลม+เรืองม่วงเข้ม สำหรับการ์ด Cosmic */
+
+/* กล่องข้อความข้างวงกลมอักษรย่อ: เรียงชื่อการ์ด (บรรทัดบน) กับป้าย rarity (บรรทัดล่าง) ซ้อนกันแนวตั้ง */
+.skill-detail-title{ display:flex; flex-direction:column; gap:2px; }
+.skill-detail-title b{ font-size:14px; } /* ชื่อการ์ดตัวหนา ในแผงรายละเอียด */
+/* ป้าย rarity เล็กๆ ใต้ชื่อการ์ด ในแผงรายละเอียด (ทรงแคปซูล พื้นโปร่งใส + สีขอบ/ตัวอักษรตาม rarity) */
+.rarity-pill{
+  display:inline-block;
+  width:fit-content;
+  font-size:9.5px;
+  font-weight:700;
+  padding:1px 7px;
+  border-radius:999px;
+  border:1px solid var(--c-common);
+  background:rgba(255,255,255,.05);
+}
+/* สีขอบป้าย rarity ทีละเฉด ทับสีเทา var(--c-common) ของ .rarity-pill ฐานด้านบน — พื้นหลัง/ตัวอักษรใช้ค่าเดิม เปลี่ยนแค่กรอบให้ตรง rarity: */
+.rarity-pill.rarity-Rare{ border-color:var(--c-rare); } /* กรอบฟ้า: Rare */
+.rarity-pill.rarity-Epic{ border-color:var(--c-epic); } /* กรอบม่วง: Epic */
+.rarity-pill.rarity-Legendary{ border-color:var(--c-legend); } /* กรอบทอง: Legendary */
+.rarity-pill.rarity-Mythical{ border-color:var(--c-mythical); } /* กรอบชมพู: Mythical */
+.rarity-pill.rarity-Cosmic{ border-color:var(--c-cosmic); } /* กรอบม่วงเข้ม: Cosmic */
+
+/* บรรทัด "Skill ปัจจุบัน: ..." ใต้หัวการ์ด */
+.skill-current-line{ font-size:12px; margin:4px 0 2px; opacity:.85; }
+
+/*  แถวป้ายข้อมูลก่อนปุ่มอัปเกรด — ต้นทุนชาร์ด / โอกาสสำเร็จ / เตือนชาร์ดไม่พอ
+   วางเป็นป้ายแคปซูลเรียงติดกันแทนข้อความสามบรรทัดซ้อนกันเหมือนเดิม อ่านง่ายกว่า
+   และงอกป้ายเตือนเพิ่มได้โดยไม่ทำให้ปุ่มอัปเกรดเปลี่ยนรูปร่าง */
+.stat-pills{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  margin:8px 0;
+}
+.stat-pill{
+  display:inline-flex;
+  align-items:center;
+  font-size:11px;
+  font-weight:600;
+  padding:4px 10px;
+  border-radius:999px;
+  background:var(--panel-soft);
+  border:1px solid var(--border);
+  color:var(--text);
+}
+.stat-pill.chance{ color:var(--accent-2); border-color:rgba(47,226,216,.38); } /* ป้าย "โอกาสสำเร็จ" ย้อมสีฟ้าให้เด่นกว่าป้ายทั่วไป */
+.stat-pill.warn{ color:#ffb4bc; border-color:rgba(255,77,100,.4); background:rgba(255,77,100,.1); } /* ป้ายเตือน "ชาร์ดไม่พอ" ย้อมสีแดง โผล่เฉพาะตอนชาร์ดไม่พอจริง */
+
+/*  ข้อความ "Skill MAX" แทนที่ปุ่มอัปเกรด เมื่อสกิลใบนั้นอัปครบแล้ว */
+.skill-max-tag{
+  text-align:center;
+  font-size:13px;
+  padding:10px;
+  border-radius:var(--radius-sm);
+  background:rgba(32,216,136,.1);
+  border:1px solid rgba(32,216,136,.35);
+  color:#8ff5c8;
+}
+
+/* ============================================================
+    ICON SET — วาดด้วย CSS ล้วนๆ แทนอิโมจิ (เฉพาะหน้าอัปเกรดสกิล)
+   ใช้เทคนิคเดียวกับ item-icon ใน bag.js (วาดรูปทรงเรขาคณิตด้วย CSS
+   ไม่ใช้รูปภาพ/อิโมจิ) เพื่อให้หน้าตาคมชัดเท่ากันทุกอุปกรณ์/ทุกฟอนต์
+   ระบบ แทนที่จะพึ่งอิโมจิที่หน้าตาไม่เหมือนกันในแต่ละมือถือ/OS
+   .ico คือคลาสฐาน (ระยะห่าง+จัดกึ่งกลางแนวตั้ง), .ico-xxx คือรูปทรงแต่ละแบบ
+   ============================================================ */
+.ico{
+  display:inline-block;
+  vertical-align:middle;
+  margin-right:5px;
+  flex:0 0 auto;
+}
+
+/*  ไอคอนหัวข้อหน้า (แทน ) — สี่เหลี่ยมข้าวหลามตัด ไล่สีฟ้า พร้อมแสงเรือง
+   สื่อถึง "พลัง/การอัปเกรด" แบบเดียวกับโทนสี HUD ของหัวข้อทุกหน้า */
+.ico-power{
+  width:14px; height:14px;
+  background:linear-gradient(135deg,var(--accent-2),var(--accent));
+  clip-path:polygon(50% 0%,100% 50%,50% 100%,0% 50%);
+  box-shadow:0 0 8px rgba(91,110,245,.6);
+}
+
+/*  ไอคอน "แตะตรงนี้" (แทน ) ใต้กล่องรายละเอียดสกิลตอนยังไม่เลือกการ์ด —
+   วงแหวนที่เต้นเป็นจังหวะ (pulse) ชวนให้สายตาสังเกตว่าต้องกดอะไรสักอย่าง */
+.ico-tap{
+  width:9px; height:9px;
+  border-radius:50%;
+  border:2px solid var(--accent-2);
+  animation:icoTapPulse 1.6s ease-out infinite;
+}
+@keyframes icoTapPulse{
+  0%{ box-shadow:0 0 0 0 rgba(47,226,216,.55); }
+  70%{ box-shadow:0 0 0 7px rgba(47,226,216,0); }
+  100%{ box-shadow:0 0 0 0 rgba(47,226,216,0); }
+}
+@media (prefers-reduced-motion:reduce){ .ico-tap{ animation:none; } }
+
+/* ▲ ลูกศรขึ้น (แทน ) ในปุ่มอัปเกรด — สามเหลี่ยมล้วนๆ จากเทคนิค border-trick
+   (ไม่ใช้ clip-path เพื่อความเข้ากันได้สูงสุด) ใช้ currentColor เกาะสีตัวหนังสือ
+   ปุ่มเอง เลยเปลี่ยนสีตามสถานะปุ่มอัตโนมัติ (ปกติ/ตอน disabled) โดยไม่ต้องเขียนซ้ำ */
+.ico-up{
+  width:0; height:0;
+  border-left:5px solid transparent;
+  border-right:5px solid transparent;
+  border-bottom:8px solid currentColor;
+}
+
+/*  ไอคอนสายฟ้า (แทน ) หน้าบรรทัดชื่อสกิลในการ์ดกริด — สื่อถึง "ความสามารถ/สกิล" */
+.ico-bolt{
+  width:9px; height:13px;
+  background:var(--accent-2);
+  clip-path:polygon(60% 0%, 0% 60%, 45% 60%, 35% 100%, 100% 35%, 55% 35%);
+}
+
+/*  ไอคอนประกาย 4 แฉก (แทน ) หน้าป้าย "โอกาสสำเร็จ" — สื่อถึงดวง/โอกาส */
+.ico-spark{
+  width:11px; height:11px;
+  background:var(--accent-2);
+  clip-path:polygon(50% 0%,65% 35%,100% 50%,65% 65%,50% 100%,35% 65%,0% 50%,35% 35%);
+  box-shadow:0 0 6px rgba(47,226,216,.45);
+}
+
+/*  ไอคอนเหรียญรางวัล (แทน ) หน้าข้อความ "Skill MAX" — วงกลมทอง + หางริบบิ้น
+   สองเส้นด้านล่าง (วาดด้วย ::before/::after) ให้หน้าตาเหมือนเหรียญจริงๆ */
+.ico-medal{
+  position:relative;
+  width:13px; height:13px;
+  border-radius:50%;
+  background:radial-gradient(circle at 35% 30%, #fff6d0, var(--gold) 60%, #b8860b 100%);
+  box-shadow:0 0 6px rgba(255,201,77,.6);
+}
+.ico-medal::before, .ico-medal::after{
+  content:"";
+  position:absolute;
+  top:9px;
+  width:4px; height:8px;
+  background:var(--gold);
+}
+.ico-medal::before{ left:0; transform:skewX(-12deg); } /* หางริบบิ้นซ้าย */
+.ico-medal::after{ right:0; transform:skewX(12deg); }  /* หางริบบิ้นขวา */
+
+/* ---------------- BATTLEFIELD ---------------- */
+.right{ display:flex; flex-direction:column; gap:14px; max-width:100%; }
+
+/*  ทำให้กรอบ "สนามต่อสู้" กว้างเต็มขอบจอ ทะลุ container ที่ถูกจำกัด max-width ของ body */
+.battlefield-panel{
+  width:100vw !important;
+  max-width:100vw !important;
+  margin-left:calc(50% - 50vw) !important;
+  margin-right:calc(50% - 50vw) !important;
+  border-radius:0 !important;
+  box-sizing:border-box;
+}
+#battlefield{
+  display:grid !important;
+  grid-template-columns:1fr 1fr !important; /* บังคับซ้าย-ขวาเสมอ ไม่ตกบรรทัดเป็นบน-ล่าง */
+  gap:10px !important;
+  width:100%;
+  padding:0 12px;
+  box-sizing:border-box;
+}
+.team-box{
+  min-width:0;                  /* allow shrinking below content size (classic flex overflow fix) */
+  max-width:100%;
+  min-height:120px;
+  background:var(--panel-soft);
+  border:1px dashed var(--border);
+  border-radius:var(--radius-sm);
+  padding:8px;
+  /*  เดิมไม่มีการจัดวางลูกๆ เลย การ์ดแต่ละใบเลยเรียงต่อกันแบบ block
+     (คอลัมน์แคบๆ ตรงกลางจอ) พอมีตัวเยอะเลยเบียดกันสูงท่วม ตอนนี้ให้เป็น
+     กริดจริงๆ ที่ห่อบรรทัดได้ และช่องว่างเท่ากันเสมอ */
+  display:flex;
+  flex-wrap:wrap;
+  align-content:flex-start;
+  justify-content:center;
+  gap:8px;
+}
+#battleLog{
+  max-height:220px; overflow-y:auto;
+  background:#000a;
+  border-radius:var(--radius-sm);
+  padding:8px; font-size:12px; line-height:1.5;
+  border:1px solid var(--border);
+  max-width:100%;
+}
+#result{ margin-top:8px; font-weight:700; text-align:center; }
+
+/* ---------------- STAGE LIST ---------------- */
+/* Single row, horizontally scrollable so it never overflows the screen width. */
+.stage-list{
+  display:flex;
+  flex-wrap:nowrap;
+  overflow-x:auto;
+  overflow-y:hidden;
+  gap:8px;
+  margin:10px 0;
+  padding:4px 2px 10px;
+  max-width:100%;
+  -webkit-overflow-scrolling:touch;
+  scroll-snap-type:x proximity;
+}
+.stage-list button{
+  flex:0 0 auto;
+  white-space:nowrap;
+  scroll-snap-align:start;
+}
+/* thin, unobtrusive scrollbar */
+.stage-list::-webkit-scrollbar{ height:6px; }
+.stage-list::-webkit-scrollbar-thumb{ background:var(--border); border-radius:4px; }
+
+/* gacha specific popup */
+.popup{
+  position:fixed; inset:0; background:rgba(0,0,0,.65);
+  display:flex; align-items:center; justify-content:center; z-index:2000;
+}
+.popup.hidden{ display:none; }
+.popup-content{
+  background:linear-gradient(180deg, var(--panel), var(--bg-2));
+  border:1px solid var(--border);
+  border-radius:var(--radius-lg); padding:22px; max-width:90%; width:380px;
+  box-shadow:var(--shadow-lift), inset 0 1px 0 rgba(255,255,255,.06);
+}
+
+#equipOverlay{
+  display:none; flex-wrap:wrap; justify-content:center; gap:14px; margin-top:24px;
+}
+
+/* small layout helper resets to tame leftover inline flex styles */
+body > div[style*="display:flex"]{ max-width:100%; }
+
+/* ============================================================
+   GACHA PULL MECHANICS (overlay / fly-card animation / rate popup)
+   Functional positioning preserved from original page logic.
+   ============================================================ */
+.hidden{ display:none !important; }
+body.no-scroll{ overflow:hidden; height:100%; }
+
+#gachaOverlay{
+  position:fixed; top:0; left:0; width:100%; height:100%;
+  display:none;
+  align-items:flex-start; justify-content:center;
+  background:rgba(4,6,12,.82);
+  pointer-events:auto;
+  z-index:10000;
+  overflow-y:auto;
+  overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;
+  padding:70px 12px 40px;
+  box-sizing:border-box;
+}
+#gachaOverlay button{ pointer-events:auto; }
+
+#skipButton{
+  position:fixed; top:20px; right:20px;
+  padding:8px 16px;
+  border:none; border-radius:999px;
+  background:linear-gradient(135deg,#d62828,#ff4c4c);
+  color:#fff; font-weight:800; cursor:pointer;
+  z-index:10001;
+  box-shadow:0 4px 14px rgba(214,40,40,.4);
+}
+
+/*  การ์ดผลสุ่มกาชา (fly/static) ใช้ขนาดเดียวกับการ์ดทุกที่ในเกม (--card-w/--card-h)
+   แทนที่จะยืด/หดตามความยาวชื่อ/สกิลเหมือนเดิม — ตัวอักษรภายในถูกลดขนาดแทน
+   (ดู inline font-size ใน GACHA.html ที่ปรับให้เล็กลงคู่กัน) */
+.gacha-fly-card, .gacha-static-card{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:10px;
+  width:var(--card-w);
+  height:var(--card-h);
+  overflow:hidden;
+  word-break:break-word;
+  box-sizing:border-box;
+  text-align:center;
+  font-weight:700;
+  box-shadow:var(--shadow);
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:4px;
+}
+.gacha-fly-card{
+  transform:scale(0); opacity:0;
+  animation:popCard 1s ease forwards;
+}
+.gacha-fly-card.fade-out{ animation:fadeOut .8s ease forwards; }
+@keyframes popCard{
+  0%{ transform:scale(0); opacity:0; }
+  30%{ transform:scale(1.2); opacity:1; }
+  60%{ transform:scale(0.9); }
+  100%{ transform:scale(1); opacity:1; }
+}
+@keyframes fadeOut{
+  from{ opacity:1; transform:scale(1); }
+  to{ opacity:0; transform:scale(0.5); }
+}
+
+/*  แสงตอนการ์ดเด้งออกมาช่วง "เปิดกาชา" (จังหวะตื่นเต้นที่สุดของเกม) — ยังให้ทุก
+   ระดับมีแสงเพื่อความตื่นเต้นเสมอ (ต่างจาก .card ปกติที่ปิดแสงระดับล่างไปแล้ว) แต่ไล่
+   ความจัดขึ้นเป็นขั้นบันไดชัดเจนกว่าเดิม ใช้ color-mix() อิงตัวแปรเดียวกับทั้งระบบ */
+.gacha-fly-card.rarity-Common{ border-color:var(--c-common) !important; box-shadow:0 0 9px color-mix(in srgb, var(--c-common) 45%, transparent) !important; }
+.gacha-fly-card.rarity-Rare{ border-color:var(--c-rare) !important; box-shadow:0 0 16px color-mix(in srgb, var(--c-rare) 55%, transparent) !important; }
+.gacha-fly-card.rarity-Epic{ border-color:var(--c-epic) !important; box-shadow:0 0 19px color-mix(in srgb, var(--c-epic) 58%, transparent) !important; }
+.gacha-fly-card.rarity-Legendary{ border-color:var(--c-legend) !important; box-shadow:0 0 24px color-mix(in srgb, var(--c-legend) 62%, transparent) !important; }
+.gacha-fly-card.rarity-Mythical{ border-color:var(--c-mythical) !important; box-shadow:0 0 27px color-mix(in srgb, var(--c-mythical) 64%, transparent) !important; }
+.gacha-fly-card.rarity-Cosmic{ border-color:var(--c-cosmic) !important; box-shadow:0 0 30px color-mix(in srgb, var(--c-cosmic) 68%, transparent), 0 0 46px color-mix(in srgb, var(--accent-2) 45%, transparent) !important; }
+
+/* rarity text helpers used inside gacha card markup (e.g. <span class="rarity-Epic">)
+   — เดิม Epic/Cosmic ใช้สีที่ผูกตายตัว/ไล่เฉดจาง จนบางจอแทบมองไม่เห็นตัวหนังสือ
+   (โดยเฉพาะ Cosmic ที่พื้นการ์ดมืด+ตัวอักษร gradient คอนทราสต์ต่ำ) ตอนนี้ให้ Common/
+   Rare/Epic เป็นสีทึบอ่านง่ายชัดเจน (color-mix ผสมขาวเพื่อความคมชัดบนพื้นมืด) ส่วน
+   Legendary/Mythical/Cosmic ยังคงความพิเศษไว้ */
+.rarity-Common{ color:var(--c-common); font-weight:700; }
+.rarity-Rare{ color:color-mix(in srgb, var(--c-rare) 72%, white); font-weight:700; }
+.rarity-Epic{ color:color-mix(in srgb, var(--c-epic) 78%, white); font-weight:700; }
+.rarity-Legendary{ color:var(--gold); font-weight:700; text-shadow:0 0 6px color-mix(in srgb, var(--c-legend) 55%, transparent); }
+.rarity-Mythical{ color:var(--c-mythical); font-weight:700; text-shadow:0 0 6px color-mix(in srgb, var(--c-mythical) 55%, transparent); }
+/*  หมายเหตุบั๊กที่แก้ไปพร้อมกัน: คลาส .rarity-Cosmic เปลือยๆ (ไม่มี .title ต่อท้าย) ถูก
+   ใช้เป็น modifier ทับบน element โครงสร้างอื่นด้วย (เช่น .team-preview-card.rarity-Cosmic
+   ใน team-select-ui.js) เดิมกฎนี้ใช้ -webkit-text-fill-color:transparent ซึ่งเป็นพร็อพเพอร์ตี้
+   ที่สืบทอด (inherit) ลงลูกทุกตัว พอไปเจอ element ที่ไม่มีตัวอักษรของตัวเองแต่มีลูกเป็น
+   ตัวหนังสือที่ไม่ได้กำหนดสีเอง ตัวหนังสือลูกจะโปร่งใสไปด้วย (มองไม่เห็น) — เปลี่ยนมาใช้
+   สีทึบ + เรืองแสงแบบ pulse (ปลอดภัย ไม่มีปัญหาการสืบทอด) แทน ส่วนเอฟเฟกต์ตัวอักษร
+   ไล่เฉดเคลื่อนไหวเต็มรูปแบบ เก็บไว้เฉพาะ .rarity-Cosmic .title / .card-box.cosmic b
+   ที่เจาะจงเฉพาะข้อความหัวการ์ดจริงๆ เท่านั้น (ปลอดภัยกว่า ไม่ชนกับที่อื่น) */
+.rarity-Cosmic{
+  color:color-mix(in srgb, var(--c-cosmic) 55%, var(--accent-2));
+  font-weight:700;
+  text-shadow:0 0 10px color-mix(in srgb, var(--c-cosmic) 60%, transparent);
+  animation:cosmicPulse 2.2s ease-in-out infinite;
+}
+@keyframes cosmicPulse{
+  0%,100%{ text-shadow:0 0 8px color-mix(in srgb, var(--c-cosmic) 50%, transparent); }
+  50%{ text-shadow:0 0 15px color-mix(in srgb, var(--c-cosmic) 75%, transparent); }
+}
+@media (prefers-reduced-motion:reduce){ .rarity-Cosmic{ animation:none; } }
+
+/* drop-rate popup rows */
+.rate-row{
+  display:flex; justify-content:space-between;
+  padding:7px 12px; margin:6px 0;
+  border-radius:var(--radius-sm); font-weight:700; font-size:13px;
+}
+.rate-row.Common{ background:var(--panel-soft); color:var(--muted); }
+.rate-row.Rare{ background:linear-gradient(90deg, color-mix(in srgb, var(--c-rare) 22%, var(--bg-0)), color-mix(in srgb, var(--c-rare) 55%, var(--bg-0))); color:#e2edff; }
+.rate-row.Epic{ background:linear-gradient(90deg, color-mix(in srgb, var(--c-epic) 24%, var(--bg-0)), color-mix(in srgb, var(--c-epic) 55%, var(--bg-0))); color:#f2e6ff; }
+.rate-row.Legendary{ background:linear-gradient(90deg, color-mix(in srgb, var(--c-legend) 24%, var(--bg-0)), color-mix(in srgb, var(--c-legend) 58%, var(--bg-0))); color:#fff6dc; }
+.rate-row.Mythical{ background:linear-gradient(90deg, color-mix(in srgb, var(--c-mythical) 24%, var(--bg-0)), color-mix(in srgb, var(--c-mythical) 58%, var(--bg-0))); color:#ffe4f3; }
+.rate-row.Cosmic{ background:linear-gradient(90deg, color-mix(in srgb, var(--c-cosmic) 26%, var(--bg-0)), color-mix(in srgb, var(--accent-2) 45%, var(--bg-0))); color:#ece9ff; }
+
+#rateDetails{ flex:1; overflow-y:auto; margin:12px 0; max-height:50vh; }
+
+.char-grid{
+  display:grid; grid-template-columns:repeat(2,1fr);
+  gap:4px 12px; margin:6px 0 12px 4px; font-size:13px; line-height:1.4;
+}
+
+.gacha-featured{ text-align:center; margin:8px 0; display:flex; justify-content:center; }
+.gacha-header button{
+  background:var(--gold); border:none; border-radius:50%;
+  width:26px; height:26px; font-weight:800; cursor:pointer;
+}
+
+/* ============================================================
+   BATTLEFIELD UNIT CARDS — equal size + HP bar always visible
+   เดิมให้การ์ดสูง "auto" เพื่อกันไม่ให้ hp-bar โดนบีบ แต่ผลคือ
+   การ์ดแต่ละใบสูงไม่เท่ากันตามความยาวชื่อ/สกิล (ที่มาของ "ใหญ่ไม่เท่ากัน")
+   และ .team-box ไม่มี layout ห่อบรรทัด เลยเบียดกันเป็นแท่งแคบๆ ตรงกลาง
+   ทางแก้จริงคือ: บังคับกว้าง+สูงเท่ากันทุกใบ ตัดข้อความยาวด้วย ellipsis
+   แทนการปล่อยให้ห่อบรรทัด แล้วให้ team-box ห่อบรรทัดเป็นกริดแทน
+   ============================================================ */
+#playerTeamBox .card-box,
+#enemyTeamBox .card-box{
+  position:relative;      /* จุดยึดของป้ายสกิล/ตัวเลขดาเมจที่ลอยขึ้น */
+  overflow:visible;       /* อย่า clip ป้าย/เลขที่ลอยออกไปนอกกรอบการ์ด */
+  flex:0 0 auto;
+  /*  ใช้ --card-w/--card-h ตัวเดียวกับการ์ดทุกที่ในเกม (เดิมล็อกไว้ 132x150 เฉพาะการ์ด
+     สนามรบ ทำให้ขนาดไม่ตรงกับการ์ดที่อื่น) */
+  width:var(--card-w);
+  height:var(--card-h);
+  min-height:0;
+  padding:8px;
+  gap:4px;
+}
+#playerTeamBox .card-box > div,
+#enemyTeamBox .card-box > div{
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  width:100%;
+}
+#playerTeamBox .card-box > div:first-child,
+#enemyTeamBox .card-box > div:first-child{
+  font-size:10.5px;
+  line-height:1.2;
+}
+#playerTeamBox .card-box .meta,
+#enemyTeamBox .card-box .meta{
+  font-size:9.5px;
+  opacity:.8;
+}
+.card-box.player-card{
+  border-color:rgba(32,216,136,.45);
+  background:linear-gradient(160deg,rgba(32,216,136,.16),rgba(8,18,15,.9));
+}
+.card-box.enemy-card{
+  border-color:rgba(255,77,100,.45);
+  background:linear-gradient(160deg,rgba(255,77,100,.16),rgba(20,9,9,.9));
+}
+/* .hp-bar เดิมไม่มี position/height จริง ทำให้แถบ green/red ซ้อนกันไม่ถูกต้อง
+   (บางทีก็ยุบเป็น 0px) ตอนนี้กำหนด track ที่มีความสูงตายตัว และให้ hp-fill
+   เป็น absolute วางซ้อนกันในแนวเดียว จะได้เป็นหลอด HP จริงๆ เสมอ ไม่ว่าการ์ด
+   จะมีข้อความมากแค่ไหน */
+.hp-bar{
+  position:relative;
+  flex-shrink:0;
+  width:100%;
+  height:10px;
+  min-height:10px;
+  max-height:10px;
+  background:rgba(255,255,255,.1);
+  border-radius:5px;
+  overflow:hidden;
+  white-space:normal !important;
+}
+.hp-fill{
+  position:absolute;
+  top:0; left:0;
+  height:100%;
+  flex-shrink:0;
+  border-radius:5px;
+}
+
+
+/* ============================================================
+   EQUIP PAGE (wear/unwear equipment on deck cards)
+   ============================================================ */
+#deckList{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(var(--card-w),1fr));
+  gap:14px;
+  margin:12px 0 24px;
+  justify-items:center;
+}
+/*  การ์ดตัวละครในหน้าใส่อุปกรณ์ ใช้ขนาดเดียวกับการ์ดทุกที่ในเกม (--card-w/--card-h)
+   เนื้อหาที่นี่ยาวกว่าที่อื่น (ชื่อ+เลเวล, HP/ATK/DEF, ช่องอาวุธ/เกราะ/เสริม, ปุ่ม)
+   จึงลด font-size/line-height ลงแทนการขยายกล่อง แล้วให้ overflow:hidden (มาจาก
+   base rule) ตัดส่วนเกินถ้ายังไม่พอจริงๆ */
+#deckList .card{
+  text-align:left;
+  padding:10px;
+  display:block;
+  font-size:9.5px;
+  line-height:1.45;
+}
+#deckList .card b{ font-size:11px; }
+#deckList .card button{
+  margin-top:6px;
+  font-size:9.5px;
+  padding:5px 6px;
+}
+#deckList .card .equip-slot{
+  font-size:9px;
+  padding:1px 4px;
+  display:inline-block;
+  max-width:100%;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  vertical-align:bottom;
+}
+.equip-slot{
+  display:inline-block;
+  padding:2px 6px;
+  border-radius:6px;
+  border:1px solid var(--border);
+  background:var(--panel-soft);
+}
+.equip-rarity-Common{ border-color:var(--c-common); color:var(--c-common); }
+.equip-rarity-Rare{ border-color:var(--c-rare); color:var(--c-rare); }
+.equip-rarity-Epic{ border-color:var(--c-epic); color:var(--c-epic); }
+.equip-rarity-Legendary{ border-color:var(--c-legend); color:var(--c-legend); }
+.equip-rarity-Mythical{ border-color:var(--c-mythical); color:var(--c-mythical); }
+.equip-rarity-Cosmic{ border-color:var(--c-cosmic); color:var(--c-cosmic); }
+
+#equipBag{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  align-items:center;
+  margin-bottom:24px;
+}
+#equipBag .equip{
+  padding:8px 12px;
+  border-radius:8px;
+  border:1px solid var(--border);
+  background:var(--panel);
+  box-shadow:var(--shadow);
+}
+#equipBag .equip.rarity-Common{ border-color:var(--c-common); }
+#equipBag .equip.rarity-Rare{ border-color:var(--c-rare); }
+#equipBag .equip.rarity-Epic{ border-color:var(--c-epic); }
+#equipBag .equip.rarity-Legendary{ border-color:var(--c-legend); }
+#equipBag .equip.rarity-Mythical{ border-color:var(--c-mythical); }
+#equipBag .equip.rarity-Cosmic{ border-color:var(--c-cosmic); }
+
+.equip-popup{
+  display:none;
+  position:fixed;
+  top:0; left:0; width:100%; height:100%;
+  background:rgba(0,0,0,.65);
+  z-index:200;
+  padding:40px 16px;
+  overflow-y:auto;
+}
+.equip-popup-close{
+  position:absolute;
+  top:16px; right:24px;
+  cursor:pointer;
+  font-size:20px;
+}
+.equip-item{
+  max-width:420px;
+  margin:10px auto;
+  padding:10px 14px;
+  border-radius:8px;
+  border:1px solid var(--border);
+  background:var(--panel);
+  cursor:pointer;
+  transition:.15s;
+}
+.equip-item:hover{ background:var(--panel-soft); transform:translateY(-1px); }
+
+/* ============================================================
+   UI POPUP — กล่อง alert/confirm/prompt แบบ CSS (ไม่ block เกม)
+   ดู server/public/js/core/ui-popup.js
+   ============================================================ */
+.ui-popup-overlay{
+  position:fixed;
+  inset:0;
+  /* ต้องสูงกว่าทุก overlay อื่นในเกมเสมอ เพราะ uiConfirm/uiAlert/uiPrompt ถูกเรียกจาก
+     "ข้างใน" popup อื่นได้ตลอด (เช่น กดลบจดหมายจากในป๊อปอัปจดหมาย, กดออกจากระบบจาก
+     เมนู nav-fab, กดยืนยันเล่นแบบบัญชีชั่วคราวจากใน authui-overlay) ต้องสูงกว่า
+     กล่อง login แบบบังคับของ auth-ui.js (authui-overlay 99999, acctblock-overlay
+     100000) ด้วย ไม่งั้น uiConfirm ที่เรียกจากปุ่ม "เล่นแบบไม่ล็อกอิน" จะโผล่มา
+     ซ้อน "ใต้" กล่อง login แทนที่จะอยู่บนสุด กดอะไรไม่ติดเลย */
+  z-index:200000;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:16px;
+  background:rgba(4,6,12,.6);
+  backdrop-filter:blur(3px);
+  -webkit-backdrop-filter:blur(3px);
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .15s ease;
+}
+.ui-popup-overlay.open{
+  opacity:1;
+  pointer-events:auto;
+}
+.ui-popup-box{
+  width:100%;
+  max-width:360px;
+  background:linear-gradient(180deg, var(--panel), var(--bg-2));
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  padding:22px 20px 18px;
+  text-align:center;
+  transform:translateY(10px) scale(.97);
+  transition:transform .18s ease;
+}
+.ui-popup-overlay.open .ui-popup-box{
+  transform:translateY(0) scale(1);
+}
+.ui-popup-box.ui-popup-confirm{ border-color:var(--accent); }
+.ui-popup-box.ui-popup-alert{ border-color:var(--accent-2); }
+.ui-popup-icon{
+  font-size:30px;
+  line-height:1;
+  margin-bottom:10px;
+}
+.ui-popup-message{
+  color:var(--text);
+  font-family:var(--font);
+  font-size:15px;
+  line-height:1.6;
+  white-space:pre-wrap;
+  word-break:break-word;
+}
+.ui-popup-input{
+  display:block;
+  width:100%;
+  margin-top:14px;
+  padding:9px 12px;
+  border-radius:var(--radius-sm);
+  border:1px solid var(--border);
+  background:var(--panel-soft);
+  color:var(--text);
+  font-family:var(--font);
+  font-size:14px;
+  outline:none;
+}
+.ui-popup-input:focus{ border-color:var(--accent); }
+.ui-popup-buttons{
+  display:flex;
+  gap:10px;
+  margin-top:18px;
+}
+.ui-popup-btn{
+  flex:1;
+  padding:10px 12px;
+  border-radius:var(--radius-sm);
+  border:1px solid var(--border);
+  background:var(--panel-soft);
+  color:var(--text);
+  font-family:var(--font);
+  font-size:14px;
+  font-weight:600;
+  cursor:pointer;
+  transition:.15s;
+}
+.ui-popup-btn:hover{ transform:translateY(-1px); filter:brightness(1.1); }
+.ui-popup-btn-primary{
+  background:linear-gradient(180deg, var(--accent), #4450d9);
+  border-color:var(--accent);
+  color:#fff;
+}
+.ui-popup-btn-cancel{
+  background:rgba(255,77,100,.12);
+  border-color:var(--bad);
+  color:#ffb8bf;
+}
+@media (max-width:420px){
+  .ui-popup-box{ padding:18px 16px 14px; }
+}
+
+/* ============================================================
+   PHASE 0 — SHARED CROSS-PAGE UTILITIES
+   ------------------------------------------------------------
+   3 กลไกรูปทรง/โครงสร้างที่ทุกเฟสถัดไป (2–9) หยิบไปใช้ได้เลย แทนที่จะต้องมานั่ง
+   คิด clip-path/ริบบิ้น/ตราใหม่ทุกครั้งที่ทำแต่ละหน้า — สีทั้งหมดพารามิเตอร์ผ่าน
+   CSS custom property ต่อจุดที่ใช้งาน (--notch / --ribbon / --ribbon-2 / --emblem)
+   ไม่ผูกสีตายตัว หน้าไหนจะใช้สีสัญญาณอะไรก็ส่งค่าเข้ามาตอนใช้งานได้เลย
+   ดูตารางสีสัญญาณแต่ละหน้าใน ui-renovation-roadmap.md
+   ============================================================ */
+
+/*  1) พาเนลตัดมุมเหลี่ยม — ใส่คู่กับ .panel เดิม (เช่น <div class="panel
+   panel-notched">) จะได้กรอบตัดมุมแบบ game-hub.css โดยไม่ต้องคัดลอก clip-path
+   เอง ปรับขนาดมุมตัดได้ผ่าน --notch (ค่าเริ่มต้น 14px) */
+.panel-notched{
+  clip-path:polygon(
+    0 0, calc(100% - var(--notch,14px)) 0, 100% var(--notch,14px),
+    100% 100%, var(--notch,14px) 100%, 0 calc(100% - var(--notch,14px))
+  );
+}
+
+/*  2) ริบบิ้นมุม/ป้ายแปะทแยง — ใส่ <span class="ribbon-tag">ข้อความ</span> เป็นลูก
+   ของ element ที่มี position:relative (เช่น .card, .panel) จะได้ป้ายเฉียงมุมซ้ายบน
+   แบบป้าย "RAID" ใน game-hub.css สีกำหนดผ่าน --ribbon/--ribbon-2 (ไล่เฉด 2 สี) */
+.ribbon-tag{
+  position:absolute;
+  top:8px; left:-24px;
+  z-index:3;
+  width:90px;
+  text-align:center;
+  font-family:var(--font-display);
+  font-size:9px;
+  font-weight:700;
+  letter-spacing:1.5px;
+  color:#fff;
+  background:linear-gradient(90deg, var(--ribbon-2,var(--accent)), var(--ribbon,var(--accent-2)));
+  transform:rotate(-40deg);
+  padding:2px 0;
+  box-shadow:0 2px 6px rgba(0,0,0,.4);
+  pointer-events:none;
+  opacity:.92;
+}
+
+/*  3) ตรากลม/เหรียญตรา — ใช้กับยศ/อันดับ/ความสำเร็จ (หัวกิลด์, แชมป์ PvP,
+   เหรียญโปรไฟล์) ใส่ไอคอนจาก icons.css ไว้ข้างในได้เลย สีกำหนดผ่าน --emblem */
+.emblem-badge{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  flex:0 0 auto;
+  width:28px; height:28px;
+  border-radius:50%;
+  font-size:13px;
+  color:#0a0e16;
+  background:radial-gradient(circle at 35% 28%,
+    color-mix(in srgb, var(--emblem,var(--gold)) 45%, #fff),
+    var(--emblem,var(--gold)) 62%,
+    color-mix(in srgb, var(--emblem,var(--gold)) 75%, #000) 100%);
+  box-shadow:0 0 10px color-mix(in srgb, var(--emblem,var(--gold)) 55%, transparent),
+    inset 0 1px 0 rgba(255,255,255,.4);
+}
+.emblem-badge.sm{ width:20px; height:20px; font-size:10px; }
