@@ -147,7 +147,11 @@ test('player screens fit, reject scroll and pinch, and page through long lists',
         !document.body.dispatchEvent(new Event(type, { bubbles: true, cancelable: true })))), true);
   });
 
-  await t.test('home, stage picker and PIN form', async () => {
+  await t.test('home and stage picker', async (sub) => {
+    sub.after(async () => {
+      const close = page.locator('#shade [data-close]');
+      if (await close.count()) await close.click();
+    });
     for (const size of sizes) {
       await frame(page, size);
       await checkScreen(page);
@@ -159,8 +163,10 @@ test('player screens fit, reject scroll and pinch, and page through long lists',
     const first = await stages.first().innerText();
     await page.locator('#shade .pager button:last-child').tap();
     assert.notEqual(await stages.first().innerText(), first);
-    await settleScroll(list);
     await page.locator('#shade [data-close]').tap();
+  });
+
+  await t.test('PIN form and guest registration', async () => {
     await page.locator('[data-do="account"]').tap();
     await page.locator('#authui-submit').tap();
     await page.waitForSelector('#authui-error:visible');
@@ -258,7 +264,11 @@ test('player screens fit, reject scroll and pinch, and page through long lists',
     await dialog.locator('[data-close]').tap();
   });
 
-  await t.test('rankings keep their frame across long, empty and late responses', async () => {
+  await t.test('rankings keep their frame across long, empty and late responses', async (sub) => {
+    sub.after(async () => {
+      const close = page.locator('#shade [data-close]');
+      if (await close.count()) await close.click();
+    });
     await frame(page, sizes[0]);
     await page.evaluate(() => {
       const entries = Array.from({ length: 50 }, (_, i) => ({
@@ -287,6 +297,7 @@ test('player screens fit, reject scroll and pinch, and page through long lists',
     for (const mode of ['inf', 'normal', 'inf']) {
       await settleScroll(list);
       await dialog.locator(`[data-id="${mode}"]`).tap();
+      await page.waitForFunction(mode => document.querySelector('#rankings')?.dataset.entry === mode, mode);
       assert.deepEqual(await fixed(), initial);
       assert.equal(await list.evaluate(el => el.scrollTop), 0);
     }
