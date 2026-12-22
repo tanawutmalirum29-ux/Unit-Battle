@@ -4,6 +4,11 @@
   "main": "worker.mjs",
   "compatibility_date": "2026-05-01",
   "compatibility_flags": ["nodejs_compat"],
+  "durable_objects": {
+    "bindings": [{ "name": "GAME_STORE", "class_name": "GameStore" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["GameStore"] }],
+  "rules": [{ "type": "Text", "globs": ["**/db/worker.sql"], "fallthrough": true }],
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",

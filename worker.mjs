@@ -1,5 +1,8 @@
 import { createServer } from 'node:http';
 import { handleAsNodeRequest } from 'cloudflare:node';
+import { DurableObject } from 'cloudflare:workers';
+import schema from './db/worker.sql';
+import { sqlitePool } from './db/worker-sqlite.mjs';
 import api from './api.js';
 import database from './db/pool.js';
 import pages from './page-routes.js';
@@ -7,6 +10,31 @@ import pages from './page-routes.js';
 // This number is an internal routing key in workerd. No TCP port is published.
 const port = 3000;
 createServer(api).listen(port);
+
+// One shared store keeps cross-player actions (trades, guilds and PvP) atomic.
+// SQLite transactions serialize requests, including the async Express handlers.
+export class GameStore extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    const storage = ctx.storage;
+    if (!storage.kv.get('schemaVersion')) {
+      storage.transactionSync(() => {
+        storage.sql.exec(schema);
+        storage.kv.put('schemaVersion', 1);
+      });
+    }
+  }
+
+  async fetch(request) {
+    const storage = this.ctx.storage;
+    return storage.transaction(async (txn) => {
+      const pool = sqlitePool(storage.sql);
+      const response = await database.withStore(pool, () => handleAsNodeRequest(port, request));
+      if (pool.shouldRollback() || response.status >= 500) txn.rollback();
+      return response;
+    });
+  }
+}
 
 export default {
   async fetch(request, env, ctx) {
@@ -37,11 +65,8 @@ export default {
     }
 
     const connectionString = env.HYPERDRIVE?.connectionString || env.DATABASE_URL;
-    if (!connectionString && path !== '/api/auth/config') {
-      return Response.json(
-        { error: 'Database not configured. Set DATABASE_URL or bind HYPERDRIVE.' },
-        { status: 503 },
-      );
+    if (!connectionString) {
+      return env.GAME_STORE.getByName('unit-battle').fetch(request);
     }
     return database.withDatabase(connectionString, ctx, () => handleAsNodeRequest(port, request));
   },

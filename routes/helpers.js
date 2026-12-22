@@ -118,10 +118,12 @@ async function attachHelperStatus(playerId, candidates) {
 
   const candidateIds = candidates.map((c) => c.id);
   const { rows: loanRows } = await pool.query(
-    `SELECT DISTINCT ON (lender_id) lender_id, granted_at, expires_at, removed_at
-     FROM helper_loans
-     WHERE borrower_id = $1 AND lender_id = ANY($2::uuid[])
-     ORDER BY lender_id, granted_at DESC`,
+    `SELECT lender_id, granted_at, expires_at, removed_at FROM (
+       SELECT lender_id, granted_at, expires_at, removed_at,
+              ROW_NUMBER() OVER (PARTITION BY lender_id ORDER BY granted_at DESC, id DESC) AS position
+       FROM helper_loans
+       WHERE borrower_id = $1 AND lender_id = ANY($2::uuid[])
+     ) AS loans WHERE position = 1`,
     [playerId, candidateIds]
   );
   const lastLoanByLender = new Map(loanRows.map((r) => [r.lender_id, r]));

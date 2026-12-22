@@ -1,6 +1,6 @@
 # Unit Battle
 
-เกมการ์ดต่อสู้ภาษาไทย จัดทีมฮีโร่ 4 ตัว เลือกด่านและตรวจศัตรูก่อนออกรบ ตัวเกมใช้ JavaScript, Express และ PostgreSQL เซิร์ฟเวอร์คำนวณผลการต่อสู้ การสุ่ม เงิน และไอเทม
+เกมการ์ดต่อสู้ภาษาไทย จัดทีมฮีโร่ 4 ตัว เลือกด่านและตรวจศัตรูก่อนออกรบ ตัวเกมใช้ JavaScript และ Express บน Cloudflare Workers พร้อมฐานข้อมูล SQLite ของ Durable Objects หรือ PostgreSQL เซิร์ฟเวอร์คำนวณผลการต่อสู้ การสุ่ม เงิน และไอเทม
 
 ![หน้าผจญภัยของ Unit Battle](docs/adventure.jpg)
 
@@ -38,9 +38,9 @@ npm run dev:cf
 
 [worker.mjs](worker.mjs) ให้บริการเกมจาก [public/](public/) และรัน [Express API](api.js) บนโดเมนเดียวกัน ตั้งค่าที่ [wrangler.jsonc](wrangler.jsonc) เลือก **Workers** เพื่อให้ระบบบัญชี การต่อสู้ และการบันทึกข้อมูลทำงานด้วย ดู [คู่มือ Cloudflare ฉบับเต็ม](docs/cloudflare.md) สำหรับการตั้งค่า PostgreSQL, Hyperdrive, Secrets และตรวจหลัง deploy
 
-1. เตรียม PostgreSQL ที่เข้าถึงได้จาก Cloudflare สำรองฐานข้อมูลเดิมก่อนอัปเกรด ตั้ง `DATABASE_URL` ในไฟล์ `.env` ตาม [.env.example](.env.example) แล้วรัน `npm ci` และ `npm run migrate` ที่เครื่องของคุณ
+1. เกมใหม่ใช้ฐาน SQLite ของ Durable Object ชื่อ `GameStore` ได้บนแผน Free โดย Wrangler สร้าง binding และ Worker สร้างตารางให้เมื่อเรียก API ครั้งแรก ถ้ามี PostgreSQL เดิม ให้ผูกฐานเดิมก่อนเปิดเกมตามคู่มือ
 2. ใน Cloudflare เปิด **Workers & Pages** เลือกสร้าง Worker จาก GitHub แล้วเชื่อม repo `tanawutmalirum29-ux/Unit-Battle`
-3. ตั้งค่าตามตาราง แล้วใส่ `DATABASE_URL` เป็น **Secret ของ Worker** ที่ Settings → Variables and Secrets หรือผูก Hyperdrive ตามคู่มือ
+3. ตั้งค่าตามตาราง กรณีใช้ฐานในตัวให้เว้น `DATABASE_URL` และ `HYPERDRIVE` ไว้
 4. เปิด `/health` เพื่อตรวจ Worker และ `/api/leaderboard/normal` เพื่อตรวจการอ่านข้อมูล จากนั้นเปิด `/` เพื่อเข้าเกม
 
 | การตั้งค่า Workers Builds | ค่า |
@@ -81,7 +81,7 @@ npm start
 | --- | --- |
 | `npm test` | ภาพ ข้อมูลเกม การย้ายทีมเดิม และการจำลองต่อสู้ |
 | `npm run test:api` | ทดสอบผ่าน HTTP บน Node.js กับ PostgreSQL ชั่วคราว |
-| `npm run test:cf` | ทดสอบชุดเดียวกันใน Workers ผ่าน Wrangler กับ PostgreSQL ชั่วคราว |
+| `npm run test:cf` | ทดสอบ Worker ด้วย SQLite ใน Durable Object และ PostgreSQL ชั่วคราวแยกกัน |
 | `npm run build` | ทดลองแพ็กไฟล์เกมและ Worker โดยไม่เผยแพร่ |
 
 ชุดทดสอบ HTTP ครอบคลุมหน้าหลัก ลิงก์เดิม ไฟล์ภาพ เซสชันผู้ดูแล การผูกบัญชี การเปิดและเปลี่ยนซีซัน PvP พร้อมกัน การเปลี่ยนรอบร้านค้า การสุ่ม อัปเกรด รางวัล และการต่อสู้จริง
@@ -91,7 +91,7 @@ npm start
 - [หน้าต่างเกม](public/pages/game.html) ใช้ [โมดูลหน้าจอ](public/js/ui) และ [สไตล์หลัก](public/css/realm.css) ร่วมกัน URL เดิมของหน้าทีม อุปกรณ์ ร้านค้า และสุ่มยังเปิดได้
 - [ภาพตัวละคร](public/js/data/portraits.js) และ [ภาพอุปกรณ์](public/js/data/equipment-art.js) จับคู่ตามชื่อในฐานข้อมูล รูป WebP อยู่ใน [public/img](public/img)
 - [ทีมเริ่มต้น](public/js/shared/starter.js) และ [สูตรค่าสถานะ](public/js/shared/battle-math.js) ใช้ร่วมกันทั้งหน้าเกมและเซิร์ฟเวอร์
-- [ระบบต่อสู้](battle) และ [API](routes) ทำงานกับ [สคีมาฐานข้อมูล](db/schema.sql)
+- [ระบบต่อสู้](battle) และ [API](routes) ใช้ [SQLite](db/worker.sql) หรือ [PostgreSQL](db/schema.sql)
 - เกมโหลดฟอนต์ Kanit จากโปรเจกต์โดยตรง ดู [สัญญาอนุญาตฟอนต์](public/fonts/Kanit-LICENSE.txt)
 
 ![สมุดภาพตัวละคร](docs/codex.jpg)

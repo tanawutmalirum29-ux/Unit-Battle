@@ -15,6 +15,7 @@ if (isWorker) {
     isWorker,
     query: (...args) => current().query(...args),
     connect: (...args) => current().connect(...args),
+    withStore: (store, dispatch) => storage.run(store, dispatch),
     async withDatabase(connectionString, ctx, dispatch) {
       const pool = new Pool({ connectionString, max: 3, connectionTimeoutMillis: 10000 });
       try {

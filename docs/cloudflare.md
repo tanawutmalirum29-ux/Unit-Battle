@@ -1,8 +1,18 @@
 # ติดตั้ง Unit Battle บน Cloudflare Workers
 
-ให้ Cloudflare โฮสต์รูป ฟอนต์ และไฟล์เกมจาก [public/](../public/) พร้อม API ที่ [worker.mjs](../worker.mjs) โดยใช้ [wrangler.jsonc](../wrangler.jsonc) ที่ราก repo ผู้เล่นเข้าเว็บและเรียก API ผ่านโดเมนเดียวกัน ฐานข้อมูลยังใช้ PostgreSQL จึงใช้ข้อมูลเดิมของเกมได้
+ให้ Cloudflare โฮสต์รูป ฟอนต์ และไฟล์เกมจาก [public/](../public/) พร้อม API ที่ [worker.mjs](../worker.mjs) โดยใช้ [wrangler.jsonc](../wrangler.jsonc) ที่ราก repo ผู้เล่นเข้าเว็บและเรียก API ผ่านโดเมนเดียวกัน เกมใหม่ใช้ SQLite ใน Cloudflare ได้ทันที หรือเชื่อม PostgreSQL ของเกมเดิม
 
-## 1. เตรียมฐานข้อมูล
+## เริ่มเกมใหม่ด้วยฐานข้อมูลใน Cloudflare
+
+ใช้ Workers Free ได้ภายใน[โควตา Durable Objects](https://developers.cloudflare.com/durable-objects/platform/pricing/) โดยใช้การตั้งค่าเดิมใน repo รัน `npm ci`, `npm run test:cf`, `npx wrangler login` แล้ว `npm run deploy` หรือใช้ Workers Builds ในข้อ 3 ได้เลย ไม่ต้องรันคำสั่ง migrate ของ PostgreSQL
+
+เมื่อไม่มีทั้ง `HYPERDRIVE` และ `DATABASE_URL` ระบบจะใช้ binding `GAME_STORE` และเปิด Durable Object ชื่อ `unit-battle` ตัวเดียวสำหรับทุกผู้เล่น การเรียก API ครั้งแรกสร้างตารางจาก [worker.sql](../db/worker.sql) โดยอัตโนมัติ ระบบใช้ธุรกรรม SQLite ต่อคำขอเพื่อให้การหักเงินและจ่ายรางวัลเกิดพร้อมกัน เหมาะกับเกมที่มีผู้เล่นกลุ่มเล็ก ๆ ตรวจโควตาคำขอ ปริมาณข้อมูลและการเขียนใน Dashboard เมื่อจำนวนผู้เล่นเพิ่มขึ้น
+
+**รักษาฐานเดิม** อย่าเปลี่ยนชื่อคลาส ชื่อออบเจ็กต์ หรือสลับ binding ฐานข้อมูลโดยไม่มีแผนย้ายข้อมูล หากใช้ PostgreSQL อยู่แล้ว ให้คง Secret หรือ Hyperdrive เดิมไว้ การเปลี่ยนแหล่งข้อมูลจะเปิดคนละฐานและไม่มีการคัดลอกบัญชีอัตโนมัติ ชุดตาราง SQLite รุ่นแรกใช้ตอนเริ่มเกมใหม่เท่านั้น เมื่อแก้ไขโครงสร้างให้เพิ่มขั้นตอนย้ายข้อมูลตาม `schemaVersion` ใน [worker.mjs](../worker.mjs) และตรวจการแปลงคำสั่ง SQL ที่ [worker-sqlite.mjs](../db/worker-sqlite.mjs)
+
+ทดสอบ SQLite ในเครื่องด้วย `npx wrangler dev --local` ที่ไม่มีการกำหนดตัวแปร PostgreSQL ส่วน `npm run dev:cf` ใช้ PostgreSQL ในเครื่องเสมอ
+
+## 1. เตรียมฐานข้อมูลสำหรับกรณีเลือก PostgreSQL
 
 ใช้ PostgreSQL ที่รองรับ `pgcrypto` และเชื่อมต่อจาก Cloudflare ได้ สำหรับฐานข้อมูลภายนอกให้ใช้ URL พร้อม TLS จากผู้ให้บริการ หากมีฐานข้อมูลเกมอยู่แล้วให้สำรองข้อมูลก่อนอัปเดต
 
@@ -23,7 +33,7 @@ npm run migrate
 
 เก็บ `.env` ไว้ในเครื่องเท่านั้น ข้อมูลใน `.local/` เป็นฐานข้อมูลพัฒนาแยกต่างหาก การ deploy จะไม่ย้ายข้อมูลนั้นเข้า PostgreSQL ที่โฮสต์ไว้
 
-## 2. เลือกวิธีเชื่อมต่อของ Worker
+## 2. เลือกวิธีเชื่อมต่อ PostgreSQL ของ Worker
 
 | วิธี | การตั้งค่า |
 | --- | --- |
@@ -41,7 +51,7 @@ npm run migrate
 
 | ชื่อ | ประเภท | การใช้งาน |
 | --- | --- | --- |
-| `DATABASE_URL` | Secret | จำเป็นสำหรับการเชื่อมต่อโดยตรง ข้ามได้เมื่อผูก `HYPERDRIVE` |
+| `DATABASE_URL` | Secret | จำเป็นสำหรับการเชื่อมต่อโดยตรง ข้ามได้เมื่อใช้ฐานในตัวหรือผูก `HYPERDRIVE` |
 | `ADMIN_CODE` | Secret | เลือกตั้งเมื่อเปิดหน้าผู้ดูแล ใช้รหัสสุ่มยาวและไม่ซ้ำ ถ้าไม่ตั้งจะปิดการเข้าสู่ระบบผู้ดูแล |
 | `GOOGLE_CLIENT_ID` | Secret หรือค่าที่กำหนดใน `vars` ของ Wrangler | เลือกตั้งเมื่อใช้ Google Sign-In เพิ่มต้นทาง HTTPS ของเกมใน Authorized JavaScript origins ที่ Google Cloud ด้วย ค่านี้จะถูกส่งให้หน้าเกม |
 
@@ -56,7 +66,7 @@ npm run test:cf
 npm run build
 ```
 
-เมื่อต้องการเผยแพร่ ให้เข้าสู่ระบบ Cloudflare แล้วใช้ Wrangler จากราก repo คำสั่ง `secret put` จะให้กรอกค่าทางเทอร์มินัล ถ้าใช้ Hyperdrive ให้ข้ามคำสั่งที่ตั้ง `DATABASE_URL`
+เมื่อต้องการเผยแพร่ ให้เข้าสู่ระบบ Cloudflare แล้วใช้ Wrangler จากราก repo คำสั่ง `secret put` จะให้กรอกค่าทางเทอร์มินัล ถ้าใช้ฐานในตัวหรือ Hyperdrive ให้ข้ามคำสั่งที่ตั้ง `DATABASE_URL`
 
 ```sh
 npx wrangler login
@@ -69,13 +79,13 @@ npm run deploy
 ## 4. ตรวจหลัง deploy
 
 - เข้า `/health` ควรได้ `{"ok":true}` เพื่อยืนยันว่า Worker ตอบกลับ
-- เข้า `/api/leaderboard/normal` ควรได้ HTTP 200 พร้อมรายการอันดับ หรือ `[]` ถ้าฐานข้อมูลยังไม่มีคะแนน การตรวจนี้จะอ่าน PostgreSQL จริง
+- เข้า `/api/leaderboard/normal` ควรได้ HTTP 200 พร้อมรายการอันดับ หรือ `[]` ถ้าฐานข้อมูลยังไม่มีคะแนน การตรวจนี้จะอ่านฐานข้อมูลจริง
 - เปิด `/` สร้างบัญชีชั่วคราว ลองจัดทีมและต่อสู้หนึ่งด่าน แล้วรีเฟรชเพื่อตรวจผลที่บันทึก
 - ถ้าย้ายโดเมน ให้ผู้เล่นผูกบัญชีชั่วคราวกับชื่อและ PIN ที่โดเมนเดิมก่อน เบราว์เซอร์แยกโทเคนและชุดทีมในเครื่องตามโดเมน
 
 | อาการ | สิ่งที่ควรตรวจ |
 | --- | --- |
-| เปิดเกมได้แต่ API ตอบ 503 ว่า Database not configured | ตรวจ Secret `DATABASE_URL` หรือ binding ชื่อ `HYPERDRIVE` ของ Worker เวอร์ชันที่ใช้งาน |
+| เปิดเกมได้แต่ API ตอบ 503 ว่า Database not configured | ตรวจว่าเผยแพร่ Worker รุ่นที่รองรับฐานในตัวพร้อม `GAME_STORE` แล้ว หรือเชื่อม PostgreSQL ตามข้อ 2 |
 | API ตอบ 500 | ตรวจบันทึกใน Workers Logs, URL ฐานข้อมูล, TLS, สิทธิ์ของบัญชี และผล `npm run migrate` |
 | เข้าสู่ระบบหรือสมัครแล้วพบ Cloudflare 1102 | ตรวจ [ข้อจำกัด CPU ของแผน Workers](https://developers.cloudflare.com/workers/platform/limits/) การตรวจ PIN ด้วย bcrypt อาจใช้ CPU เกินโควตาของแผน Free ให้ทดสอบเส้นทางนี้ก่อนเปิดให้เล่นจริง |
 | หน้าเกมยังแสดงเวอร์ชันเก่า | ปิดแท็บเกมเดิมแล้วเปิดใหม่ ตรวจ service worker และหลีกเลี่ยงการตั้งกฎ Cache Everything สำหรับ `/api/*` |
