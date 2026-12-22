@@ -106,6 +106,7 @@ npm start
 | ป๊อปอัปตัวละคร ข้อมูล เลเวล สกิล และอุปกรณ์ | [character.js](public/js/ui/character.js) | [character.css](public/css/character.css) |
 | กรอบป๊อปอัปและอันดับการต่อสู้ | [shared.js](public/js/ui/shared.js) | [dialogs.css](public/css/dialogs.css) |
 | ป้องกันซูม กดค้าง และลากภาพตั้งแต่เริ่มโหลด | [viewport.js](public/js/core/viewport.js) | [viewport-start.css](public/css/viewport-start.css) |
+| ตัวกรองตู้สุ่มและการบันทึกเมื่อปิดหน้าต่าง | [summon-filters.js](public/js/ui/summon-filters.js) และ [market.js](public/js/ui/market.js) | [market.css](public/css/market.css) |
 | ร้านค้า สุ่มตัวละคร และสุ่มอุปกรณ์ | [market.js](public/js/ui/market.js) | [market.css](public/css/market.css) |
 | เมนูสังคมและการหยุดตัวจับเวลาเมื่อออกจากหน้า | [social.js](public/js/ui/social.js) | [social.css](public/css/social.css) |
 | เพื่อนและผู้ช่วย `#friends-view` | [friends.js](public/js/ui/friends.js) | [friends.css](public/css/friends.css) |

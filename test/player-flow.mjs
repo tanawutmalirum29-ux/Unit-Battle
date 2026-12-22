@@ -117,6 +117,18 @@ export async function playerFlow(t, startServer) {
     token = (await request('auth/login', credentials)).token;
     assert.deepEqual((await state()).deck, base.deck);
   });
+  await t.test('Summon filters are independent and an empty list clears only its category', async () => {
+    const heroes = ['อัศวิน'];
+    const gear = ['Silver Ring'];
+    const save = (type, blacklist) => request('economy/' + type + '/blacklist', { blacklist });
+    assert.deepEqual((await save('gacha', [...heroes, ...heroes])).gachaBlacklist, heroes);
+    assert.deepEqual((await save('equip-gacha', gear)).equipBlacklist, gear);
+    assert.deepEqual(await state(), { ...base, gacha_blacklist: heroes, equip_blacklist: gear });
+    await save('gacha', []);
+    assert.deepEqual(await state(), { ...base, equip_blacklist: gear });
+    await save('equip-gacha', []);
+    assert.deepEqual(await state(), base);
+  });
   await t.test('Concurrent first PvP visits and a rollover each create just one season', async () => {
     const race = () =>
       Promise.all(Array.from({ length: 6 }, (_, i) => request(i % 2 ? 'pvp/status' : 'pvp/season-summary')));

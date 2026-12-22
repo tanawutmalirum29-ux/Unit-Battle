@@ -189,14 +189,18 @@ export function toast(message) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => (el.hidden = true), 3000);
 }
+let formerFocus, afterClose;
 export function closeModal() {
+  const notify = afterClose;
+  afterClose = undefined;
   $('#shade')?.remove();
   document.documentElement.classList.remove('dialog-open');
   if (formerFocus?.isConnected) formerFocus.focus({ preventScroll: true });
+  notify?.();
 }
-let formerFocus;
 // Named layouts manage their own scroll region. Generic dialogs use the pager.
-export function modal(title, html, { wide = false, layout = '' } = {}) {
+export function modal(title, html, { wide = false, layout = '', onClose } = {}) {
+  afterClose = onClose;
   if ($('#shade .dialog')?.getAttribute('aria-label') === title) {
     GameUpdates.patch($('#shade .dialog-body'), html);
     return;

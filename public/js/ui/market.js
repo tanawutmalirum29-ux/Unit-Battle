@@ -22,12 +22,12 @@ import {
   transact,
   toast,
 } from './shared.js';
+import { summonFilters } from './summon-filters.js';
 
 const chosen = { GACHA: 0, GACHAE: 0 };
 const gear = () => s.page === 'GACHAE';
 const pools = () => Object.entries(gear() ? EQUIP_GACHA_POOLS : GACHA_POOLS);
 const current = () => pools()[chosen[s.page]];
-const autoList = () => (gear() ? s.equip_blacklist : s.gacha_blacklist);
 const cost = (n, price) => Math.floor(n * price * { 1: 1, 3: 0.9, 10: 0.8 }[n]);
 const itemImage = (c) => (gear() ? equipmentIcon(c) : portrait(c));
 const nameTag = (c) => `<div class="rarity">${esc(c.rarity)}</div><b>${esc(c.name)}</b>`;
@@ -56,7 +56,7 @@ export function summon(changeBanner = false) {
     s.page,
   )}
     ${banner}
-    <div class="box"><div class="line"><h2>${icon('crystal')} เลือกตู้</h2><button class="btn" data-do="rates">${gear() ? 'ทิ้ง' : 'ขาย'}อัตโนมัติ · ${autoList().length}</button></div>
+    <div class="box"><div class="line"><h2>${icon('crystal')} เลือกตู้</h2><button class="btn" data-do="rates">${gear() ? 'ทิ้ง' : 'ขาย'}อัตโนมัติ · <span id="filter-total">${summonFilters[s.page].items().length}</span></button></div>
     <div class="banners">${pools()
       .map(
         (
@@ -70,7 +70,8 @@ export function summon(changeBanner = false) {
 function rates() {
   const [, pool] = current();
   const total = pool.pool.reduce((sum, item) => sum + item.rate, 0);
-  const blocked = new Set(autoList());
+  const filter = summonFilters[s.page];
+  const blocked = new Set(filter.items());
   const action = gear() ? 'ทิ้งอัตโนมัติโดยไม่ได้เหรียญ' : 'ขายคืนเป็นเหรียญอัตโนมัติ';
   const rows = pool.pool.map((item) => {
     const name = esc(item.name);
@@ -90,16 +91,20 @@ function rates() {
       aria-describedby="rate-hint" tabindex="0">${rows.join('')}</div>
     <footer class="line">
       <span>ขีดฆ่าในตู้นี้ <output id="rate-count"></output> / ${rows.length}</span>
-      <button class="btn gold" data-do="filters">บันทึกตัวกรอง</button>
+      <span>${logged() ? 'บันทึกเมื่อปิด' : 'ใช้ชั่วคราวในหน้านี้'}</span>
     </footer>`,
-    { layout: 'rates' },
+    { layout: 'rates', onClose: filter.onClose },
   );
   const list = $('.rate-list');
   const count = $('#rate-count');
   function updateCount() {
     count.value = list.querySelectorAll('input:checked').length;
   }
-  list.addEventListener('change', updateCount);
+  list.addEventListener('change', ({ target }) => {
+    filter.toggle(target.value, target.checked);
+    $('#filter-total').textContent = filter.items().length;
+    updateCount();
+  });
   updateCount();
 }
 
@@ -109,16 +114,19 @@ async function pull(n) {
     price = cost(n, pool.cost);
   if (!guard()) return;
   if (price > s.money) return toast('เหรียญไม่พอ ยังขาดอีก ' + fmt(price - s.money) + ' เหรียญ');
-  const filtered = pool.pool.some((c) => autoList().includes(c.name));
+  const filter = summonFilters[s.page];
+  const filtered = pool.pool.some((c) => filter.items().includes(c.name));
   if (
     !(await uiConfirm(
       `สุ่ม${isGear ? 'อุปกรณ์' : 'ตัวละคร'} ${n} ครั้ง ใช้ ${fmt(price)} เหรียญ${filtered ? ' (เปิดตัวกรองอัตโนมัติอยู่)' : ''}?`,
     ))
   )
     return;
-  const reply = await transact(() =>
-    isGear ? GameAPI.equipGachaRoll(key, n, autoList()) : GameAPI.gachaRoll(key, n, autoList()),
-  );
+  const reply = await transact(async () => {
+    // The server also checks its saved list. Wait for removals before spending.
+    if (!(await filter.whenSaved())) return { error: 'ยังไม่ได้บันทึกตัวกรอง เปิดแล้วปิดตัวกรองเพื่อลองอีกครั้ง' };
+    return isGear ? GameAPI.equipGachaRoll(key, n, filter.items()) : GameAPI.gachaRoll(key, n, filter.items());
+  });
   if (!reply) return;
   const show = () =>
     modal(
@@ -215,20 +223,6 @@ export async function marketAction(cmd, id) {
       return;
     case 'rates':
       return rates();
-    case 'filters': {
-      const list = new Set(autoList());
-      for (const el of $$('.rate-list input')) el.checked ? list.add(el.value) : list.delete(el.value);
-      const reply = await transact(() =>
-        gear() ? GameAPI.saveEquipBlacklist([...list]) : GameAPI.saveGachaBlacklist([...list]),
-      );
-      if (reply) {
-        closeModal();
-        const filter = $('.btn[data-do="rates"]');
-        if (filter) filter.textContent = (gear() ? 'ทิ้ง' : 'ขาย') + 'อัตโนมัติ · ' + autoList().length;
-        toast('บันทึกตัวกรองแล้ว');
-      }
-      return;
-    }
     case 'pull':
       return pull(+id);
     case 'refresh':
