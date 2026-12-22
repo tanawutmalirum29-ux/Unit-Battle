@@ -15,7 +15,7 @@
 }
 .daily-fab-modal {
   width: 100%;
-  max-width: 480px;
+  max-width: 560px;
   height: min(630px, 100%);
   background: linear-gradient(180deg, var(--panel, #141a2c), var(--bg-2, #0f1420));
   border: 1px solid var(--border, rgba(255, 255, 255, 0.08));

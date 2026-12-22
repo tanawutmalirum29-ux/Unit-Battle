@@ -68,7 +68,6 @@ const lists = [
   '.stages', '.rate-list', '.inventory', '.reveals', 'tbody', '.gear-grid', '.checks',
   '.deck-pick-grid', '.chat-box', '.battle-log', '#leaderboardList', '#historyList',
   '#friendsList', '#friendSearchResults', '#guildListMount',
-  '#acctAvatarGrid', '#acctFrameGrid', '#acctBadgeCategories',
 ].join(',');
 function flowPages(panel) {
   const state = pager(panel);
@@ -144,12 +143,7 @@ function flowPages(panel) {
   state.show(groups, 0, wrappers);
 }
 
-const panels = [
-  '#shade .scroll', '#social', '.acctp-overlay.open .acctp-body',
-  '.mail-fab-overlay.open .mail-fab-list', '.mail-fab-overlay.open .mail-fab-detail',
-  '.helper-picker-overlay.open #helperPickerList',
-  '.result', '#combat-log',
-].join(',');
+const panels = '#shade .scroll, #social, .result, #combat-log';
 const grids = '#app .collection:not(.codex-list), #app .banners';
 // Effects, balance changes and activity in one sheet must never re-page
 // another sheet or collection behind it.
@@ -176,8 +170,8 @@ function schedule(full = true) {
 new MutationObserver((changes) => {
   if (all) return;
   for (const { target, type, addedNodes } of changes) {
-    if (target.closest('.pager, .codex-list, .daily-fab-overlay, #clock, #round, #damage, #field, #notice, .ui-popup-overlay, .battle-fx, #balance')) continue;
-    if (type === 'attributes' && !target.matches('.acctp-overlay,.mail-fab-overlay,.helper-picker-overlay,#social *, .mail-fab-list,.mail-fab-detail')) continue;
+    if (target.closest('.pager, .codex-list, .popup-scroll, .daily-fab-overlay, #clock, #round, #damage, #field, #notice, .ui-popup-overlay, .battle-fx, #balance')) continue;
+    if (type === 'attributes' && !target.matches('#social *')) continue;
     const panel = target.closest(containers);
     if (panel) changed.add(panel);
     for (const node of type === 'attributes' ? [target] : addedNodes) {

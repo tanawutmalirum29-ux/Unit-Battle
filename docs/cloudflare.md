@@ -47,6 +47,7 @@ npm run migrate
 1. เปิด [Cloudflare Dashboard](https://dash.cloudflare.com/) ไปที่ **Workers & Pages** แล้วเลือกสร้าง Worker โดยเชื่อม GitHub
 2. เลือก repo `tanawutmalirum29-ux/Unit-Battle` ตั้งชื่อ Worker ว่า `unit-battle` ให้ตรงกับ `name` ใน `wrangler.jsonc` และเลือก production branch `main`
 3. ใช้ **Root directory** เป็น `/` ให้ระบบติดตั้ง dependencies รวม dev dependencies ตั้ง **Build command** เป็น `npm run build` และ **Deploy command** เป็น `npx wrangler deploy` ไฟล์ `.node-version` กำหนด Node.js 24 ถ้าต้องเลือกเวอร์ชันในระบบ build ให้ใช้ `NODE_VERSION=24`
+   - สำหรับสาขาทดสอบใช้ `npx wrangler preview` ตามค่า `previews` ใน `wrangler.jsonc` โดยแต่ละพรีวิวมีฐาน `GameStore` ของตัวเองและใช้โควตาคำขอแยกจากเกมจริง เว้น `DATABASE_URL` และ `HYPERDRIVE` ของพรีวิวไว้เพื่อใช้ฐานทดสอบ ห้ามนำค่าการเชื่อมต่อฐานจริงมาใส่ในพรีวิว
 4. กด Deploy แล้วเปิด Worker ที่สร้างขึ้น ไปที่ **Settings → Variables and Secrets** ตั้งค่ารันไทม์ตามตารางด้านล่าง บันทึกและ deploy เวอร์ชันที่มีค่าใหม่ก่อนให้ผู้เล่นเข้าใช้งาน
 
 | ชื่อ | ประเภท | การใช้งาน |

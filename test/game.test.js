@@ -114,6 +114,13 @@ test('One player shell loads one script and one stylesheet plus the install mani
   for (const [, src] of html.matchAll(/<(?:script|link)\b[^>]*?\b(?:src|href)="(\/[^"]+)"/g)) {
     assert.ok(existsSync(asset(src.slice(1))), src);
   }
+  const built = readFileSync(asset('dist/game.html'), 'utf8');
+  const head = built.slice(0, built.indexOf('<link'));
+  assert.match(head, /name="viewport".+maximum-scale=1.+user-scalable=no/);
+  assert.match(head, /<style>[^<]*touch-action:none[^<]*-webkit-touch-callout:none/);
+  assert.match(head, /<script>[\s\S]*gesturestart[\s\S]*contextmenu[\s\S]*<\/script>/);
+  assert.doesNotMatch(built, /viewport-start/);
+  assert.doesNotMatch(readFileSync(asset('dist/game.js'), 'utf8'), /gesturestart/);
   assert.doesNotMatch(readFileSync(asset('dist/game.css'), 'utf8'), /@import/);
   for (const { src } of require('../public/manifest.json').icons)
     assert.ok(existsSync(asset(src.slice(1))), src);

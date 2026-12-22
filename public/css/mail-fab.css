@@ -18,9 +18,8 @@
 }
 .mail-fab-modal {
   width: 100%;
-  max-width: 440px;
-  max-height: 82vh;
-  overflow-y: auto;
+  max-width: 580px;
+  height: min(100%, 580px);
   background: linear-gradient(180deg, var(--panel, #141a2c), var(--bg-2, #0f1420));
   border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
   border-radius: var(--radius, 14px);

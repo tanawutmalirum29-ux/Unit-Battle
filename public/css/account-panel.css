@@ -19,8 +19,8 @@
 }
 .acctp-sheet {
   width: 100%;
-  max-width: 480px;
-  max-height: 80vh;
+  max-width: 650px;
+  height: min(100%, 644px);
   background: var(--panel-bg, #0e1526);
   border: 1px solid var(--border);
   border-radius: 18px 18px 0 0;

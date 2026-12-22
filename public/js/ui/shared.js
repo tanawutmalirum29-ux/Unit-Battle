@@ -195,9 +195,10 @@ export function closeModal() {
   if (formerFocus?.isConnected) formerFocus.focus({ preventScroll: true });
 }
 let formerFocus;
-export function modal(title, html, wide = false) {
+// Tabbed dialogs own their scroll region. Other dialogs use the existing pager.
+export function modal(title, html, { wide = false, tabs = '' } = {}) {
   if ($('#shade .dialog')?.getAttribute('aria-label') === title) {
-    GameUpdates.patch($('#shade .scroll'), html);
+    GameUpdates.patch($('#shade .dialog-body'), html);
     return;
   }
   if (!$('#shade')) {
@@ -209,9 +210,9 @@ export function modal(title, html, wide = false) {
   }
   document.documentElement.classList.add('dialog-open');
   $('#shade').innerHTML =
-    `<section class="dialog box ${wide ? 'wide' : ''}" role="dialog" aria-modal="true" aria-label="${esc(title)}">
+    `<section class="dialog box ${tabs} ${wide ? 'wide' : ''}" role="dialog" aria-modal="true" aria-label="${esc(title)}">
     <header class="line"><h2>${esc(title)}</h2><button class="square" aria-label="ปิด" data-close>×</button></header>
-    <div class="scroll">${html}</div></section>`;
+    <div class="dialog-body ${tabs ? 'tabbed' : 'scroll'}">${html}</div></section>`;
   $('#shade [data-close]').focus({ preventScroll: true });
 }
 export function details(unit, extra = '') {
@@ -263,7 +264,7 @@ export function mountHeader() {
     if (!$('#shade') || $('.ui-popup-overlay.open')) return;
     if (e.key === 'Escape') closeModal();
     if (e.key === 'Tab') {
-      const nodes = $$('#shade :is(a,button,input,select):not(:disabled)').filter((el) => el.offsetWidth);
+      const nodes = $$('#shade :is(a,button,input,select,[tabindex="0"]):not(:disabled)').filter((el) => el.offsetWidth);
       const first = nodes[0],
         last = nodes.at(-1);
       if (e.shiftKey && document.activeElement === first) {
@@ -280,10 +281,11 @@ export function mountHeader() {
 async function showRankings(mode = 'normal') {
   modal(
     'อันดับการต่อสู้',
-    `<div class="subnav">
-      <button class="${mode === 'normal' ? 'on' : ''}" data-do="ranking" data-id="normal">ผจญภัย</button>
-      <button class="${mode === 'inf' ? 'on' : ''}" data-do="ranking" data-id="inf">หอคอยไร้สิ้นสุด</button>
-    </div><div id="rankings">กำลังโหลด…</div>`,
+    `<div class="subnav" aria-label="โหมดจัดอันดับ">
+      <button aria-pressed="${mode === 'normal'}" class="${mode === 'normal' ? 'on' : ''}" data-do="ranking" data-id="normal">ผจญภัย</button>
+      <button aria-pressed="${mode === 'inf'}" class="${mode === 'inf' ? 'on' : ''}" data-do="ranking" data-id="inf">หอคอยไร้สิ้นสุด</button>
+    </div><div class="popup-scroll" id="rankings" data-entry="${mode}" tabindex="0" aria-live="polite">กำลังโหลด…</div>`,
+    { tabs: 'standings' },
   );
   const mount = $('#rankings');
   const entries = await GameAPI.rankings(mode);

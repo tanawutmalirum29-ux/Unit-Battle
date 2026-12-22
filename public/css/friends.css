@@ -197,7 +197,7 @@
   background: var(--bg-1, #101730);
   width: 100%;
   max-width: 520px;
-  max-height: 75vh;
+  height: min(100%, 530px);
   overflow-y: auto;
   border-radius: 16px 16px 0 0;
   padding: 14px;
