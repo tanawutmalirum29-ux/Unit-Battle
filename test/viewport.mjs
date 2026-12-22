@@ -214,6 +214,36 @@ test('player screens fit, reject scroll and pinch, and page through long lists',
     assert.equal(await page.evaluate(() => localStorage.username), 'ViewportTest');
   });
 
+  await t.test('shop accepts a real touch swipe without opening a product or moving the frame', async (sub) => {
+    sub.after(async () => {
+      await page.goto(worker.root);
+      await page.waitForSelector('.preparation');
+    });
+    await page.goto(worker.root + '/pages/shop.html');
+    const shelf = page.locator('#app .shelf');
+    await shelf.waitFor();
+    const cdp = await page.context().newCDPSession(page);
+    let tested = false;
+    for (const size of [[390, 844], [320, 510], [844, 390], [667, 320]]) {
+      await frame(page, size);
+      const area = await shelf.boundingBox();
+      if (area.height < 140 || !await shelf.evaluate(el => el.scrollHeight > el.clientHeight + 1)) continue;
+      await shelf.evaluate(el => { el.scrollTop = 0; });
+      const fixed = () => Promise.all([shelf, page.locator('#app .bazaar'),
+        page.locator('#app [data-do=inventory]'), page.locator('#mast')].map(el => el.boundingBox()));
+      const initial = await fixed();
+      await swipeUp(cdp, area.x + area.width / 2, area.y + area.height * .85);
+      await page.waitForFunction(() => document.querySelector('#app .shelf').scrollTop > 0);
+      await settleScroll(shelf);
+      assert.equal(await page.locator('#shade').count(), 0);
+      assert.deepEqual(await fixed(), initial);
+      await checkScreen(page);
+      tested = true;
+      break;
+    }
+    assert.ok(tested, 'shop must support a touch-scrollable compact viewport');
+  });
+
   await t.test('backdrops cover the whole game even when the visual viewport is shorter', async () => {
     await frame(page, [1280, 740]);
     const visibleArea = (top, height) => page.evaluate(([top, height]) => {
