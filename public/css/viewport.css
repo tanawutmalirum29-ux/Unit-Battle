@@ -1230,13 +1230,18 @@ html :is(.daily-fab-body,.popup-scroll):focus-visible { outline: 2px solid #94b7
 #app .codex-list .unit { max-height: none; }
 #app .codex-list .unit .image { flex: none; aspect-ratio: 1; }
 
-/* Anchor the login and confirmation forms inside the visible keyboard area. */
+/* Browser chrome can leave visualViewport shorter than the game on iPad.
+   Reserve keyboard space for the form, never shrink the fixed backdrop. */
+html:has(input:not([type="checkbox"], [type="radio"]):focus, textarea:focus) {
+  --keyboard-top: var(--visible-top, 0px);
+  --keyboard-bottom: max(0px, 100dvh - var(--visible-height) - var(--keyboard-top));
+}
 html :is(#authui-overlay, #acctblock-overlay, #shade, #seasonSummaryOverlay, .ui-popup-overlay, .acctp-overlay,
   .mail-fab-overlay, .daily-fab-overlay, .helper-picker-overlay, .pp-overlay) {
-  top: var(--visible-top, 0px);
-  bottom: auto;
-  height: min(100dvh, var(--visible-height));
-  padding: max(6px, env(safe-area-inset-top)) max(8px, var(--safe-x)) max(6px, var(--safe-y));
+  inset: 0;
+  padding-inline: max(8px, var(--safe-x));
+  padding-top: calc(max(6px, env(safe-area-inset-top)) + var(--keyboard-top, 0px));
+  padding-bottom: calc(max(6px, var(--safe-y)) + var(--keyboard-bottom, 0px));
   align-items: center;
   overscroll-behavior: none;
   touch-action: none;
