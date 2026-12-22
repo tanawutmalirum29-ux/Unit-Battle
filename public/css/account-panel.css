@@ -1,0 +1,697 @@
+/* ---- ป๊อปอัปหน้าบัญชี (แผ่นเลื่อนขึ้นจากล่าง) ---- */
+.acctp-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9500;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(3, 6, 12, 0.72);
+  padding: 0 0 max(56px, env(safe-area-inset-bottom));
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+  box-sizing: border-box;
+}
+.acctp-overlay.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+.acctp-sheet {
+  width: 100%;
+  max-width: 480px;
+  max-height: 80vh;
+  background: var(--panel-bg, #0e1526);
+  border: 1px solid var(--border);
+  border-radius: 18px 18px 0 0;
+  padding: 0 0 22px;
+  box-shadow: 0 -8px 40px rgba(0, 0, 0, 0.6);
+  display: flex;
+  flex-direction: column;
+  transform: translateY(12px);
+  transition: transform 0.18s ease;
+  color: var(
+    --text,
+    #eef1fa
+  ); /* ตั้งชัดเจนแทนพึ่ง inherit จาก body — กันข้อความ (เช่นตัวเลขใน .acct-row .value) เพี้ยนเป็นสี default ของเบราว์เซอร์ */
+}
+.acctp-overlay.open .acctp-sheet {
+  transform: translateY(0);
+}
+.acctp-handle {
+  width: 36px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--border);
+  margin: 10px auto 0;
+  flex-shrink: 0;
+}
+.acctp-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 16px 0;
+  flex-shrink: 0;
+}
+.acctp-header h3 {
+  margin: 0;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.acctp-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.acctp-icon-btn {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 14px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border);
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.acctp-icon-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+.acctp-body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 12px 16px 0;
+}
+
+/* ---- (นำสไตล์เดิมจากหน้าบัญชีเต็มหน้ามาปรับใช้ในป๊อปอัป) ---- */
+#acctProfileCard {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 4px 2px 16px;
+}
+#acctAvatarRing {
+  flex: 0 0 auto;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+  background: radial-gradient(circle at 35% 30%, #1c2740, #0b1120);
+  border: 2px solid var(--accent);
+  box-shadow: 0 0 18px rgba(91, 110, 245, 0.4);
+  transition:
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+#acctAvatarRing:hover {
+  opacity: 0.85;
+}
+#acctProfileMain {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+#acctUsernameRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#acctUsername {
+  font-size: 19px;
+  font-weight: 800;
+}
+#acctRenameBtn {
+  padding: 3px 9px;
+  font-size: 12px;
+}
+#acctStatusPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 5px;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(32, 216, 136, 0.14);
+  border: 1px solid rgba(32, 216, 136, 0.4);
+  color: #6ee7b7;
+}
+#acctStatusPill.status-warn {
+  background: rgba(255, 201, 77, 0.14);
+  border-color: rgba(255, 201, 77, 0.4);
+  color: var(--gold);
+}
+#acctStatusPill.status-bad {
+  background: rgba(255, 77, 100, 0.14);
+  border-color: rgba(255, 77, 100, 0.4);
+  color: #ffb3b3;
+}
+#acctStatusPill .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+#acctPublicIdWrap {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+#acctPublicId {
+  font-family: monospace;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  color: var(--text);
+  border-bottom: 1px dashed var(--muted);
+}
+#acctPublicId:hover {
+  color: var(--accent);
+}
+#acctCopiedHint {
+  font-size: 12px;
+  color: var(--good);
+  margin-left: 6px;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+#acctCopiedHint.show {
+  opacity: 1;
+}
+#acctEquippedBadges {
+  cursor: pointer;
+  display: flex;
+  gap: 6px;
+  margin-top: 9px;
+  flex-wrap: wrap;
+}
+.acct-badge-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 4px 11px 4px 7px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.05);
+}
+#acctNoBadgesHint {
+  display: none !important;
+}
+.acct-badge-slot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 72px;
+  height: 26px;
+  border-radius: 999px;
+  border: 1px dashed var(--border);
+  background: rgba(255, 255, 255, 0.03);
+  font-size: 12px;
+  color: var(--muted);
+  gap: 4px;
+  padding: 0 10px;
+}
+.acct-badge-slot.filled {
+  border-style: solid;
+  border-color: var(--border);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text);
+  font-weight: 700;
+}
+.acct-badge-slot.rarity-Rare {
+  border-color: var(--c-rare);
+  box-shadow: 0 0 8px rgba(61, 139, 255, 0.25);
+}
+.acct-badge-slot.rarity-Epic {
+  border-color: var(--c-epic);
+  box-shadow: 0 0 8px rgba(178, 107, 255, 0.25);
+}
+.acct-badge-slot.rarity-Legendary {
+  border-color: var(--c-legend);
+  box-shadow: 0 0 8px rgba(255, 180, 61, 0.3);
+}
+.acct-badge-slot.rarity-Mythical {
+  border-color: var(--c-mythical);
+  box-shadow: 0 0 8px rgba(255, 79, 180, 0.3);
+}
+#acctLoggedOutMsg {
+  color: var(--muted);
+  font-size: 14px;
+}
+.acct-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+#acctLogoutBtn {
+  background: linear-gradient(135deg, #7a1c1c, #4d0f0f);
+  border: 1px solid rgba(255, 77, 100, 0.4);
+  color: #ffd5d5;
+}
+#acctLogoutBtn:hover {
+  background: linear-gradient(135deg, #9c2424, #601313);
+}
+#acctMailboxHint {
+  color: var(--muted);
+  font-size: 12.5px;
+  margin-top: 10px;
+}
+.acctp-section {
+  margin-top: 18px;
+}
+.acctp-section h4 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  color: var(--accent-2);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+.acct-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 9px 4px;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+.acct-row:last-child {
+  border-bottom: none;
+}
+.acct-row .label {
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.acct-row .value {
+  font-weight: 700;
+}
+#acctTeamRow {
+  margin-top: 8px;
+}
+#acctTeamEmptyHint {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.acct-team-deck {
+  margin-bottom: 14px;
+}
+.acct-team-deck:last-child {
+  margin-bottom: 0;
+}
+.acct-team-deck-name {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--accent-2);
+  margin-bottom: 6px;
+}
+.acct-team-deck-empty {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 0;
+}
+.acct-team-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+  gap: 8px;
+}
+.acct-team-chip {
+  position: relative;
+  border-radius: var(--radius-sm);
+  padding: 8px 6px;
+  text-align: center;
+  border: 1.5px solid var(--border);
+  background: rgba(255, 255, 255, 0.04);
+}
+.acct-team-chip .name {
+  font-weight: 700;
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.acct-team-chip .stars {
+  font-size: 11px;
+  margin-top: 2px;
+}
+.acct-team-chip .order {
+  position: absolute;
+  top: 3px;
+  left: 5px;
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--accent-2);
+}
+#acctBadgeHint {
+  font-size: 12.5px;
+  color: var(--muted);
+  margin: 2px 0 16px;
+}
+.acct-badge-category {
+  margin-bottom: 18px;
+}
+.acct-badge-category:last-child {
+  margin-bottom: 0;
+}
+.acct-badge-category-label {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  color: var(--accent-2);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+  opacity: 0.85;
+}
+.acct-badge-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+}
+.acct-badge-card {
+  position: relative;
+  border-radius: var(--radius-sm);
+  padding: 10px;
+  cursor: pointer;
+  user-select: none;
+  text-align: center;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.03);
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.acct-badge-card:hover {
+  transform: translateY(-2px);
+}
+.acct-badge-card .icon {
+  font-size: 24px;
+  line-height: 1;
+}
+.acct-badge-card .name {
+  font-weight: 700;
+  font-size: 12.5px;
+  margin-top: 5px;
+}
+.acct-badge-card .desc {
+  font-size: 10.5px;
+  color: var(--muted);
+  margin-top: 3px;
+  line-height: 1.35;
+}
+.acct-badge-card .equipped-check {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--good);
+  color: #04150f;
+  font-size: 10px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.acct-badge-card.locked {
+  opacity: 0.4;
+  filter: grayscale(0.6);
+  cursor: not-allowed;
+}
+.acct-badge-card.locked:hover {
+  transform: none;
+}
+.acct-badge-card.rarity-Rare {
+  border-color: var(--c-rare);
+  background: radial-gradient(circle at top left, #0b1f3d, #07132a, #02060f);
+}
+.acct-badge-card.rarity-Epic {
+  border-color: var(--c-epic);
+  background: radial-gradient(circle at top left, #1a0b2e, #10061b, #050009);
+}
+.acct-badge-card.rarity-Legendary {
+  border-color: var(--c-legend);
+  background: radial-gradient(circle at top left, #3a2800, #2b1f00, #120a00);
+}
+.acct-badge-card.rarity-Mythical {
+  border-color: var(--c-mythical);
+  background: radial-gradient(circle at top left, #330018, #1a0010, #000);
+}
+.acct-badge-card.rarity-Rare.equipped {
+  box-shadow: 0 0 16px rgba(61, 139, 255, 0.55);
+}
+.acct-badge-card.rarity-Epic.equipped {
+  box-shadow: 0 0 16px rgba(178, 107, 255, 0.55);
+}
+.acct-badge-card.rarity-Legendary.equipped {
+  box-shadow: 0 0 18px rgba(255, 180, 61, 0.55);
+}
+.acct-badge-card.rarity-Mythical.equipped {
+  box-shadow: 0 0 18px rgba(255, 79, 180, 0.55);
+}
+#acctAvatarGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+  gap: 8px;
+  margin-top: 4px;
+}
+.acct-avatar-option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  cursor: pointer;
+  user-select: none;
+  border: 2px solid var(--border);
+  background: rgba(255, 255, 255, 0.03);
+  transition:
+    transform 0.15s ease,
+    border-color 0.15s ease;
+}
+.acct-avatar-option:hover {
+  transform: translateY(-2px);
+}
+.acct-avatar-option.selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 14px rgba(91, 110, 245, 0.5);
+}
+#acctFrameHint {
+  font-size: 12.5px;
+  color: var(--muted);
+  margin: 14px 0 10px;
+}
+.acct-frame-card.locked {
+  opacity: 0.4;
+  filter: grayscale(0.6);
+  cursor: not-allowed;
+}
+.acct-frame-card.locked:hover {
+  transform: none;
+}
+.acct-frame-card .source-tag {
+  font-size: 9.5px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+/* ---- พรีวิวกรอบในแกลเลอรี่: ทำเป็นวงกลมเหมือนกรอบจริงบนอวตาร์ (ไม่ใช่การ์ดเหลี่ยมเฉยๆ)
+   กันสับสนว่ากดแล้วจะได้ทรงไหน — ใช้คลาส rarity ชุดเดียวกับ #acctAvatarRing/#gpbAvatarRing เป๊ะๆ ---- */
+.frame-preview-ring {
+  width: 44px;
+  height: 44px;
+  margin: 0 auto 6px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  background: radial-gradient(circle at 35% 30%, #1c2740, #0b1120);
+  border: 2px solid var(--border);
+}
+.frame-preview-ring.rarity-Rare {
+  border-color: var(--c-rare);
+  box-shadow: 0 0 10px rgba(61, 139, 255, 0.45);
+}
+.frame-preview-ring.rarity-Epic {
+  border-color: var(--c-epic);
+  box-shadow: 0 0 10px rgba(178, 107, 255, 0.45);
+}
+.frame-preview-ring.rarity-Legendary {
+  border-color: var(--c-legend);
+  box-shadow: 0 0 12px rgba(255, 180, 61, 0.5);
+}
+.frame-preview-ring.rarity-Mythical {
+  border-color: var(--c-mythical);
+  box-shadow: 0 0 12px rgba(255, 79, 180, 0.5);
+}
+
+/* ---- เอฟเฟกต์กรอบระดับ Epic ขึ้นไป: ใช้ร่วมกันทั้งกรอบจริง (#acctAvatarRing / #gpbAvatarRing)
+   และพรีวิวในแกลเลอรี่ (.frame-preview-ring) ผ่านคลาส .frame-fx + rarity-X ที่ติดอยู่แล้ว
+   ยิ่งเทียร์สูง ยิ่งมีรายละเอียดเพิ่ม: Epic = เพชร 1 เม็ด, Legendary = เพชร 3 เม็ด + วงแหวนหมุน,
+   Mythical = เหมือน Legendary แต่เม็ดใหญ่กว่า วงแหวนหมุนไวกว่า และเรืองแสงเต้นเป็นจังหวะ ---- */
+.frame-fx {
+  position: relative;
+}
+.frame-gem {
+  display: none;
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  z-index: 3;
+  transform: rotate(45deg);
+  border-radius: 1.5px;
+  box-shadow: 0 0 5px rgba(0, 0, 0, 0.5);
+}
+.frame-fx .gem-top {
+  top: -4px;
+  left: 50%;
+  margin-left: -3.5px;
+}
+.frame-fx .gem-left {
+  top: 50%;
+  left: -4px;
+  margin-top: -3.5px;
+}
+.frame-fx .gem-right {
+  top: 50%;
+  right: -4px;
+  margin-top: -3.5px;
+}
+
+.frame-fx.rarity-Epic .gem-top {
+  display: block;
+  background: var(--c-epic);
+  box-shadow: 0 0 6px var(--c-epic);
+}
+
+.frame-fx.rarity-Legendary .gem-top,
+.frame-fx.rarity-Legendary .gem-left,
+.frame-fx.rarity-Legendary .gem-right {
+  display: block;
+  background: var(--c-legend);
+  box-shadow: 0 0 6px var(--c-legend);
+}
+.frame-fx.rarity-Legendary::before {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  z-index: 0;
+  pointer-events: none;
+  background: conic-gradient(from 0deg, transparent 0 85%, var(--c-legend) 92%, transparent 100%);
+  animation: frameFxSpin 4s linear infinite;
+}
+
+.frame-fx.rarity-Mythical .gem-top,
+.frame-fx.rarity-Mythical .gem-left,
+.frame-fx.rarity-Mythical .gem-right {
+  display: block;
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  margin-top: -4px;
+  background: var(--c-mythical);
+  box-shadow: 0 0 8px var(--c-mythical);
+}
+.frame-fx.rarity-Mythical .gem-top {
+  margin-left: -4px;
+  top: -5px;
+}
+.frame-fx.rarity-Mythical::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  z-index: 0;
+  pointer-events: none;
+  background: conic-gradient(from 0deg, transparent 0 80%, var(--c-mythical) 90%, transparent 100%);
+  animation: frameFxSpin 2.6s linear infinite;
+}
+.frame-fx.rarity-Mythical {
+  animation: frameFxPulse 1.8s ease-in-out infinite;
+}
+.acct-frame-card .frame-preview-ring.rarity-Mythical {
+  animation: none;
+} /* พรีวิวในแกลเลอรี่ไม่ต้องเต้น กันลายตาตอนเลื่อนดูหลายใบพร้อมกัน ใช้เอฟเฟกต์เต้นแค่บนวงแหวนจริงที่สวมอยู่พอ */
+
+@keyframes frameFxSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes frameFxPulse {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.3);
+  }
+}
+
+/* ---- กรอบพิเศษ "กรอบตำนานลีดเดอร์บอร์ด" (Top 10) — ดีไซน์เฉพาะกรอบนี้กรอบเดียว วาดจาก
+   SVG inline (TOP10_FRAME_SVG) แทนระบบเพชร/วงแหวนหมุนทั่วไปข้างบน ปิดเส้นขอบ/เรืองแสงเดิม
+   ของ ring ทิ้งเพราะ SVG วาดวงแหวนของตัวเองมาแล้ว แล้ววาง SVG ให้ล้นออกจากกรอบวงกลมจริง
+   (ใหญ่กว่า ring 230%) เพื่อให้มงกุฎ/ปีก/เพชรที่ยื่นออกมาไม่โดนตัดขอบ ---- */
+.frame-special-img-ring {
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+.frame-special-img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  height: auto;
+  pointer-events: none;
+  z-index: 4;
+  user-select: none;
+}
+.acctp-overlay .acctp-tabs {
+  display: flex;
+  margin: 10px 0 0;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.acctp-tab {
+  flex: 1;
+  padding: 8px 0;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.acctp-tab.active {
+  background: var(--accent);
+  color: #fff;
+}
+
+#acctCosmeticsOverlay .acctp-tabs {
+  margin: 10px 16px 0;
+}

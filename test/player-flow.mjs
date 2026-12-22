@@ -55,8 +55,9 @@ export async function playerFlow(t, startServer) {
     assert.equal(launch.status, 302);
     assert.equal(new URL(launch.headers.get('location'), root).pathname, '/pages/game.html');
     const home = await (await fetch(root + '/pages/game.html')).text();
-    assert.match(home, /src="\/js\/ui\/app.js"/);
-    for (const path of ['deck', 'GACHAE', 'shop', 'codex']) {
+    assert.match(home, /src="\/dist\/game\.js"/);
+    for (const path of ['deck', 'upgrade', 'upgradeskills', 'equip', 'GACHA', 'GACHAE', 'shop', 'codex',
+      'friends', 'guild', 'pvp', 'boss', 'inf', 'account']) {
       const page = await fetch(root + '/pages/' + path + '.html?from=bookmark', { redirect: 'manual' });
       assert.equal(page.status, 200);
       assert.ok((await page.text()) === home, path);

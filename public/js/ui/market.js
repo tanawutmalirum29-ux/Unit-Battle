@@ -137,8 +137,9 @@ let shopData,
 export async function loadShop() {
   if (fetching) return;
   fetching = true;
-  const shelf = await GameAPI.shopGetCurrent();
-  const status = logged() ? await GameAPI.shopMyStatus() : null;
+  const [shelf, status] = await Promise.all([
+    GameAPI.shopGetCurrent(), logged() ? GameAPI.shopMyStatus() : null,
+  ]);
   fetching = false;
   if (!shelf?.cards || (logged() && !status?.lockedRarities)) {
     if (s.page === 'shop')
@@ -151,7 +152,7 @@ export async function loadShop() {
   if (s.page === 'shop') shop();
 }
 function tick() {
-  if (s.page !== 'shop' || !$('#clock')) return;
+  if (s.page !== 'shop' || !$('#clock')) return clearInterval(timestamp);
   const left = Math.max(0, Math.ceil((shopData.nextRefreshAt - Date.now()) / 1000));
   $('#clock').textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
   if (!left && !s.pending) {

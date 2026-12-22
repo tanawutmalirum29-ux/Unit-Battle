@@ -1,0 +1,245 @@
+/* Summons and drop rates */
+
+.samples {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  margin: 12px 0 15px;
+}
+#app .samples button:not(.text-link) {
+  border-color: var(--tier);
+  border-radius: 8px;
+}
+.samples :is(.portrait, .pix) {
+  width: 50px;
+  height: 50px;
+}
+#app .samples .text-link {
+  padding: 6px 10px;
+  background: #0c1633b5;
+  border-radius: 6px;
+  color: #e7efff;
+}
+#app .rolls .btn {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 130px;
+  padding: 7px 13px;
+  font-size: 16px;
+}
+:is(#app, #shade) .gold .amount {
+  color: #522e0d;
+}
+.banners {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(310px, 100%), 1fr));
+  gap: 12px;
+  margin-top: 15px;
+}
+#app .banners button {
+  display: flex;
+  align-items: center;
+  padding: 11px;
+  gap: 12px;
+  text-align: left;
+  border-radius: 10px;
+  background: #111b35;
+  border: 1px solid #354871;
+}
+#app .banners button.active {
+  border-color: var(--gold);
+  background: #323351;
+}
+.banners :is(.portrait, button > .pix) {
+  width: 64px;
+  height: 64px;
+  border-radius: 8px;
+  border: 2px solid var(--tier);
+}
+.banners b,
+.prize b,
+.gear-row b {
+  font-weight: 500;
+}
+.rate-list {
+  max-height: 54dvh;
+  overflow: auto;
+}
+.reveals {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.prize {
+  border: 1px solid var(--tier);
+  border-radius: 10px;
+  padding: 9px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 150px;
+  text-align: center;
+  background: #111c36;
+  animation: reveal 0.3s calc(var(--i) * 55ms) both;
+}
+.prize:only-child {
+  width: 205px;
+}
+.prize img {
+  width: 100%;
+  height: auto;
+  border-radius: 5px;
+}
+.casting {
+  background: url('/img/art/summon.webp') 85% center/cover;
+  display: grid;
+  place-items: center;
+  height: 260px;
+  border-radius: 12px;
+}
+.casting .pix {
+  height: 116px;
+  width: 116px;
+  animation: cast 0.9s ease-in forwards;
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.85);
+  }
+}
+@keyframes cast {
+  to {
+    transform: scale(1.45);
+    filter: drop-shadow(0 0 30px #9c83ff) brightness(2.6);
+  }
+}
+
+/* Merchant and equipment gallery */
+#app .scene.bazaar {
+  --art: url('/img/art/market.webp');
+  background-position: 75% 40%;
+  min-height: clamp(210px, 22vw, 330px);
+}
+#app .bazaar .scene-title {
+  max-width: none;
+  gap: 5px;
+  justify-content: center;
+  height: auto;
+  min-height: 0;
+}
+#app .countdown {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  margin-top: 11px;
+  background: #0d1734e8;
+  border-radius: 9px;
+  border: 1px solid #5a6a92;
+  padding: 8px 16px 8px 10px;
+  color: #eef2ff;
+}
+.countdown .pix {
+  width: 30px;
+  height: 30px;
+}
+.countdown b {
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+  color: var(--gold);
+}
+#app .shelf {
+  grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+}
+#app .shelf .unit .image {
+  aspect-ratio: 1.45;
+}
+#app .shelf .unit {
+  max-width: 245px;
+}
+#app .shelf .unit .amount {
+  margin-top: 3px;
+  font-size: 17px;
+}
+#app .shelf .unit strong {
+  font-size: 17px;
+}
+.pix.item-art {
+  border-radius: 8px;
+  background: #0e142a;
+  image-rendering: auto;
+}
+#app .item-card .image {
+  display: grid;
+  place-items: center;
+}
+#app .item-card .pix {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  position: absolute;
+}
+#app .item-card strong {
+  padding: 0 6px;
+  overflow-wrap: anywhere;
+}
+#app .item-card small {
+  color: #c6d7ff;
+  font-weight: 500;
+}
+#shade .bio .pix.item-art {
+  width: 100%;
+  height: auto;
+  border: 2px solid var(--tier);
+}
+#shade .gold .amount {
+  color: #502c0a;
+}
+
+@media (max-width: 650px) {
+  #app .scene.bazaar {
+    min-height: 186px;
+    background-position: 79% center;
+  }
+  #app .bazaar .scene-title {
+    padding: 20px 14px;
+  }
+  #app .countdown {
+    margin-top: 3px;
+    gap: 5px;
+    padding: 4px 7px;
+    font-size: 12px;
+  }
+  .countdown .pix {
+    width: 22px;
+    height: 22px;
+  }
+  .countdown b {
+    font-size: 15px;
+  }
+  #app .shelf {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #app .shelf .unit strong {
+    font-size: 14px;
+  }
+  #app .shelf .unit .image {
+    aspect-ratio: 1.1;
+  }
+  #app .tabs [data-do='catalog'] {
+    padding: 5px;
+    min-height: 48px;
+    line-height: 1.45;
+  }
+}
+@media (max-width: 375px) {
+  #app .scene.bazaar {
+    background-position: 82% center;
+  }
+  #app .countdown .pix {
+    display: none;
+  }
+}

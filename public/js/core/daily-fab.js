@@ -1,26 +1,6 @@
-// File: public/js/core/daily-fab.js
-// js/core/daily-fab.js — ล็อกอินรายวัน + ภารกิจ (รายวัน/รายสัปดาห์/รายเดือน)
-// ลูกบอลลอยตัว มุมขวาล่าง ซ้อนอยู่เหนือ mailFabBall เสมอ เหมือนที่ mail-fab.js
-// ซ้อนอยู่เหนือ navFabBall
-//
-// ต้องโหลดหลัง js/core/api.js (ใช้ GameAPI) และ js/core/ui-popup.js (ใช้ uiAlert)
-// โหลดก่อน/หลัง mail-fab.js / nav-fab.js ก็ได้ ไม่ผูกลำดับกัน — แค่ตำแหน่งลูกบอล
-// อ้างอิงค่าคงที่ชุดเดียวกัน (BALL_SIZE/EDGE_MARGIN/GAP) เพื่อเรียงซ้อนกันพอดี
-//
-// v2 — เพิ่มแท็บ "รายสัปดาห์" / "รายเดือน" ต่อ GameAPI.weeklyStatus() /
-// GameAPI.monthlyStatus() (มีอยู่แล้วใน api.js ตั้งแต่แรก แค่ยังไม่เคยมี UI
-// เรียกใช้) ทั้งสองบอร์ดใช้ shape เดียวกับภารกิจรายวันเป๊ะ (missions[]/bonus)
-// จึงใช้ renderQuestSection() ตัวเดียวกันเรนเดอร์ทั้ง 3 บอร์ด แค่เปลี่ยนสี
-// ประจำหมวดกับฟังก์ชัน claim ที่เรียก — ดู routes/daily.js + game-data/
-// cycle-quest-data.js ฝั่งเซิร์ฟเวอร์ประกอบ
 (function () {
   "use strict";
 
-  const BALL_SIZE = 56;
-  const EDGE_MARGIN = 10;
-  const GAP_ABOVE_NAV_BALL = 14;
-  const BOTTOM_SAFE_FALLBACK = 28;
-  const TAP_TIME_THRESHOLD = 500; // ms
   const POLL_INTERVAL_MS = 60000; // เช็คสถานะใหม่เป็นระยะระหว่างเปิดหน้าค้างไว้
 
   const BAG_LABELS = {
@@ -115,242 +95,6 @@
     } catch { return ""; }
   }
 
-  function injectStyles() {
-    if (document.getElementById("dailyFabStyles")) return;
-    const style = document.createElement("style");
-    style.id = "dailyFabStyles";
-    style.textContent = `
-#dailyFabBall{
-  position:fixed;
-  right:${EDGE_MARGIN}px;
-  bottom:${EDGE_MARGIN + BOTTOM_SAFE_FALLBACK + (BALL_SIZE + GAP_ABOVE_NAV_BALL) * 2}px;
-  bottom:calc(${EDGE_MARGIN}px + max(env(safe-area-inset-bottom,0px), ${BOTTOM_SAFE_FALLBACK}px) + ${(BALL_SIZE + GAP_ABOVE_NAV_BALL) * 2}px);
-  width:${BALL_SIZE}px; height:${BALL_SIZE}px;
-  margin:0; padding:0;
-  border-radius:50%;
-  border:1px solid var(--border, rgba(255,255,255,.15));
-  background:linear-gradient(135deg,#3a2f52,#1c1a30);
-  color:#fff;
-  font-size:22px;
-  line-height:1;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  box-shadow:0 8px 20px rgba(0,0,0,.45),0 0 0 2px rgba(244,185,66,.15);
-  cursor:pointer;
-  z-index:9996;
-  touch-action:manipulation;
-  user-select:none;
-  -webkit-user-select:none;
-  visibility:hidden;
-  opacity:0;
-  transition:box-shadow .15s ease, opacity .2s ease, transform .15s ease;
-}
-#dailyFabBall.daily-fab-ready{ visibility:visible; opacity:1; }
-#dailyFabBall:active{ filter:brightness(1.1); transform:scale(.94); }
-
-#dailyFabDot{
-  position:absolute;
-  top:2px; right:2px;
-  width:13px; height:13px;
-  border-radius:50%;
-  background:#f4b942;
-  border:2px solid var(--bg-1,#090b15);
-  display:none;
-  box-shadow:0 0 0 1px rgba(244,185,66,.5);
-}
-#dailyFabDot.show{ display:block; animation:dailyFabPulse 1.8s ease-in-out infinite; }
-@keyframes dailyFabPulse{
-  0%,100%{ box-shadow:0 0 0 1px rgba(244,185,66,.5), 0 0 0 0 rgba(244,185,66,.55); }
-  50%{ box-shadow:0 0 0 1px rgba(244,185,66,.5), 0 0 0 5px rgba(244,185,66,0); }
-}
-
-.daily-fab-overlay{
-  display:none; position:fixed; inset:0; background:rgba(4,6,10,.72);
-  align-items:center; justify-content:center; padding:16px; z-index:10041;
-  color:var(--text,#eef1fa);
-  backdrop-filter:blur(2px);
-}
-.daily-fab-overlay.open{ display:flex; }
-.daily-fab-modal{
-  width:100%; max-width:480px; height:min(630px, 100%);
-  background:linear-gradient(180deg, var(--panel,#141a2c), var(--bg-2,#0f1420));
-  border:1px solid var(--border, rgba(255,255,255,.08));
-  border-radius:var(--radius,14px);
-  box-shadow:var(--shadow,0 8px 24px rgba(0,0,0,.45));
-  padding:0;
-  animation:dailyFabModalIn .18s ease;
-}
-@keyframes dailyFabModalIn{ from{ opacity:0; transform:translateY(10px) scale(.98); } to{ opacity:1; transform:none; } }
-
-.daily-fab-header{
-  flex:none; display:flex; align-items:center; gap:10px;
-  padding:14px 16px; border-bottom:1px solid var(--border);
-  background:linear-gradient(180deg, var(--panel,#141a2c), var(--panel,#141a2c));
-  z-index:2;
-}
-.daily-fab-header-icon{
-  flex:0 0 auto; width:32px; height:32px; border-radius:10px;
-  display:flex; align-items:center; justify-content:center;
-  background:var(--h-soft, rgba(244,185,66,.14)); color:var(--h-accent,#f4b942);
-  font-size:16px; transition:background .15s ease, color .15s ease;
-}
-.daily-fab-header strong{ flex:1; min-width:0; font-size:15px; color:var(--text,#eef1fa); }
-.daily-fab-header button{ background:none; border:none; color:var(--muted); font-size:18px; cursor:pointer; line-height:1; padding:4px; flex:0 0 auto; }
-.daily-fab-header button:hover{ color:var(--text); }
-
-.daily-fab-tabs{ flex:none; display:flex; gap:4px; padding:10px 10px 0; }
-.daily-fab-tab{
-  flex:1; display:flex; flex-direction:column; align-items:center; gap:3px;
-  text-align:center; padding:8px 4px 9px; border-radius:10px 10px 0 0;
-  background:var(--panel-soft,rgba(255,255,255,.03)); border:1px solid var(--border);
-  border-bottom:none; color:var(--muted); font-size:11px; font-weight:700; cursor:pointer;
-  position:relative; transition:background .15s ease, color .15s ease, border-color .15s ease;
-}
-.daily-fab-tab [class^="gicon-"]{ font-size:15px; line-height:1; }
-.daily-fab-tab.active{
-  color:var(--t-accent,#f4b942); background:var(--t-soft, rgba(244,185,66,.1));
-  border-color:var(--t-accent,#f4b942); box-shadow:inset 0 -2px 0 var(--t-accent,#f4b942);
-}
-.daily-fab-tab-dot{
-  position:absolute; top:5px; right:9px; width:7px; height:7px; border-radius:50%;
-  background:#ff5a5a; box-shadow:0 0 0 2px var(--panel,#141a2c); display:none;
-}
-.daily-fab-tab-dot.show{ display:block; }
-
-.daily-fab-body{
-  display:flex; flex-direction:column; flex:1; min-height:0;
-  padding:0 16px 16px;
-}
-.daily-fab-body > *{ flex:none; }
-.daily-fab-countdown{
-  flex:none; display:flex; align-items:center; justify-content:center; gap:6px;
-  text-align:center; font-size:11.5px; color:var(--muted); margin:12px 16px;
-  padding:6px 10px; border-radius:99px; background:rgba(255,255,255,.03);
-  border:1px solid var(--border);
-}
-#dailyFabProgress:not(:empty){
-  border-left:1px solid var(--border); margin-left:5px; padding-left:11px;
-  color:var(--text,#eef1fa); font-variant-numeric:tabular-nums;
-}
-#dailyFabProgress:empty{ display:none; }
-
-/* ---- login tab ---- */
-.daily-fab-streak-row{ position:relative; display:flex; gap:6px; overflow-x:auto; padding:12px 4px 6px; margin-bottom:14px; }
-.daily-fab-streak-row::before{
-  content:""; position:absolute; left:16px; right:16px; top:29px; height:2px;
-  background:var(--border); z-index:0;
-}
-.daily-fab-streak-day{
-  position:relative; z-index:1;
-  flex:0 0 auto; width:70px; padding:10px 6px; border-radius:10px;
-  border:1px solid var(--border); background:var(--panel,#141a2c);
-  text-align:center; font-size:11px; color:var(--muted);
-}
-.daily-fab-streak-day.done{ border-color:rgba(57,217,138,.4); background:rgba(57,217,138,.08); color:#7be8b3; }
-.daily-fab-streak-day.today{
-  border-color:rgba(244,185,66,.6); background:rgba(244,185,66,.12); color:#f4b942;
-  box-shadow:0 0 0 1px rgba(244,185,66,.3); animation:dailyFabTodayGlow 1.8s ease-in-out infinite;
-}
-@keyframes dailyFabTodayGlow{
-  0%,100%{ box-shadow:0 0 0 1px rgba(244,185,66,.3); }
-  50%{ box-shadow:0 0 0 3px rgba(244,185,66,.18); }
-}
-.daily-fab-streak-day-num{ font-weight:700; font-size:12.5px; margin-bottom:4px; }
-.daily-fab-streak-day-reward{ font-size:15px; line-height:1.2; }
-.daily-fab-streak-day-got{
-  margin-top:4px; font-size:9.5px; line-height:1.3; color:#7be8b3;
-  display:flex; flex-direction:column; align-items:center; gap:1px; white-space:nowrap;
-}
-.daily-fab-streak-day-got [class^="gicon-"]{ font-size:11px; vertical-align:-1px; margin-right:2px; }
-.daily-fab-streak-day-got .item-icon{ width:10px; height:10px; margin-right:3px; vertical-align:-1px; }
-
-.daily-fab-login-box{
-  flex:1 0 auto; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px;
-  padding:16px; border-radius:12px;
-  background:radial-gradient(ellipse at top, rgba(244,185,66,.13), transparent 75%), rgba(244,185,66,.04);
-  border:1px solid rgba(244,185,66,.25); text-align:center;
-}
-.daily-fab-login-chest{ font-size:clamp(29px, 5.8dvh, 44px); filter:drop-shadow(0 3px 8px #f4b94244); }
-.daily-fab-login-streak-label{ font-size:13px; color:var(--muted); }
-.daily-fab-login-streak-label strong{ color:#f4b942; font-size:15px; }
-.daily-fab-login-reward{ font-size:16px; font-weight:700; color:var(--text,#eef1fa); }
-.daily-fab-claim-btn{
-  background:#f4b942; color:#1a1406; border:none; border-radius:9px;
-  padding:9px 22px; font-weight:700; cursor:pointer; font-size:13.5px;
-  transition:transform .1s ease, filter .15s ease;
-}
-.daily-fab-claim-btn:hover:not(:disabled){ filter:brightness(1.06); }
-.daily-fab-claim-btn:active:not(:disabled){ transform:scale(.97); }
-.daily-fab-claim-btn:disabled{ opacity:.55; cursor:default; }
-.daily-fab-claimed-label{ color:#39d98a; font-weight:700; font-size:13px; display:inline-flex; align-items:center; gap:5px; }
-.daily-fab-login-total{
-  margin-top:2px; font-size:11px; color:var(--muted);
-  display:flex; align-items:center; gap:5px;
-}
-
-/* ---- quest sections: daily/weekly/monthly missions + bonus ---- */
-.daily-fab-mission{
-  display:flex; gap:10px;
-  padding:12px; border-radius:12px; border:1px solid var(--border);
-  background:var(--panel-soft,rgba(255,255,255,.03)); margin-bottom:10px;
-  position:relative; overflow:hidden;
-}
-.daily-fab-mission::before{
-  content:""; position:absolute; left:0; top:0; bottom:0; width:3px;
-  background:var(--accent,#f4b942); opacity:.35; transition:opacity .15s ease;
-}
-.daily-fab-mission.done::before{ opacity:.9; }
-.daily-fab-mission.claimed::before{ background:#39d98a; opacity:.9; }
-.daily-fab-mission.claimed{ border-color:rgba(57,217,138,.3); }
-.daily-fab-mission-icon{
-  flex:0 0 auto; width:32px; height:32px; margin-top:1px; border-radius:9px;
-  display:flex; align-items:center; justify-content:center; font-size:15px;
-  background:var(--soft, rgba(244,185,66,.12)); color:var(--accent,#f4b942);
-}
-.daily-fab-mission-main{ flex:1; min-width:0; }
-.daily-fab-mission-top{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px; }
-.daily-fab-mission-label{ font-size:13px; color:var(--text,#eef1fa); line-height:1.35; }
-.daily-fab-mission-progress-text{ font-size:11.5px; color:var(--muted); flex-shrink:0; }
-.daily-fab-progress-bar{ height:7px; border-radius:99px; background:rgba(255,255,255,.08); overflow:hidden; margin-bottom:8px; }
-.daily-fab-progress-fill{ height:100%; background:linear-gradient(90deg, var(--accent,#f4b942), var(--accent,#f4b942)); opacity:.9; border-radius:99px; transition:width .25s ease; }
-.daily-fab-mission-bottom{ display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:12.5px; }
-.daily-fab-mission-bottom > .daily-fab-claimed-label, .daily-fab-bonus > .daily-fab-claimed-label,
-.daily-fab-mission-claim{ flex:none; width:84px; min-height:32px; justify-content:center; }
-.daily-fab-mission-reward{ color:var(--muted); }
-.daily-fab-mission-claim{
-  background:var(--accent,#3ddad7); color:#08171a; border:none; border-radius:8px; padding:5px 14px;
-  font-weight:700; cursor:pointer; font-size:12.5px; flex-shrink:0;
-  transition:transform .1s ease, filter .15s ease;
-}
-.daily-fab-mission-claim:hover:not(:disabled){ filter:brightness(1.08); }
-.daily-fab-mission-claim:active:not(:disabled){ transform:scale(.96); }
-.daily-fab-mission-claim:disabled{ opacity:.5; cursor:default; }
-
-.daily-fab-bonus{
-  margin-top:6px; padding:12px; border-radius:10px;
-  border:1px dashed var(--accent, rgba(244,185,66,.4)); background:var(--soft, rgba(244,185,66,.06));
-  display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:12.5px;
-}
-.daily-fab-bonus [class^="gicon-"]{ color:var(--accent,#f4b942); margin-right:2px; }
-.daily-fab-empty{ text-align:center; color:var(--muted); padding:30px 12px; font-size:13px; }
-
-@media (prefers-reduced-motion: reduce){
-  #dailyFabDot.show, .daily-fab-streak-day.today, .daily-fab-modal{ animation:none !important; }
-}
-`;
-    document.head.appendChild(style);
-  }
-
-  function buildBall() {
-    const ball = document.createElement("button");
-    ball.id = "dailyFabBall";
-    ball.type = "button";
-    ball.setAttribute("aria-label", "ล็อกอิน / ภารกิจรายวัน รายสัปดาห์ รายเดือน");
-    ball.innerHTML = `<span class=gicon-gift></span><span id="dailyFabDot"></span>`;
-    ball.addEventListener("contextmenu", (e) => e.preventDefault());
-    return ball;
-  }
 
   function buildModal() {
     const overlay = document.createElement("div");
@@ -375,20 +119,9 @@
       </button>`;
     }).join("");
 
-    modal.innerHTML = `
-      <div class="daily-fab-header">
-        <span class="daily-fab-header-icon" id="dailyFabHeaderIcon"><span class=gicon-gift></span></span>
-        <strong id="dailyFabHeaderTitle">${SCOPE_META.login.title}</strong>
-        <button type="button" id="dailyFabCloseBtn" aria-label="ปิด"><span class=gicon-x></span></button>
-      </div>
-      <div class="daily-fab-tabs">${tabsHtml}</div>
-      <div class="daily-fab-countdown" hidden>
-        <span class=gicon-clock></span><span id="dailyFabTimer"></span><span id="dailyFabProgress"></span>
-      </div>
-      <div class="daily-fab-body" id="dailyFabBody" tabindex="0" role="region" aria-labelledby="dailyFabHeaderTitle">
-        <div class="daily-fab-empty">กำลังโหลด…</div>
-      </div>
-    `;
+    modal.append(document.getElementById("daily-view").content.cloneNode(true));
+    modal.querySelector("#dailyFabHeaderTitle").textContent = SCOPE_META.login.title;
+    modal.querySelector(".daily-fab-tabs").innerHTML = tabsHtml;
 
     modal.querySelector("#dailyFabBody").addEventListener("click", claim);
     overlay.appendChild(modal);
@@ -579,13 +312,7 @@
   async function refreshStatus() {
     if (claiming) return;
     const id = ++request;
-    const ball = document.getElementById("dailyFabBall");
-    if (!window.GameAPI || !GameAPI.isLoggedIn || !GameAPI.isLoggedIn()) {
-      lastStatus = { daily: null, weekly: null, monthly: null };
-      if (ball) ball.classList.remove("daily-fab-ready");
-      return;
-    }
-    if (ball) ball.classList.add("daily-fab-ready");
+    if (!GameAPI.isLoggedIn()) return;
     // ทั้งสามคำขอเป็นอิสระจากกัน (get() ของ api.js กลืน error เป็น null เอง)
     // ยิงพร้อมกันได้เลย ไม่ต้องรอทีละอัน
     const [daily, weekly, monthly] = await Promise.all([
@@ -600,7 +327,7 @@
   }
 
   function refreshBadgeFromStatus() {
-    const dot = document.getElementById("dailyFabDot");
+    const dot = document.querySelector("#mast .quests");
     const claimableByScope = {
       login: loginClaimable(lastStatus.daily),
       daily: questClaimable(lastStatus.daily),
@@ -611,7 +338,7 @@
       const tabDot = document.getElementById(`dailyFabTabDot_${scope}`);
       if (tabDot) tabDot.classList.toggle("show", claimableByScope[scope]);
     });
-    if (dot) dot.classList.toggle("show", Object.values(claimableByScope).some(Boolean));
+    if (dot) dot.classList.toggle("has-rewards", Object.values(claimableByScope).some(Boolean));
   }
 
   function openModal() {
@@ -622,76 +349,16 @@
     document.getElementById("dailyFabOverlay").classList.remove("open");
   }
 
-  function setupTap(ball) {
-    let pressing = false;
-    let startTime = 0;
-
-    let ghostClickTimer = null;
-    function suppressGhostClick(e) {
-      e.stopPropagation();
-      e.preventDefault();
-      cleanupGhostGuard();
-    }
-    function cleanupGhostGuard() {
-      document.removeEventListener("click", suppressGhostClick, true);
-      if (ghostClickTimer != null) { clearTimeout(ghostClickTimer); ghostClickTimer = null; }
-    }
-    function armGhostClickGuard() {
-      cleanupGhostGuard();
-      document.addEventListener("click", suppressGhostClick, true);
-      ghostClickTimer = setTimeout(cleanupGhostGuard, 500);
-    }
-
-    function onPointerDown(e) {
-      if (e.button !== undefined && e.button !== 0) return;
-      pressing = true;
-      startTime = performance.now();
-      try { ball.setPointerCapture(e.pointerId); } catch (err) {}
-      armGhostClickGuard();
-      e.preventDefault();
-      e.stopPropagation();
-    }
-
-    function onPointerUp(e) {
-      if (!pressing) return;
-      pressing = false;
-      try { ball.releasePointerCapture(e.pointerId); } catch (err) {}
-      const elapsed = performance.now() - startTime;
-      if (elapsed < TAP_TIME_THRESHOLD) openModal();
-      e.preventDefault();
-      e.stopPropagation();
-    }
-
-    function onPointerCancel() { pressing = false; }
-
-    ball.addEventListener("pointerdown", onPointerDown);
-    ball.addEventListener("pointerup", onPointerUp);
-    ball.addEventListener("pointercancel", onPointerCancel);
-  }
-
   window.openDaily = openModal;
   function init() {
-    if (document.getElementById("dailyFabBall")) return; // กันโหลดซ้ำ
-    if (!window.GameAPI) return; // ต้องมี api.js ก่อน
-
-    injectStyles();
-    const ball = buildBall();
-    const overlay = buildModal();
-    document.documentElement.appendChild(ball);
-    document.documentElement.appendChild(overlay);
-    setupTap(ball);
-
+    document.documentElement.appendChild(buildModal());
     refreshStatus();
-    setInterval(refreshStatus, POLL_INTERVAL_MS);
+    setInterval(() => { if (!document.hidden) refreshStatus(); }, POLL_INTERVAL_MS);
 
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible") refreshStatus();
     });
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", init);
-  } else {
-    init();
-  }
+  document.addEventListener("DOMContentLoaded", init);
 })();

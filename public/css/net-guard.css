@@ -1,0 +1,49 @@
+#net-guard-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 14px;
+  padding: 24px;
+  background: #070a10ef;
+  backdrop-filter: blur(3px);
+  color: #eef1fa;
+  text-align: center;
+}
+#net-guard-overlay .spinner {
+  width: 44px;
+  height: 44px;
+  border: 3px solid #ffffff30;
+  border-top-color: #5aa9ff;
+  border-radius: 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #net-guard-overlay .spinner {
+    animation: net-guard-spin 0.9s linear infinite;
+  }
+  @keyframes net-guard-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}
+#net-guard-overlay p {
+  margin: 0;
+  max-width: 320px;
+  opacity: 0.75;
+  font-size: 14px;
+}
+#net-guard-retry-note {
+  font-size: 12px;
+  opacity: 0.65;
+}
+#net-guard-retry-btn {
+  padding: 9px 22px;
+  border: 1px solid #ffffff30;
+  border-radius: 10px;
+  background: #ffffff10;
+  cursor: pointer;
+}

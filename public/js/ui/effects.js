@@ -1,12 +1,7 @@
 import { $, fmt } from './shared.js';
+import { actionStatus, updateStatuses } from './statuses.js';
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-export const statuses = {
-  DefenseBuff: 'ป้องกัน ↑', DefenseDown: 'ป้องกัน ↓', Shield: 'สร้างโล่',
-  SkillBoost: 'สกิล ↑', SkillBlockChance: 'สกิล ↓', Silence: 'ใบ้', Mirror: 'สะท้อน',
-  Poison: 'ติดพิษ', Burn: 'ไฟไหม้', Stun: 'มึนงง', TimeStop: 'หยุดเวลา',
-  DebuffResist: 'ต้านทาน', EnergyBoost: 'เร่งสกิล', Cleanse: 'ชำระล้าง', Berserk: 'คลั่ง',
-};
 const names = {
   hit: 'โจมตี', absorb: 'ป้องกัน', dodge: 'หลบหลีก', heal: 'รักษา', revive: 'ฟื้นคืนชีพ',
   resist: 'ต้านทาน', buff: 'เสริมพลัง', debuff: 'ลดพลัง', burn: 'ไฟไหม้', poison: 'พิษ', execute: 'ปลิดชีพ',
@@ -28,6 +23,11 @@ function styleFor(type, role) {
   return 'slash';
 }
 
+function actionLabel(event) {
+  if (event.type === 'absorb' || event.type === 'resist') return names[event.type];
+  return actionStatus(event)?.label || names[event.type] || event.status;
+}
+
 function center(card) {
   const rect = card.firstElementChild.getBoundingClientRect();
   return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
@@ -35,13 +35,14 @@ function center(card) {
 
 // Effects sit in a pointer-transparent layer. The origin and destination are the
 // live portraits, including when the phone switches to a two-column squad.
-function sprite(layer, kind, point, color, frames, duration, text) {
+function sprite(layer, kind, point, color, frames, duration, text, glyph) {
   const el = document.createElement('span');
   el.className = 'fx-' + kind;
   el.style.left = point.x + 'px';
   el.style.top = point.y + 'px';
   el.style.color = color;
   if (text) el.textContent = text;
+  if (glyph) el.innerHTML = glyph;
   layer.append(el);
   if (reduced.matches || !el.animate) {
     setTimeout(() => el.remove(), duration);
@@ -63,13 +64,20 @@ function projectile(layer, from, to, style, time) {
   ], time);
 }
 
-function burst(layer, point, style, time, strong) {
-  const color = colors[style];
+function burst(layer, point, style, time, strong, info) {
+  const color = info?.color || colors[style];
   const positive = style === 'restore' || style === 'ward';
   sprite(layer, 'wave', point, color, [
     { scale: '.15', opacity: 1 }, { scale: strong ? '1.55' : '1', opacity: 0 },
   ], time);
-  if (style === 'slash' || style === 'arrow') {
+  if (info) {
+    sprite(layer, 'sigil', point, color, [
+      { scale: '.35', opacity: 0 },
+      { scale: '1.15', opacity: 1, offset: .22 },
+      { scale: '1', opacity: 1, offset: .68 },
+      { scale: '.94', opacity: 0, transform: 'translateY(-10px)' },
+    ], Math.max(230, time * 1.3), null, info.glyph);
+  } else if (style === 'slash' || style === 'arrow') {
     for (const angle of strong ? [-36, 38] : [-36]) {
       sprite(layer, 'cut', point, color, [
         { rotate: angle + 'deg', scale: '0 1', opacity: 1 },
@@ -82,6 +90,18 @@ function burst(layer, point, style, time, strong) {
       { scale: '.25', opacity: 0 }, { scale: '1.2', opacity: 1, offset: .28 },
       { scale: '1', opacity: 1, offset: .7 }, { scale: '1', opacity: 0 },
     ], time);
+  }
+  if (style === 'fire' || style === 'venom') {
+    for (let i = -3; i <= 3; i++) {
+      const origin = { x: point.x + i * 9, y: point.y + 16 };
+      const rise = 36 + (i % 3 + 2) * 12;
+      sprite(layer, style === 'fire' ? 'ember' : 'bubble', origin, color, [
+        { scale: '.4', opacity: 0 },
+        { scale: '1', opacity: 1, offset: .2 },
+        { transform: `translate(${i * 6}px,-${rise}px)`, scale: '.5', opacity: 0 },
+      ], time * (1.6 + .1 * i));
+    }
+    return;
   }
   const count = strong ? 12 : 7;
   for (let i = 0; i < count; i++) {
@@ -98,10 +118,11 @@ function burst(layer, point, style, time, strong) {
 }
 
 function impact(layer, target, event, style, duration) {
-  const { type, value, hp, skill, status } = event;
+  const { type, value, hp, skill, statusEffects } = event;
+  const info = actionStatus(event);
   const positive = ['ward','restore'].includes(style);
   const dodge = type === 'dodge';
-  const color = colors[style];
+  const color = info?.color || colors[style];
   const pos = center(target);
   const side = target.closest('.ally') ? 1 : -1;
   if (hp != null) {
@@ -111,6 +132,7 @@ function impact(layer, target, event, style, duration) {
     $('.hp', target).textContent = fmt(hp) + ' / ' + fmt(max);
     target.classList.toggle('out', hp <= 0);
   }
+  if (statusEffects || hp <= 0) updateStatuses(target, hp <= 0 ? [] : statusEffects);
   if (!reduced.matches) {
     const offset = positive ? 0 : -side * (dodge ? 15 : 5);
     target.animate([
@@ -119,9 +141,10 @@ function impact(layer, target, event, style, duration) {
       { translate: -offset * .4 + 'px', filter: 'brightness(1.12)', offset: .46 },
       { translate: '0', filter: 'brightness(1)' },
     ], duration);
-    if (!dodge) burst(layer, pos, style, duration, !!skill || type === 'revive');
+    if (!dodge) burst(layer, pos, style, duration, !!skill || type === 'revive', info);
   }
-  const label = value ? (positive ? '+' : '−') + fmt(value) : statuses[status] || names[type];
+  const label = value ? (positive ? '+' : '−') + fmt(value)
+    : actionLabel(event);
   const x = pos.x + side * Math.min(128, target.offsetWidth * .32);
   sprite(layer, 'number', { x, y: pos.y - Math.min(12, target.offsetHeight * .14) }, positive || type !== 'hit' ? color : skill ? '#ffe26c' : '#fff6da', [
     { transform: 'scale(.55)', opacity: 0 },
@@ -136,13 +159,15 @@ export const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 export async function playAction(layer, nodes, events, speed, onImpact) {
   const first = events[0];
   const source = nodes.get(first.attackerId);
-  const style = styleFor(first.type, source?.dataset.role);
-  const color = colors[style];
+  const info = actionStatus(first);
+  const style = info?.style || styleFor(first.type, source?.dataset.role);
+  const color = info?.color || colors[style];
   const windup = (first.skill ? 200 : 154) / speed;
   const duration = (first.skill ? 320 : 270) / speed;
   const heading = $('#battle-call');
-  const name = source ? $('b', source).textContent + ' · ' : '';
-  heading.textContent = name + (first.skill || statuses[first.status] || names[first.type]);
+  const actor = source || nodes.get(first.targetId);
+  const name = actor ? $('b', actor).textContent + ' · ' : '';
+  heading.textContent = name + (first.skill || actionLabel(first));
   heading.style.color = color;
   if (source && !reduced.matches) {
     const dir = source.closest('.ally') ? 1 : -1;

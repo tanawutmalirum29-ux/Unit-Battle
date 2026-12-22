@@ -96,15 +96,18 @@ function applyStatusEffects(actor, ctx) {
         break;
       case 'Silence':
         ctx.log(`🔇 ${actor.name} ถูกปิดปาก ใช้สกิลไม่ได้`, actor.isEnemy ? 'enemy' : 'player');
+        ctx.effect?.('trigger', null, actor, 0, eff.type);
         actor.silenced = true;
         break;
       case 'Stun':
         ctx.log(`💫 ${actor.name} ถูกสตัน ขยับไม่ได้`, actor.isEnemy ? 'enemy' : 'player');
+        ctx.effect?.('trigger', null, actor, 0, eff.type);
         actor.skipTurn = true;
         break;
       case 'TimeStop':
         if (!eff.justApplied) {
           ctx.log(`⏳ ${actor.name} ถูกหยุดเวลา ไม่สามารถโจมตีได้`, actor.isEnemy ? 'enemy' : 'player');
+          ctx.effect?.('trigger', null, actor, 0, eff.type);
           actor.skipTurn = true;
         }
         break;
@@ -186,7 +189,8 @@ async function applyDamage(attacker, target, dmg, ctx, options = {}) {
   }
 
   target.hp -= dmgAfterShield;
-  ctx.effect?.(dmgAfterShield ? 'hit' : 'absorb', attacker, target, dmgAfterShield);
+  ctx.effect?.(dmgAfterShield ? 'hit' : 'absorb', attacker, target, dmgAfterShield,
+    dmgAfterShield < dmg ? 'Shield' : undefined);
   dmg = dmgAfterShield;
 
   // 🔧 FIX: Mirror ("สวนกลับ % ATK") — ใช้ครั้งเดียวแล้วหมด (consume)
@@ -195,6 +199,7 @@ async function applyDamage(attacker, target, dmg, ctx, options = {}) {
     if (mirrorIdx !== -1) {
       const mirror = target.statusEffects[mirrorIdx];
       target.statusEffects.splice(mirrorIdx, 1);
+      ctx.effect?.('trigger', null, target, 0, 'Mirror');
       const reflectDmg = Math.max(1, Math.floor(getFinalAtk(target) * (mirror.power || 1)));
       ctx.log(`🪞 ${target.name} สะท้อนดาเมจกลับ ${attacker.name} -${reflectDmg} HP`, target.isEnemy ? 'enemy' : 'player');
       await applyDamage(target, attacker, reflectDmg, ctx, { noMove: true });
@@ -277,6 +282,7 @@ async function normalAttack(user, enemies, ctx) {
   if (user.berserk || user.class === 'BigBoss' || user.class === 'GigaBoss' || user.class === 'Berserker') {
     if (!user.isBerserked && user.hp <= user.maxHp * 0.4) {
       user.isBerserked = true;
+      if (!user.berserk) ctx.effect?.('trigger', null, user, 0, 'Berserk');
       ctx.log(`💢 ${user.name} เข้าสู่ Berserk Mode!`, user.isEnemy ? 'enemy' : 'player');
     }
     if (user.isBerserked) {

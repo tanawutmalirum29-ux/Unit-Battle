@@ -1,5 +1,786 @@
+/* Keep the important controls within thumb reach on phones. */
+@media (min-width: 1051px) {
+  #navigation > * {
+    padding-inline: clamp(8px, 0.77vw, 11px);
+  }
+  #mast .tools {
+    gap: 8px;
+  }
+  #mast .identity span {
+    max-width: 78px;
+  }
+}
+@media (max-width: 1260px) {
+  :root {
+    --frame: 94%;
+  }
+  #mast .identity span {
+    display: none;
+  }
+  #mast .frame {
+    gap: 12px;
+  }
+  #mast .brand img + img {
+    width: 95px;
+  }
+  #mast .brand .pix {
+    width: 44px;
+    height: 44px;
+  }
+  #navigation > * {
+    font-size: 15px;
+    padding-inline: 8px;
+    gap: 5px;
+  }
+}
+@media (min-width: 931px) and (max-width: 1110px) {
+  #mast .frame {
+    height: 72px;
+  }
+  #mast .brand img + img {
+    width: 82px;
+  }
+  #navigation > * {
+    flex-direction: column;
+    gap: 3px;
+    min-width: 70px;
+    font-size: 14px;
+  }
+  #navigation [aria-current]:after {
+    display: none;
+  }
+  #mast .tools {
+    gap: 6px;
+  }
+  #mast .identity {
+    padding-left: 8px;
+  }
+  #mast .balance span {
+    display: none;
+  }
+}
+@media (max-height: 800px) and (min-width: 931px) {
+  #mast .frame {
+    height: 66px;
+  }
+  #app {
+    margin-top: 16px;
+    gap: 14px;
+  }
+  #app .modes > * {
+    min-height: 50px;
+  }
+  .scene {
+    min-height: clamp(274px, 39vh, 314px);
+    background-size: 100% 117%;
+  }
+  .scene-title {
+    padding-block: 22px;
+  }
+  .ctas {
+    margin-top: 23px;
+  }
+  .preparation .box {
+    padding: 15px 19px;
+  }
+  .squad {
+    margin-top: 12px;
+  }
+  #app .squad .image {
+    aspect-ratio: 1.33;
+  }
+}
+@media (max-width: 930px) {
+  :root {
+    --edge: 15px;
+  }
+  #app {
+    gap: 14px;
+    margin-top: 17px;
+  }
+  #mast .frame {
+    height: 68px;
+  }
+  #mast .identity span {
+    display: block;
+  }
+  #navigation {
+    position: fixed;
+    z-index: 900;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: auto;
+    gap: 0;
+    background: #111b36fa;
+    box-shadow: 0 -4px 18px #060c22af;
+    border-top: 1px solid #425681;
+    padding: 0 0 env(safe-area-inset-bottom);
+    justify-content: space-evenly;
+  }
+  #navigation > * {
+    flex-direction: column;
+    gap: 4px;
+    font-size: 14px;
+    flex: 1;
+    height: 71px;
+    padding: 7px 2px;
+  }
+  #navigation [aria-current] {
+    background: linear-gradient(#ffdb761a, transparent);
+    box-shadow: inset 0 3px var(--gold);
+  }
+  #navigation [aria-current]:after {
+    display: none;
+  }
+  body.realm {
+    padding-bottom: calc(98px + env(safe-area-inset-bottom));
+  }
+  :is(#app, #social) :is(.modes, .tabs) > * {
+    font-size: 16px;
+    gap: 6px;
+  }
+  .modes,
+  .tabs {
+    gap: 8px;
+  }
+  .preparation,
+  .manage {
+    grid-template-columns: 1.75fr 1fr;
+    gap: 12px;
+  }
+  .squad {
+    gap: 8px;
+  }
+  .scene-title {
+    padding: 27px 30px;
+    max-width: 76%;
+  }
+  #app .scene h1 {
+    font-size: 38px;
+  }
+  .scene {
+    min-height: 292px;
+    background-position: 58% center;
+  }
+  #app .scene .btn {
+    min-height: 48px;
+    padding: 7px 14px;
+    font-size: 16px;
+  }
+  #app .btn.start {
+    font-size: 19px;
+    min-width: 175px;
+  }
+  #app .box h2 {
+    font-size: 18px;
+  }
+  .payout {
+    padding-top: 10px;
+  }
+  .payout .row {
+    margin-top: 8px;
+  }
+  .payout .amount {
+    padding: 4px 9px;
+  }
+  .enemies {
+    gap: 5px;
+  }
+  #app .unit .image {
+    aspect-ratio: 1;
+  }
+  .unit .level {
+    left: 5px;
+    font-size: 13px;
+  }
+  .unit .stars {
+    right: 4px;
+    font-size: 12px;
+  }
+  .unit strong {
+    font-size: 14px;
+  }
+  .stats {
+    gap: 5px;
+  }
+  .manage {
+    grid-template-columns: 1fr;
+  }
+  .quick .row {
+    flex-wrap: nowrap;
+  }
+  #app .quick p {
+    margin: 4px 0;
+  }
+}
+@media (max-width: 720px) {
+  #mast .frame {
+    height: 62px;
+  }
+  #mast .tools {
+    gap: 6px;
+  }
+  #mast .brand img + img {
+    width: 80px;
+  }
+  #mast .brand .pix {
+    width: 39px;
+    height: 39px;
+  }
+  #mast .identity {
+    padding-left: 8px;
+  }
+  #mast .identity .portrait {
+    width: 35px;
+  }
+  #mast .identity span {
+    display: none;
+  }
+  #mast .tools .balance {
+    font-size: 14px;
+    gap: 5px;
+  }
+  #mast .balance .pix {
+    width: 24px;
+    height: 24px;
+  }
+  #mast .tool .pix {
+    width: 27px;
+    height: 27px;
+  }
+  .preparation {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #app .modes > *,
+  :is(#app, #social) .tabs > * {
+    flex-direction: column;
+    font-size: 14px;
+    font-weight: 500;
+    gap: 3px;
+    line-height: 1.2;
+    min-height: 72px;
+    text-align: center;
+  }
+  #app .modes > .on:before,
+  #app .modes > .on:after {
+    display: none;
+  }
+  .scene {
+    background-position: 78% 50%;
+    min-height: 278px;
+  }
+  .scene:before {
+    background:
+      linear-gradient(90deg, #08122ce5 0%, #0b142e85 40%, transparent 74%),
+      linear-gradient(0deg, #0a1129ab, transparent 44%);
+  }
+  .scene-title {
+    max-width: 100%;
+    padding: 24px 20px;
+  }
+  #app .scene h1 {
+    font-size: clamp(28px, 6vw, 38px);
+    text-shadow:
+      0 3px #152449,
+      0 2px 8px #071435;
+  }
+  .trail {
+    gap: 22px;
+    margin: 14px 0 0;
+  }
+  #app .trail button {
+    width: 30px;
+    height: 30px;
+    font-size: 14px;
+  }
+  #app .trail button.current {
+    font-size: 17px;
+  }
+  .ctas {
+    gap: 10px;
+    margin-top: 35px;
+  }
+  .scout {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 12px;
+    align-items: center;
+  }
+  .scout .enemies {
+    grid-row: 2;
+  }
+  .payout {
+    border: none;
+    padding: 0;
+    display: contents;
+  }
+  .payout h3 {
+    grid-row: 1;
+    grid-column: 2;
+  }
+  .payout .row {
+    margin: 0;
+    gap: 6px;
+  }
+  .scout .stats,
+  .scout p {
+    grid-column: 1/-1;
+  }
+  #app .box h3 {
+    font-size: 17px;
+  }
+  .filters {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    margin: 12px 0;
+  }
+  #find {
+    grid-column: 1/-1;
+  }
+  .filters :is(select,.game-choice) {
+    min-width: 0 !important;
+    padding: 0 5px !important;
+    font-size: 13px !important;
+  }
+  #app .heading h1 {
+    font-size: 24px;
+  }
+  .heading {
+    font-size: 14px;
+  }
+  .stage-row {
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .stage-row img {
+    width: 36px;
+  }
+  .stage-row > div {
+    width: 100%;
+  }
+  #shade .stage-row .btn,
+  .chapters .btn {
+    flex: 1;
+    padding: 5px !important;
+  }
+  .field {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    padding: 12px;
+  }
+  .vs {
+    display: none;
+  }
+  .field > div {
+    align-self: start;
+  }
+  .combatant .portrait {
+    width: 50px;
+  }
+  .combatant {
+    gap: 6px;
+  }
+  .controls {
+    padding: 12px;
+    gap: 10px;
+  }
+  #app .speed {
+    gap: 6px;
+  }
+  #app .speed button {
+    min-width: 38px;
+  }
+  #app #damage {
+    font-size: 14px;
+  }
+  .samples .pix,
+  .samples .portrait {
+    width: 43px;
+    height: 43px;
+  }
+  #app .rolls .btn {
+    min-width: 90px;
+    font-size: 14px;
+    padding: 6px 9px;
+  }
+}
+@media (max-width: 530px) {
+  :root {
+    --frame: 94%;
+    --edge: 12px;
+    --radius: 12px;
+  }
+  #app {
+    margin-top: 12px;
+    gap: 12px;
+  }
+  .modes,
+  .tabs {
+    gap: 6px;
+  }
+  #app .modes > *,
+  :is(#app, #social) .tabs > * {
+    font-size: clamp(11px, 3.1vw, 14px);
+    border-radius: 8px;
+    min-height: 64px;
+  }
+  .modes .pix,
+  .tabs .pix {
+    width: 32px;
+    height: 32px;
+  }
+  #mast .frame {
+    height: 57px;
+    gap: 6px;
+  }
+  #mast .brand {
+    gap: 2px;
+  }
+  #mast .brand .pix {
+    width: 35px;
+    height: 35px;
+  }
+  #mast .brand img + img {
+    width: 72px;
+  }
+  #mast .tools .balance {
+    padding: 3px 7px 3px 4px;
+  }
+  #mast .tools .tool {
+    width: 29px;
+  }
+  #mast .identity {
+    border: 0;
+    padding-left: 3px;
+  }
+  #mast .balance span {
+    display: none;
+  }
+  #mast .balance b {
+    max-width: 62px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #navigation > * {
+    font-size: 12px;
+    height: 64px;
+    gap: 5px;
+  }
+  #navigation .pix {
+    width: 27px;
+    height: 27px;
+  }
+  .scene {
+    min-height: 270px;
+    border-radius: 12px;
+    background-position: 87% 50%;
+  }
+  .scene-title {
+    width: 100%;
+    padding: 19px 15px;
+    min-height: 270px;
+  }
+  .scene:before {
+    background:
+      linear-gradient(90deg, #07122acc, #08133051 52%, transparent 78%),
+      linear-gradient(0deg, #071432ce, #08112b18 47%, transparent);
+  }
+  .ribbon {
+    font-size: 14px;
+    gap: 8px;
+  }
+  .ribbon:before {
+    width: 13px;
+    height: 17px;
+  }
+  #app .scene h1 {
+    font-size: clamp(24px, 6.7vw, 32px);
+    max-width: 79%;
+    margin: 5px 0;
+  }
+  #app .scene p {
+    max-width: 66%;
+    font-size: 14px;
+  }
+  .trail {
+    gap: 16px;
+    margin-top: 10px;
+  }
+  #app .trail button {
+    width: 26px;
+    height: 26px;
+    font-size: 12px;
+  }
+  .ctas {
+    margin-top: auto;
+    width: 100%;
+    gap: 9px;
+    flex-wrap: nowrap;
+  }
+  #app .scene .ctas .btn {
+    flex: 1;
+    padding: 6px 6px;
+    white-space: nowrap;
+    gap: 5px;
+    min-height: 45px;
+    font-size: 15px;
+  }
+  #app .scene .ctas .start {
+    min-width: 0;
+    flex: 1.4;
+    font-size: 18px;
+  }
+  #app .btn.start .pix {
+    width: 29px;
+    height: 29px;
+  }
+  .chevrons {
+    transform: scale(0.8) rotate(-45deg);
+    margin: 0 4px 0 1px;
+  }
+  #app .party :is(select,.game-choice) {
+    max-width: 85px;
+    min-width: 70px;
+    padding: 0 4px;
+    font-size: 13px;
+  }
+  #app .party .line .btn.edit {
+    font-size: 13px;
+    padding: 4px 8px;
+  }
+  .party .row,
+  .party .line {
+    gap: 6px;
+  }
+  .squad {
+    margin-top: 11px;
+    gap: 7px;
+  }
+  #app .box h2,
+  #app .box h3 {
+    font-size: 16px;
+    gap: 6px;
+  }
+  #app .box h2 .pix,
+  #app .box h3 .pix {
+    width: 24px;
+    height: 24px;
+  }
+  #app .box h2 small {
+    font-size: 12px;
+    padding: 2px 5px;
+  }
+  #app .unit .image {
+    border-radius: 7px;
+  }
+  .squad .unit strong {
+    font-size: clamp(11px, 2.92vw, 14px);
+    margin-top: 6px;
+  }
+  .unit .role {
+    font-size: 11px;
+  }
+  .squad .level,
+  .squad .stars {
+    bottom: 2px;
+    font-size: 11px;
+  }
+  .squad .stars .pix {
+    width: 14px;
+    height: 14px;
+  }
+  .squad .unit em {
+    width: 19px;
+    line-height: 19px;
+    font-size: 12px;
+    right: 2px;
+    top: 2px;
+  }
+  .squad .vacant small {
+    display: none;
+  }
+  #app .vacant {
+    min-height: 78px;
+  }
+  .scout {
+    column-gap: 14px;
+    row-gap: 10px;
+    grid-template-columns: 1.25fr 1fr;
+  }
+  .payout .amount {
+    font-size: 14px;
+    gap: 5px;
+    padding: 4px 7px;
+  }
+  .payout .amount img {
+    width: 19px;
+    height: 19px;
+  }
+  #app .enemies button {
+    border-width: 1px;
+    border-radius: 6px;
+  }
+  #app .shift {
+    flex-wrap: wrap;
+  }
+  #app .shift button {
+    min-width: 24px;
+    min-height: 28px;
+  }
+  #app .shift button:nth-child(2) {
+    order: -1;
+    min-width: 100%;
+    font-size: 12px;
+    background: #23345c;
+  }
+  .collection {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  #app .collection .image {
+    aspect-ratio: 1.2;
+  }
+  #app .box .line .btn {
+    font-size: 13px;
+    padding-inline: 10px;
+  }
+  .samples {
+    gap: 5px;
+  }
+  .samples :is(.portrait, .pix) {
+    width: 36px;
+    height: 36px;
+  }
+  #app .samples .text-link {
+    font-size: 13px;
+    padding: 5px;
+  }
+  .rolls {
+    margin-top: auto;
+    gap: 6px;
+    width: 100%;
+    flex-wrap: nowrap;
+  }
+  #app .rolls .btn {
+    flex: 1;
+    min-width: 0;
+    padding: 7px 2px;
+    font-size: 14px;
+  }
+  .rolls .amount {
+    font-size: 13px;
+  }
+  .dialog > .scroll {
+    padding: 13px;
+  }
+  #shade .actions {
+    flex-direction: column;
+  }
+  #shade .actions .btn {
+    width: 100%;
+    min-height: 44px;
+  }
+  .bio {
+    gap: 10px;
+    font-size: 13px;
+  }
+  #shade .bio h3 {
+    font-size: 17px;
+  }
+  .bio .stats {
+    font-size: 13px;
+  }
+  .bio .stats .pix {
+    width: 15px;
+    height: 15px;
+  }
+  .prize {
+    width: 46%;
+  }
+  .gear-row,
+  .check {
+    padding: 6px;
+    font-size: 13px;
+  }
+  .field {
+    gap: 6px;
+    padding: 9px;
+  }
+  .field > div {
+    gap: 7px;
+  }
+  #app .field h2 {
+    font-size: 16px;
+  }
+  .combatant .portrait {
+    width: 42px;
+  }
+  .combatant,
+  .rival .combatant {
+    padding: 5px;
+    font-size: 12px;
+    gap: 5px;
+  }
+  .combatant span,
+  #app .combatant small {
+    font-size: 10px;
+  }
+  .combatant .health {
+    height: 7px;
+  }
+  #app .controls h2 {
+    font-size: 17px;
+  }
+  #damage {
+    min-width: 20%;
+  }
+  #app .controls .danger {
+    margin-left: auto;
+  }
+  #app .result .btn {
+    font-size: 14px;
+    white-space: nowrap;
+    padding: 7px;
+  }
+  #app table,
+  #shade table {
+    font-size: 13px;
+  }
+  :is(#app, #shade) :is(td, th) {
+    padding: 6px 3px;
+  }
+}
+@media (max-width: 365px) {
+  #mast .brand .pix,
+  .party h2 small,
+  .scout h2 small {
+    display: none;
+  }
+  .squad {
+    gap: 4px;
+  }
+  #app .shift button {
+    min-width: 21px;
+  }
+  .samples :is(.portrait, .pix) {
+    width: 30px;
+    height: 30px;
+  }
+  .scene-title {
+    padding-inline: 10px;
+  }
+  #app .scene .ctas .btn {
+    font-size: 14px;
+  }
+  #app .scene .ctas .start {
+    font-size: 16px;
+  }
+}
+
 /* The player surface tracks browser chrome, rotation and device cutouts. */
-html, body.realm, body.social-page {
+html, body.realm {
   width: 100%;
   height: 100%;
   min-height: 0;
@@ -19,7 +800,7 @@ html, body.realm, body.social-page {
   --safe-y: env(safe-area-inset-bottom);
   --visible-height: 100dvh;
 }
-body.realm, body.social-page {
+body.realm {
   position: fixed;
   inset: 0;
   height: 100dvh;
@@ -625,7 +1406,6 @@ body.fighting #app {
 #field > div { align-self: stretch; grid-template-rows: auto; grid-auto-rows: minmax(0, 1fr); gap: min(1dvh, 10px); min-height: 0; }
 #field .vs { align-self: center; font-size: clamp(14px, 3vw, 26px); }
 #field .combatant { min-height: 0; max-height: 118px; padding: 4px; gap: min(1vw, 10px); line-height: 1.22; }
-#field .combatant .portrait { width: auto; max-width: min(35%, 86px); height: 100%; object-fit: contain; }
 #field .combatant .health { height: 6px; margin-top: 2px; }
 #app:has(.result) { grid-template-rows: minmax(0, 1fr) auto; gap: 0; }
 #app .result { max-height: 100%; overflow: clip; }
@@ -666,7 +1446,6 @@ body.fighting #app {
   #app .result .row { gap: 5px; }
   #app .result .amount { font-size: 13px; padding-block: 2px; }
   #app .result :is(th,td) { padding-block: 1px; }
-  #field .combatant:has(.effect) small:not(.effect) { display: none; }
 }
 @media (min-width: 721px) and (max-height: 690px) {
   #app .scene.summon .samples { margin-block: 6px; }

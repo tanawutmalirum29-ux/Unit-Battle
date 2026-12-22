@@ -195,10 +195,6 @@
     if (index == null) return;
     const [value, name] = choices[index];
     if (String(value) === trigger.value) return;
-    if (trigger.dataset.member) {
-      window.assignRankToMember(trigger.dataset.member, value);
-      return;
-    }
     trigger.value = value;
     trigger.firstElementChild.textContent = name;
     trigger.setAttribute('aria-label', title + ' · ' + name);

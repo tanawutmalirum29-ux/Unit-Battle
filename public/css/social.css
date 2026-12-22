@@ -1,0 +1,161 @@
+.presence-pill {
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.presence-online {
+  background: rgba(74, 222, 128, 0.18);
+  color: #4ade80;
+}
+.presence-offline {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--muted);
+}
+.presence-banned {
+  background: rgba(255, 77, 100, 0.18);
+  color: #f87171;
+}
+.presence-suspended {
+  background: rgba(244, 185, 66, 0.18);
+  color: #f4b942;
+}
+
+/* The social view and its pager share the same grid as the roster. */
+#app:has(> #social) {
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 0;
+}
+#app > #social {
+  width: 100%;
+  margin: 0;
+}
+#social :is(.guild-tab-panel, .friends-tab-panel, .pvp-tab-panel):not(.active) {
+  display: none;
+}
+#social button {
+  padding: 6px 10px;
+  min-width: 0;
+}
+#social .searchbar,
+#social .attack-actions {
+  display: flex;
+  gap: 8px;
+  margin-block: 8px;
+}
+#social .searchbar input {
+  flex: 1;
+  min-width: 0;
+}
+#social .form-field label {
+  display: block;
+  font-size: 14px;
+  color: var(--muted);
+}
+#social :is(.panel > button, .form-field input[type='text'], .attack-actions button, #ssAckBtn) {
+  width: 100%;
+}
+
+#social {
+  position: relative;
+}
+#social .tabs > a {
+  display: flex;
+  text-decoration: none;
+}
+.social-banner {
+  border: 1px solid #48618e;
+  overflow: hidden;
+  border-radius: 15px;
+  margin: 18px auto;
+  padding: clamp(24px, 4vw, 54px) 4%;
+  background:
+    linear-gradient(90deg, #081332ef, transparent 90%),
+    var(--art) center 48% / cover;
+  box-shadow: var(--shadow);
+}
+#social .social-banner h1 {
+  color: white;
+  font:
+    700 clamp(25px, 3.3vw, 44px) / 1.3 Kanit,
+    sans-serif;
+  text-align: left;
+  margin: 0 0 6px;
+  text-shadow: 0 3px #0006;
+}
+#social .social-banner p {
+  color: #fbdb7a;
+  margin: 0;
+  font-weight: 500;
+}
+#social :is(.panel, .rank-card, .season-banner, .ticket-bar),
+.helper-picker-sheet {
+  background: linear-gradient(145deg, #1d2a4c, #151f3b);
+  border: 1px solid #3a5079;
+  border-radius: 14px;
+  padding: var(--edge);
+  box-shadow: 0 3px 0 #080e20;
+  margin-bottom: 16px;
+}
+#social :is(.guild-tabs, .friends-tabs, .pvp-tabs) {
+  gap: 8px;
+  margin: 0 0 14px;
+  display: flex;
+  overflow: auto;
+}
+#social :is(.guild-tabs, .friends-tabs, .pvp-tabs) button {
+  flex: 1 0 auto;
+  min-height: 44px;
+  font-size: 15px;
+  white-space: nowrap;
+}
+#social button:not(.emblem-option) {
+  border: 1px solid #486599;
+  box-shadow: 0 2px #080f24;
+  background: linear-gradient(#2f446d, #203253);
+  color: #deebff;
+  font-weight: 500;
+  border-radius: 9px;
+  cursor: pointer;
+}
+#social button:is(.active, #createGuildBtn, #guildSearchBtn) {
+  color: #41240b;
+  background: linear-gradient(#ffdf67, #ffb02b);
+  border-color: #ffdf7d;
+}
+#social input:not([type='radio']),
+#social :is(select, .game-choice) {
+  border: 1px solid #435a84;
+  border-radius: 8px;
+  background: #0d1731;
+  font-size: 15px;
+  min-height: 42px;
+  color: #fff;
+}
+#social .empty-hint,
+#social .helper-none {
+  color: #b6c6e8;
+  font-size: 15px;
+}
+#social h3 {
+  font-size: 18px;
+  color: #f9faff;
+}
+
+@media (max-width: 720px) {
+  #social .social-banner {
+    margin: 12px auto;
+    padding: 24px 14px;
+  }
+  #social .social-banner p {
+    font-size: 13px;
+  }
+  #social :is(.guild-tabs, .friends-tabs, .pvp-tabs) button {
+    font-size: 13px;
+    padding: 6px 10px;
+  }
+  #social .searchbar input {
+    min-width: 0;
+  }
+}

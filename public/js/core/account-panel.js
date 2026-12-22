@@ -1,18 +1,6 @@
-// File: public/js/core/account-panel.js
-// js/core/account-panel.js — แถบโปรไฟล์กลาง (โผล่ทุกหน้า) + ป๊อปอัปหน้าบัญชี
-// ------------------------------------------------------------------------------
-// เดิม "บัญชีของฉัน" เป็นหน้าแยก (pages/account.html) ต้องกดเปลี่ยนหน้าไปดู
-// ตอนนี้ย้าย รูปโปรไฟล์ (พร้อมกรอบ) + ชื่อ + เงิน มาโชว์เป็นแถบเดียวด้านบนสุด
-// ของทุกหน้าแทน (เหมือนเกมมือถือทั่วไป) แล้วกดที่แถบนี้ (รูปชื่อ) เพื่อเปิด
-// หน้าบัญชีแบบป๊อปอัปแทนการเปลี่ยนหน้าจริง — หน้าบัญชีแบบเต็มหน้าเดิมเลิกใช้แล้ว
-//
-// สคริปต์นี้พึ่งพา (ต้องโหลดก่อนหน้านี้ในหน้า HTML): api.js, auth-ui.js, ui-popup.js
-// shared.js เตรียม BAG_DISPLAY_ITEMS กับ itemIconHTML สำหรับแสดงไอเทมในบัญชี
-
+// Account, avatar and badge dialogs share the player header.
 (function () {
   "use strict";
-
-  if (document.getElementById("globalProfileBar")) return; // กันฝังซ้ำ
 
   const BADGE_CATEGORY_LABELS = {
     stage: "<span class=gicon-battle></span> ด่านเนื้อเรื่อง", inf: "<span class=gicon-infinity></span> โหมดไม่สิ้นสุด", guild: "<span class=gicon-castle></span> กิลด์",
@@ -58,525 +46,29 @@
     return tier >= 4 ? "rarity-Mythical" : tier === 3 ? "rarity-Legendary" : tier === 2 ? "rarity-Epic" : "rarity-Rare";
   }
 
-  // ---------------------------------------------------------------- STYLES
-  // เฟส 9 (โรดแมป UI): ธีมทอง "บัตรประจำตัว/ห้องเกียรติยศ" ของป๊อปอัปนี้อยู่ในไฟล์
-  // แยก css/profile-theme.css (แพทเทิร์นเดียวกับ <ชื่อหน้า>-theme.css ของหน้าอื่น
-  // ทั้งเกม) แต่เพราะป๊อปอัปนี้ไม่ได้มี .html ของตัวเองให้ไปเพิ่ม <link> ในหัวไฟล์
-  // ตรงๆ (สคริปต์นี้ถูกฝังไว้ในทุกหน้าแทน) จึงลิงก์ไฟล์ธีมเข้ามาเองตรงนี้แทน
-  function injectThemeLink() {
-    if (document.getElementById("profileThemeLink")) return; // กันฝังซ้ำ
-    const link = document.createElement("link");
-    link.id = "profileThemeLink";
-    link.rel = "stylesheet";
-    link.href = "/css/profile-theme.css";
-    document.head.appendChild(link);
-  }
-
-  function injectStyles() {
-    if (document.getElementById("accountPanelStyles")) return;
-    const style = document.createElement("style");
-    style.id = "accountPanelStyles";
-    style.textContent = `
-/* ---- แถบโปรไฟล์กลาง (บนสุดทุกหน้า) ---- */
-#globalProfileBar{
-  display:flex; align-items:center; gap:10px;
-  background:linear-gradient(180deg,rgba(20,29,43,.95),rgba(15,21,31,.95));
-  border:1px solid var(--border); border-radius:var(--radius);
-  padding:8px 10px; margin:0 0 12px; box-shadow:var(--shadow);
-}
-#gpbIdentity{
-  display:flex; align-items:center; gap:9px; min-width:0;
-  background:none; border:none; padding:0; margin:0; cursor:pointer; text-align:left;
-  color:var(--text); font-family:inherit;
-}
-#gpbIdentity:active{ opacity:.8; }
-#gpbAvatarRing{
-  flex:0 0 auto; width:38px; height:38px; border-radius:50%;
-  display:flex; align-items:center; justify-content:center; font-size:18px;
-  background:radial-gradient(circle at 35% 30%, #1c2740, #0b1120);
-  border:2px solid var(--accent); box-shadow:0 0 12px rgba(91,110,245,.4);
-}
-#gpbAvatarRing.rarity-Rare{ border-color:var(--c-rare); box-shadow:0 0 14px rgba(61,139,255,.55); }
-#gpbAvatarRing.rarity-Epic{ border-color:var(--c-epic); box-shadow:0 0 14px rgba(178,107,255,.55); }
-#gpbAvatarRing.rarity-Legendary{ border-color:var(--c-legend); box-shadow:0 0 16px rgba(255,180,61,.6); }
-#gpbAvatarRing.rarity-Mythical{ border-color:var(--c-mythical); box-shadow:0 0 16px rgba(255,79,180,.6); }
-.gpb-namewrap{ display:flex; flex-direction:column; min-width:0; }
-#gpbUsername{ font-weight:800; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:34vw; }
-#gpbStatusText{ font-size:11px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:34vw; }
-.gpb-spacer{ flex:1 1 auto; }
-#gpbMoneySlot{ flex:0 0 auto; margin-right:10px; }
-#gpbMoneySlot #moneyWindow{ margin:0; }
-#gpbNavSlot{ flex:0 0 auto; display:flex; align-items:center; }
-/* ลูกบอลเมนูนำทางของ nav-fab.js ถูกย้ายมาไว้ในนี้ (ขวาสุดของแถบ) แทนที่จะลอย
-   คงที่มุมขวาล่างจอแยกต่างหาก — ต้องล้าง position:fixed เดิมทิ้ง ไม่งั้นจะยังลอย
-   ข้ามหน้าบาร์นี้ไปเกาะมุมจอเหมือนเดิม (ดู moveNavBallIntoBar() ด้านล่าง) */
-#globalProfileBar #navFabBall{
-  position:relative !important; inset:auto !important;
-  width:34px !important; height:34px !important; font-size:16px !important;
-  box-shadow:none !important; margin:0 !important;
-}
-
-/* ---- ลูกบอลกล่องจดหมาย + รางวัลรายวัน: ย้ายจากลอยมุมขวาล่าง มาไว้ขวาบนใต้แถบโปรไฟล์ ---- */
-#gpbUtilityStack{
-  position:fixed; right:10px; top:0; /* top ตั้งจริงด้วย JS ใน positionUtilityStack() */
-  display:flex; align-items:center; gap:10px;
-  z-index:9997;
-}
-/* ล้าง position:fixed/right/bottom เดิมของทั้งสองลูกบอลทิ้ง (มาจาก mail-fab.js/daily-fab.js)
-   ให้ไหลอยู่ในแถวปกติภายใน #gpbUtilityStack แทน ซึ่งตัว stack เองเป็นคนคุมตำแหน่งลอยแทน
-   ใช้ position:relative (ไม่ใช่ static) เพราะ #mailFabDot/#dailyFabDot ที่ซ้อนข้างในลูกบอล
-   เป็น position:absolute อิงกับลูกบอลเป็น containing block อยู่ — static จะทำให้ badge
-   หลุดตำแหน่งไปอิงกับ ancestor ที่ positioned ตัวถัดไปแทน */
-#gpbUtilityStack #mailFabBall,
-#gpbUtilityStack #dailyFabBall{
-  position:relative !important; inset:auto !important; margin:0 !important;
-}
-/* ตอนป๊อปอัปหน้าบัญชี (.acctp-overlay) เปิดอยู่ ต้องไม่เห็นลูกบอลเมล/ของรางวัลลอย
-   ทับอยู่บนแผ่นป๊อปอัป (เดิม z-index ของ #gpbUtilityStack (9997) สูงกว่า .acctp-overlay
-   (9500) ทำให้ลูกบอลโผล่ทะลุมาเหนือแผ่นเสมอ) — ซ่อนไปเลยตรงๆ ตอนป๊อปอัปเปิด (ดู
-   openAccountPopup()/closeAccountPopup()) แทนการไล่ปรับ z-index แข่งกัน เพราะแผ่น
-   ป๊อปอัปมีพื้นหลังโปร่งแสง (ไม่ทึบ) ต่อให้ยกซ้อนสูงกว่าก็ยังเห็นลูกบอลจางๆ ทะลุผ่านอยู่ดี
-   วิธีนี้ชัดเจนและไม่ผูกกับค่า z-index ของใครเลย ปลอดภัยแม้มีป๊อปอัปอื่นมาเพิ่มทีหลัง */
-#gpbUtilityStack.gpb-utility-hidden{ display:none !important; }
-
-/* ---- ป๊อปอัปหน้าบัญชี (แผ่นเลื่อนขึ้นจากล่าง) ---- */
-.acctp-overlay{
-  position:fixed; inset:0; z-index:9500; display:flex; align-items:flex-end; justify-content:center;
-  background:rgba(3,6,12,.72); padding:0 0 max(56px, env(safe-area-inset-bottom)); opacity:0; pointer-events:none; transition:opacity .15s ease;
-  box-sizing:border-box;
-}
-.acctp-overlay.open{ opacity:1; pointer-events:auto; }
-.acctp-sheet{
-  width:100%; max-width:480px; max-height:80vh;
-  background:var(--panel-bg,#0e1526); border:1px solid var(--border);
-  border-radius:18px 18px 0 0; padding:0 0 22px; box-shadow:0 -8px 40px rgba(0,0,0,.6);
-  display:flex; flex-direction:column; transform:translateY(12px); transition:transform .18s ease;
-  color:var(--text,#eef1fa); /* ตั้งชัดเจนแทนพึ่ง inherit จาก body — กันข้อความ (เช่นตัวเลขใน .acct-row .value) เพี้ยนเป็นสี default ของเบราว์เซอร์ */
-}
-.acctp-overlay.open .acctp-sheet{ transform:translateY(0); }
-.acctp-handle{ width:36px; height:4px; border-radius:2px; background:var(--border); margin:10px auto 0; flex-shrink:0; }
-.acctp-header{ display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 16px 0; flex-shrink:0; }
-.acctp-header h3{ margin:0; font-size:16px; display:flex; align-items:center; gap:6px; }
-.acctp-header-actions{ display:flex; align-items:center; gap:8px; }
-.acctp-icon-btn{
-  width:30px; height:30px; padding:0; border-radius:50%; font-size:14px;
-  background:rgba(255,255,255,.05); border:1px solid var(--border); color:var(--text);
-  display:flex; align-items:center; justify-content:center; cursor:pointer;
-}
-.acctp-icon-btn:hover{ background:rgba(255,255,255,.1); }
-.acctp-body{ flex:1 1 auto; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:12px 16px 0; }
-
-/* ---- (นำสไตล์เดิมจากหน้าบัญชีเต็มหน้ามาปรับใช้ในป๊อปอัป) ---- */
-#acctProfileCard{ display:flex; gap:14px; align-items:center; padding:4px 2px 16px; }
-#acctAvatarRing{
-  flex:0 0 auto; width:64px; height:64px; border-radius:50%; cursor:pointer;
-  display:flex; align-items:center; justify-content:center; font-size:30px;
-  background:radial-gradient(circle at 35% 30%, #1c2740, #0b1120);
-  border:2px solid var(--accent); box-shadow:0 0 18px rgba(91,110,245,.4);
-  transition:border-color .3s ease, box-shadow .3s ease;
-}
-#acctAvatarRing:hover{ opacity:.85; }
-#acctProfileMain{ flex:1 1 auto; min-width:0; }
-#acctUsernameRow{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
-#acctUsername{ font-size:19px; font-weight:800; }
-#acctRenameBtn{ padding:3px 9px; font-size:12px; }
-#acctStatusPill{
-  display:inline-flex; align-items:center; gap:5px; margin-top:5px;
-  font-size:12px; font-weight:700; padding:3px 10px; border-radius:999px;
-  background:rgba(32,216,136,.14); border:1px solid rgba(32,216,136,.4); color:#6ee7b7;
-}
-#acctStatusPill.status-warn{ background:rgba(255,201,77,.14); border-color:rgba(255,201,77,.4); color:var(--gold); }
-#acctStatusPill.status-bad{ background:rgba(255,77,100,.14); border-color:rgba(255,77,100,.4); color:#ffb3b3; }
-#acctStatusPill .dot{ width:6px; height:6px; border-radius:50%; background:currentColor; }
-#acctPublicIdWrap{ margin-top:6px; font-size:12px; color:var(--muted); }
-#acctPublicId{ font-family:monospace; letter-spacing:.5px; cursor:pointer; color:var(--text); border-bottom:1px dashed var(--muted); }
-#acctPublicId:hover{ color:var(--accent); }
-#acctCopiedHint{ font-size:12px; color:var(--good); margin-left:6px; opacity:0; transition:opacity .2s ease; }
-#acctCopiedHint.show{ opacity:1; }
-#acctEquippedBadges{ cursor:pointer; display:flex; gap:6px; margin-top:9px; flex-wrap:wrap; }
-.acct-badge-tag{
-  display:inline-flex; align-items:center; gap:4px; font-size:12px; font-weight:700;
-  border-radius:999px; padding:4px 11px 4px 7px; border:1px solid var(--border);
-  background:rgba(255,255,255,.05);
-}
-#acctNoBadgesHint{ display:none !important; }
-.acct-badge-slot{
-  display:inline-flex; align-items:center; justify-content:center;
-  min-width:72px; height:26px; border-radius:999px;
-  border:1px dashed var(--border); background:rgba(255,255,255,.03);
-  font-size:12px; color:var(--muted); gap:4px; padding:0 10px;
-}
-.acct-badge-slot.filled{ border-style:solid; border-color:var(--border); background:rgba(255,255,255,.05); color:var(--text); font-weight:700; }
-.acct-badge-slot.rarity-Rare{ border-color:var(--c-rare); box-shadow:0 0 8px rgba(61,139,255,.25); }
-.acct-badge-slot.rarity-Epic{ border-color:var(--c-epic); box-shadow:0 0 8px rgba(178,107,255,.25); }
-.acct-badge-slot.rarity-Legendary{ border-color:var(--c-legend); box-shadow:0 0 8px rgba(255,180,61,.3); }
-.acct-badge-slot.rarity-Mythical{ border-color:var(--c-mythical); box-shadow:0 0 8px rgba(255,79,180,.3); }
-#acctLoggedOutMsg{ color:var(--muted); font-size:14px; }
-.acct-actions{ display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; }
-#acctLogoutBtn{ background:linear-gradient(135deg,#7a1c1c,#4d0f0f); border:1px solid rgba(255,77,100,.4); color:#ffd5d5; }
-#acctLogoutBtn:hover{ background:linear-gradient(135deg,#9c2424,#601313); }
-#acctMailboxHint{ color:var(--muted); font-size:12.5px; margin-top:10px; }
-.acctp-section{ margin-top:18px; }
-.acctp-section h4{ margin:0 0 6px; font-size:13px; color:var(--accent-2); text-transform:uppercase; letter-spacing:.4px; }
-.acct-row{ display:flex; justify-content:space-between; align-items:center; padding:9px 4px; border-bottom:1px solid var(--border); font-size:14px; }
-.acct-row:last-child{ border-bottom:none; }
-.acct-row .label{ color:var(--muted); display:inline-flex; align-items:center; gap:6px; }
-.acct-row .value{ font-weight:700; }
-#acctTeamRow{ margin-top:8px; }
-#acctTeamEmptyHint{ font-size:12.5px; color:var(--muted); }
-.acct-team-deck{ margin-bottom:14px; }
-.acct-team-deck:last-child{ margin-bottom:0; }
-.acct-team-deck-name{ font-size:12.5px; font-weight:800; color:var(--accent-2); margin-bottom:6px; }
-.acct-team-deck-empty{ font-size:12px; color:var(--muted); margin:0; }
-.acct-team-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(90px,1fr)); gap:8px; }
-.acct-team-chip{ position:relative; border-radius:var(--radius-sm); padding:8px 6px; text-align:center; border:1.5px solid var(--border); background:rgba(255,255,255,.04); }
-.acct-team-chip .name{ font-weight:700; font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.acct-team-chip .stars{ font-size:11px; margin-top:2px; }
-.acct-team-chip .order{ position:absolute; top:3px; left:5px; font-size:10px; font-weight:800; color:var(--accent-2); }
-#acctBadgeHint{ font-size:12.5px; color:var(--muted); margin:2px 0 16px; }
-.acct-badge-category{ margin-bottom:18px; }
-.acct-badge-category:last-child{ margin-bottom:0; }
-.acct-badge-category-label{ font-size:12px; font-weight:800; letter-spacing:.4px; color:var(--accent-2); text-transform:uppercase; margin-bottom:8px; opacity:.85; }
-.acct-badge-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:8px; }
-.acct-badge-card{ position:relative; border-radius:var(--radius-sm); padding:10px; cursor:pointer; user-select:none; text-align:center; border:1px solid var(--border); background:rgba(255,255,255,.03); transition:transform .15s ease, box-shadow .15s ease; }
-.acct-badge-card:hover{ transform:translateY(-2px); }
-.acct-badge-card .icon{ font-size:24px; line-height:1; }
-.acct-badge-card .name{ font-weight:700; font-size:12.5px; margin-top:5px; }
-.acct-badge-card .desc{ font-size:10.5px; color:var(--muted); margin-top:3px; line-height:1.35; }
-.acct-badge-card .equipped-check{ position:absolute; top:6px; right:6px; width:16px; height:16px; border-radius:50%; background:var(--good); color:#04150f; font-size:10px; font-weight:800; display:flex; align-items:center; justify-content:center; }
-.acct-badge-card.locked{ opacity:.4; filter:grayscale(.6); cursor:not-allowed; }
-.acct-badge-card.locked:hover{ transform:none; }
-.acct-badge-card.rarity-Rare{ border-color:var(--c-rare); background:radial-gradient(circle at top left,#0b1f3d,#07132a,#02060f); }
-.acct-badge-card.rarity-Epic{ border-color:var(--c-epic); background:radial-gradient(circle at top left,#1a0b2e,#10061b,#050009); }
-.acct-badge-card.rarity-Legendary{ border-color:var(--c-legend); background:radial-gradient(circle at top left,#3a2800,#2b1f00,#120a00); }
-.acct-badge-card.rarity-Mythical{ border-color:var(--c-mythical); background:radial-gradient(circle at top left,#330018,#1a0010,#000); }
-.acct-badge-card.rarity-Rare.equipped{ box-shadow:0 0 16px rgba(61,139,255,.55); }
-.acct-badge-card.rarity-Epic.equipped{ box-shadow:0 0 16px rgba(178,107,255,.55); }
-.acct-badge-card.rarity-Legendary.equipped{ box-shadow:0 0 18px rgba(255,180,61,.55); }
-.acct-badge-card.rarity-Mythical.equipped{ box-shadow:0 0 18px rgba(255,79,180,.55); }
-#acctAvatarGrid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(56px,1fr)); gap:8px; margin-top:4px; }
-.acct-avatar-option{ display:flex; align-items:center; justify-content:center; font-size:24px; aspect-ratio:1; border-radius:50%; cursor:pointer; user-select:none; border:2px solid var(--border); background:rgba(255,255,255,.03); transition:transform .15s ease, border-color .15s ease; }
-.acct-avatar-option:hover{ transform:translateY(-2px); }
-.acct-avatar-option.selected{ border-color:var(--accent); box-shadow:0 0 14px rgba(91,110,245,.5); }
-#acctFrameHint{ font-size:12.5px; color:var(--muted); margin:14px 0 10px; }
-.acct-frame-card.locked{ opacity:.4; filter:grayscale(.6); cursor:not-allowed; }
-.acct-frame-card.locked:hover{ transform:none; }
-.acct-frame-card .source-tag{ font-size:9.5px; color:var(--muted); margin-top:2px; }
-
-/* ---- พรีวิวกรอบในแกลเลอรี่: ทำเป็นวงกลมเหมือนกรอบจริงบนอวตาร์ (ไม่ใช่การ์ดเหลี่ยมเฉยๆ)
-   กันสับสนว่ากดแล้วจะได้ทรงไหน — ใช้คลาส rarity ชุดเดียวกับ #acctAvatarRing/#gpbAvatarRing เป๊ะๆ ---- */
-.frame-preview-ring{
-  width:44px; height:44px; margin:0 auto 6px; border-radius:50%;
-  display:flex; align-items:center; justify-content:center; font-size:18px;
-  background:radial-gradient(circle at 35% 30%, #1c2740, #0b1120);
-  border:2px solid var(--border);
-}
-.frame-preview-ring.rarity-Rare{ border-color:var(--c-rare); box-shadow:0 0 10px rgba(61,139,255,.45); }
-.frame-preview-ring.rarity-Epic{ border-color:var(--c-epic); box-shadow:0 0 10px rgba(178,107,255,.45); }
-.frame-preview-ring.rarity-Legendary{ border-color:var(--c-legend); box-shadow:0 0 12px rgba(255,180,61,.5); }
-.frame-preview-ring.rarity-Mythical{ border-color:var(--c-mythical); box-shadow:0 0 12px rgba(255,79,180,.5); }
-
-/* ---- เอฟเฟกต์กรอบระดับ Epic ขึ้นไป: ใช้ร่วมกันทั้งกรอบจริง (#acctAvatarRing / #gpbAvatarRing)
-   และพรีวิวในแกลเลอรี่ (.frame-preview-ring) ผ่านคลาส .frame-fx + rarity-X ที่ติดอยู่แล้ว
-   ยิ่งเทียร์สูง ยิ่งมีรายละเอียดเพิ่ม: Epic = เพชร 1 เม็ด, Legendary = เพชร 3 เม็ด + วงแหวนหมุน,
-   Mythical = เหมือน Legendary แต่เม็ดใหญ่กว่า วงแหวนหมุนไวกว่า และเรืองแสงเต้นเป็นจังหวะ ---- */
-.frame-fx{ position:relative; }
-.frame-gem{
-  display:none; position:absolute; width:7px; height:7px; z-index:3;
-  transform:rotate(45deg); border-radius:1.5px; box-shadow:0 0 5px rgba(0,0,0,.5);
-}
-.frame-fx .gem-top{ top:-4px; left:50%; margin-left:-3.5px; }
-.frame-fx .gem-left{ top:50%; left:-4px; margin-top:-3.5px; }
-.frame-fx .gem-right{ top:50%; right:-4px; margin-top:-3.5px; }
-
-.frame-fx.rarity-Epic .gem-top{ display:block; background:var(--c-epic); box-shadow:0 0 6px var(--c-epic); }
-
-.frame-fx.rarity-Legendary .gem-top,
-.frame-fx.rarity-Legendary .gem-left,
-.frame-fx.rarity-Legendary .gem-right{ display:block; background:var(--c-legend); box-shadow:0 0 6px var(--c-legend); }
-.frame-fx.rarity-Legendary::before{
-  content:""; position:absolute; inset:-5px; border-radius:50%; z-index:0; pointer-events:none;
-  background:conic-gradient(from 0deg, transparent 0 85%, var(--c-legend) 92%, transparent 100%);
-  animation:frameFxSpin 4s linear infinite;
-}
-
-.frame-fx.rarity-Mythical .gem-top,
-.frame-fx.rarity-Mythical .gem-left,
-.frame-fx.rarity-Mythical .gem-right{
-  display:block; width:8px; height:8px; margin-left:-4px; margin-top:-4px;
-  background:var(--c-mythical); box-shadow:0 0 8px var(--c-mythical);
-}
-.frame-fx.rarity-Mythical .gem-top{ margin-left:-4px; top:-5px; }
-.frame-fx.rarity-Mythical::before{
-  content:""; position:absolute; inset:-6px; border-radius:50%; z-index:0; pointer-events:none;
-  background:conic-gradient(from 0deg, transparent 0 80%, var(--c-mythical) 90%, transparent 100%);
-  animation:frameFxSpin 2.6s linear infinite;
-}
-.frame-fx.rarity-Mythical{ animation:frameFxPulse 1.8s ease-in-out infinite; }
-.acct-frame-card .frame-preview-ring.rarity-Mythical{ animation:none; } /* พรีวิวในแกลเลอรี่ไม่ต้องเต้น กันลายตาตอนเลื่อนดูหลายใบพร้อมกัน ใช้เอฟเฟกต์เต้นแค่บนวงแหวนจริงที่สวมอยู่พอ */
-
-@keyframes frameFxSpin{ from{ transform:rotate(0deg); } to{ transform:rotate(360deg); } }
-@keyframes frameFxPulse{ 0%,100%{ filter:brightness(1); } 50%{ filter:brightness(1.3); } }
-
-/* ---- กรอบพิเศษ "กรอบตำนานลีดเดอร์บอร์ด" (Top 10) — ดีไซน์เฉพาะกรอบนี้กรอบเดียว วาดจาก
-   SVG inline (TOP10_FRAME_SVG) แทนระบบเพชร/วงแหวนหมุนทั่วไปข้างบน ปิดเส้นขอบ/เรืองแสงเดิม
-   ของ ring ทิ้งเพราะ SVG วาดวงแหวนของตัวเองมาแล้ว แล้ววาง SVG ให้ล้นออกจากกรอบวงกลมจริง
-   (ใหญ่กว่า ring 230%) เพื่อให้มงกุฎ/ปีก/เพชรที่ยื่นออกมาไม่โดนตัดขอบ ---- */
-.frame-special-img-ring{ border-color:transparent!important; box-shadow:none!important; }
-.frame-special-img{
-  position:absolute; left:50%; top:50%; height:auto;
-  pointer-events:none; z-index:4; user-select:none;
-}
-.acctp-overlay .acctp-tabs{ display:flex; margin:10px 0 0; border-radius:8px; overflow:hidden; border:1px solid var(--border); flex-shrink:0; }
-.acctp-tab{ flex:1; padding:8px 0; font-size:13px; font-weight:700; text-align:center; background:transparent; border:none; color:var(--muted); cursor:pointer; transition:background .15s, color .15s; }
-.acctp-tab.active{ background:var(--accent); color:#fff; }
-`;
-    document.head.appendChild(style);
-  }
-
-  // ---------------------------------------------------------------- DOM: แถบโปรไฟล์กลาง
-  function buildProfileBar() {
-    const bar = document.createElement("div");
-    bar.id = "globalProfileBar";
-    bar.innerHTML = `
-      <button type="button" id="gpbIdentity" aria-label="เปิดหน้าบัญชี">
-        <span id="gpbAvatarRing" class="frame-fx"><span class=gicon-shield></span></span>
-        <span class="gpb-namewrap">
-          <span id="gpbUsername">ผู้เล่น</span>
-          <span id="gpbStatusText">-</span>
-        </span>
-      </button>
-      <div class="gpb-spacer"></div>
-      <div id="gpbMoneySlot"></div>
-      <div id="gpbNavSlot"></div>
-    `;
-    document.body.insertBefore(bar, document.body.firstChild);
-
-    //  FIX: เดิมหน้าไหนไม่มี <div id="moneyWindow"> อยู่ในมาร์กอัปของตัวเองมาก่อน
-    // (เช่น equip.html, pvp.html, upgradeskills.html) โค้ดนี้จะหาไม่เจอแล้วข้ามไปเฉยๆ
-    // เงินเลยไม่โผล่เลยในหน้านั้น ทั้งที่ money.js ถูกโหลดอยู่แล้วก็ตาม — ตอนนี้ถ้าหาไม่
-    // เจอให้ "สร้างเอง" แทน (money.js อัปเดตผ่าน id="moneyWindow" อย่างเดียว ไม่สนว่า
-    // ใครเป็นคนสร้าง element นี้ขึ้นมา) เงินเลยโชว์ได้ทุกหน้าที่มีแถบโปรไฟล์นี้เสมอ
-    const moneySlot = document.getElementById("gpbMoneySlot");
-    let moneyEl = document.getElementById("moneyWindow");
-    if (!moneyEl) {
-      moneyEl = document.createElement("div");
-      moneyEl.id = "moneyWindow";
-    }
-    moneySlot.appendChild(moneyEl); // ย้าย/แปะเข้าแถบกลาง แทนที่จะซ้ำซ้อนสองที่
-    if (typeof updateMoneyUI === "function") updateMoneyUI(); // เติมตัวเลขทันที เผื่อ money.js โหลดเสร็จไปก่อนหน้านี้แล้ว
-
-    //  ย้ายลูกบอลเมนูนำทาง (สร้างโดย nav-fab.js ซึ่งโหลดก่อนไฟล์นี้เสมอทุกหน้า) เข้ามา
-    // ไว้ในแถบโปรไฟล์ ขวาสุด แทนที่จะลอยคงที่มุมขวาล่างจอแยกต่างหากเหมือนเดิม
-    // (ตัว listener เดิมของลูกบอล/โมดัลเมนูยังติดไปกับ element เดิมเป๊ะ ไม่ต้องสร้างใหม่)
-    const navBall = document.getElementById("navFabBall");
-    if (navBall) {
-      document.getElementById("gpbNavSlot").appendChild(navBall);
-    }
-
-    document.getElementById("gpbIdentity").addEventListener("click", openAccountPopup);
-  }
-
-  // ---------------------------------------------------------------- DOM: ย้ายลูกบอลกล่องจดหมาย + รางวัลรายวัน
-  // เดิมทั้งสองลูกบอล (จาก mail-fab.js / daily-fab.js) ลอยคงที่มุมขวาล่างจอ ซ้อนอยู่เหนือ
-  // navFabBall (ตอนนี้ navFabBall ถูกย้ายเข้าแถบโปรไฟล์ไปแล้ว — ดู buildProfileBar())
-  // ย้ายมาไว้ขวาบนแทน ใต้แถบโปรไฟล์ (#globalProfileBar) โดยยังใช้ element เดิม (listener/
-  // ป๊อปอัปเดิมติดมาด้วยเป๊ะ ไม่ต้องสร้างใหม่) แค่ย้ายตำแหน่งแล้วปิด position:fixed เดิมทิ้ง
-  function positionUtilityStack() {
-    const stack = document.getElementById("gpbUtilityStack");
-    const bar = document.getElementById("globalProfileBar");
-    if (!stack || !bar) return;
-    // เอาความสูงจริงของแถบโปรไฟล์ตอนนั้น (รวมกรณีชื่อผู้เล่นยาวจนขึ้นบรรทัดใหม่ ฯลฯ)
-    // + ระยะห่างเล็กน้อย มาตั้งเป็นตำแหน่ง top ของสแต็กลูกบอล
-    stack.style.top = (bar.getBoundingClientRect().bottom + 10) + "px";
-  }
-
-  function relocateUtilityBalls() {
-    if (document.getElementById("gpbUtilityStack")) return; // กันเรียกซ้ำ
-
-    const stack = document.createElement("div");
-    stack.id = "gpbUtilityStack";
-    document.documentElement.appendChild(stack);
-
-    const mailBall = document.getElementById("mailFabBall");
-    if (mailBall) stack.appendChild(mailBall);
-
-    const dailyBall = document.getElementById("dailyFabBall");
-    if (dailyBall) stack.appendChild(dailyBall);
-
-    if (!mailBall && !dailyBall) { stack.remove(); return; } // ไม่มีลูกบอลไหนให้ย้ายเลยในหน้านี้
-
-    positionUtilityStack();
-    // ความสูงแถบโปรไฟล์อาจเปลี่ยน (เช่น หมุนจอ/ปรับขนาดจอ ทำให้ชื่อผู้เล่นตัดบรรทัดต่างไป)
-    window.addEventListener("resize", positionUtilityStack);
-
-    // BUGFIX: ช่วงเปิดเกมใหม่ๆ/เน็ตแลค บรรทัดข้างบนคำนวณ top ครั้งเดียวตอนนั้นเลย —
-    // ถ้าตอนนั้นแถบโปรไฟล์ยังสูงไม่เต็มที่ (เช่น ชื่อผู้เล่น/สถานะกิลด์ยังโหลดไม่มา,
-    // ฟอนต์ยังไม่ขึ้น, รูปประจำตัวยังไม่โหลด) ลูกบอลจะไปเกาะ top ที่ต่ำเกินจริง (ค้าง
-    // อยู่ใกล้ขอบบนจอ) แล้วไม่มีอะไรมาคำนวณซ้ำให้อีกเลยจนกว่าจะมี window resize จริงๆ
-    // (หมุนจอ/ปรับขนาดหน้าต่าง) — ResizeObserver แก้ตรงจุดแบบถาวร: เฝ้าดูกล่องของ
-    // #globalProfileBar ตรงๆ พอขนาดมันเปลี่ยนไม่ว่าเพราะอะไร (โหลดช้าแค่ไหนก็ตาม)
-    // จะคำนวณตำแหน่งใหม่ให้ทันทีเสมอ ไม่ต้องเดาเวลาโหลดเสร็จอีกต่อไป
-    const bar = document.getElementById("globalProfileBar");
-    if (bar && typeof ResizeObserver === "function") {
-      const ro = new ResizeObserver(() => positionUtilityStack());
-      ro.observe(bar);
-    } else if (bar) {
-      // เบราว์เซอร์เก่าที่ไม่รองรับ ResizeObserver: คำนวณซ้ำเป็นระยะสั้นๆ ช่วงแรกหลัง
-      // เปิดเกมพอ (คลุมเคสโหลดช้า) แล้วเลิกโพล กันกินทรัพยากรค้างยาว
-      let tries = 0;
-      const iv = setInterval(() => {
-        positionUtilityStack();
-        if (++tries >= 20) clearInterval(iv);
-      }, 250);
-    }
-  }
-
-  // ---------------------------------------------------------------- DOM: ป๊อปอัปหน้าบัญชี
-  function buildAccountPopup() {
-    const overlay = document.createElement("div");
-    overlay.id = "acctpOverlay";
-    overlay.className = "acctp-overlay";
-    overlay.setAttribute("role", "dialog");
-    overlay.setAttribute("aria-modal", "true");
-    overlay.innerHTML = `
-      <div class="acctp-sheet">
-        <div class="acctp-handle"></div>
-        <div class="acctp-header">
-          <h3><span class=gicon-user></span> บัญชีของฉัน</h3>
-          <div class="acctp-header-actions">
-            <button class="acctp-icon-btn" id="acctpCloseBtn" title="ปิด"><span class=gicon-close></span></button>
-          </div>
-        </div>
-        <div class="acctp-body">
-          <div id="acctProfileCard">
-            <div id="acctAvatarRing" class="frame-fx"><span class=gicon-shield></span></div>
-            <div id="acctProfileMain">
-              <div id="acctUsernameRow">
-                <span id="acctUsername">-</span>
-                <button id="acctRenameBtn" style="display:none">เปลี่ยนชื่อ</button>
-              </div>
-              <span id="acctStatusPill"><span class="dot"></span><span id="acctStatusText2">-</span></span>
-              <div id="acctPublicIdWrap" style="display:none">
-                ID: <span id="acctPublicId" title="แตะเพื่อคัดลอก">-</span><span id="acctCopiedHint">คัดลอกแล้ว <span class=gicon-check></span></span>
-              </div>
-              <div id="acctEquippedBadges"></div>
-              <span id="acctNoBadgesHint" style="display:none"></span>
-            </div>
-          </div>
-
-          <p id="acctLoggedOutMsg" style="display:none">ยังไม่ได้เข้าสู่ระบบ — กรอกชื่อผู้เล่นและ PIN ในกล่องที่เด้งขึ้นมาเพื่อดูข้อมูลบัญชีของคุณ</p>
-          <div class="acct-actions">
-            <button id="acctUpgradeBtn" style="display:none">ผูกบัญชีด้วยชื่อและ PIN</button>
-            <button id="acctLoginBtn" style="display:none">เข้าสู่ระบบ / สมัคร</button>
-            <button id="acctLogoutBtn" style="display:none">ออกจากระบบ</button>
-            <button id="acctSwitchBtn" style="display:none">สลับบัญชี</button>
-          </div>
-          <p id="acctMailboxHint" style="display:none"><span class=gicon-mailbox></span> กดรูปซองจดหมายในแถบด้านบนเพื่อรับของรางวัล</p>
-
-          <div class="acctp-section" id="acctEconomyPanel" style="display:none">
-            <h4><span class=gicon-chart-up></span> ทรัพยากรของฉัน</h4>
-            <div class="acct-row"><span class="label"><span class=gicon-coin></span> เงิน</span><span class="value" id="acctMoney">0</span></div>
-            <div class="acct-row"><span class="label"><span class=gicon-card></span> การ์ดในเด็ค</span><span class="value" id="acctDeckCount">0</span></div>
-            <div class="acct-row"><span class="label"><span class=gicon-shield></span> อุปกรณ์ในกระเป๋า</span><span class="value" id="acctEquipCount">0</span></div>
-            <div id="acctBag"></div>
-          </div>
-
-          <div class="acctp-section" id="acctTeamPanel" style="display:none">
-            <h4><span class=gicon-card></span> ทีมที่จัดไว้</h4>
-            <div id="acctTeamRow">
-              <p id="acctTeamEmptyHint" style="display:none">ยังไม่ได้จัดทีม — ไปที่หน้า "จัดเด็ค" เพื่อเลือกการ์ดเข้าทีม</p>
-              <div id="acctTeamGrid"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    `;
-    document.body.appendChild(overlay);
-
-    // ══ POPUP ย่อย: เลือกปก + กรอบ ══
-    const cosOverlay = document.createElement("div");
-    cosOverlay.id = "acctCosmeticsOverlay";
-    cosOverlay.className = "acctp-overlay";
-    cosOverlay.setAttribute("role", "dialog");
-    cosOverlay.setAttribute("aria-modal", "true");
-    cosOverlay.innerHTML = `
-      <div class="acctp-sheet">
-        <div class="acctp-handle"></div>
-        <div class="acctp-header">
-          <h3><span class=gicon-frame></span> ปกและกรอบปก</h3>
-          <button class="acctp-icon-btn" id="acctCosmeticsCloseBtn"><span class=gicon-close></span></button>
-        </div>
-        <div class="acctp-tabs" style="margin:10px 16px 0">
-          <button class="acctp-tab active" id="acctTabAvatar"><span class=gicon-palette></span> เลือกปก</button>
-          <button class="acctp-tab" id="acctTabFrame"><span class=gicon-frame></span> กรอบปก (<span id="acctFrameEquippedName">ไม่มี</span>)</button>
-        </div>
-        <div class="acctp-body">
-          <div id="acctCosTabAvatar">
-            <div id="acctAvatarGrid"></div>
-          </div>
-          <div id="acctCosTabFrame" style="display:none">
-            <p id="acctFrameHint">กรอบปกต้องปลดล็อกจากความสำเร็จในเกม หรือซื้อได้ในร้านค้ากิลด์</p>
-            <div class="acct-badge-grid" id="acctFrameGrid"></div>
-          </div>
-        </div>
-      </div>
-    `;
-    document.body.appendChild(cosOverlay);
-
-    // ══ POPUP ย่อย: เหรียญความสำเร็จ ══
-    const badgeOverlay = document.createElement("div");
-    badgeOverlay.id = "acctBadgeOverlay";
-    badgeOverlay.className = "acctp-overlay";
-    badgeOverlay.setAttribute("role", "dialog");
-    badgeOverlay.setAttribute("aria-modal", "true");
-    badgeOverlay.innerHTML = `
-      <div class="acctp-sheet">
-        <div class="acctp-handle"></div>
-        <div class="acctp-header">
-          <h3><span class=gicon-medal></span> เหรียญความสำเร็จ</h3>
-          <button class="acctp-icon-btn" id="acctBadgeCloseBtn"><span class=gicon-close></span></button>
-        </div>
-        <div class="acctp-body">
-          <p id="acctBadgeHint">แตะเพื่อติด/ถอดเหรียญที่ปลดล็อกแล้ว — เลือกโชว์ได้สูงสุด <span id="acctBadgeMax">3</span> เหรียญ (<span id="acctBadgeCount">0</span>/<span id="acctBadgeMax2">3</span>)</p>
-          <div id="acctBadgeCategories"></div>
-        </div>
-      </div>
-    `;
-    document.body.appendChild(badgeOverlay);
-
-
-  }
-
   // ---------------------------------------------------------------- helpers เปิด/ปิดป๊อปอัป
   function openOverlay(el) { el.classList.add("open"); }
   function closeOverlay(el) { el.classList.remove("open"); }
 
-  function setUtilityStackHidden(hidden) {
-    const stack = document.getElementById("gpbUtilityStack");
-    if (stack) stack.classList.toggle("gpb-utility-hidden", hidden);
-  }
-
-  function openAccountPopup() {
+  function openAccountPopup(state) {
     openOverlay(document.getElementById("acctpOverlay"));
-    setUtilityStackHidden(true); // ซ่อนลูกบอลเมล/ของรางวัลไว้ตลอดตอนแผ่นบัญชีเปิดอยู่
-    renderAccountPage();
+    renderAccountPage(state);
   }
   function closeAccountPopup() {
     closeOverlay(document.getElementById("acctpOverlay"));
-    setUtilityStackHidden(false); // เปิดแผ่นปิดแล้ว คืนลูกบอลกลับมาเหมือนเดิม
   }
 
   function openCosmeticsPopup() {
     if (!window.GameAPI || !GameAPI.isLoggedIn || !GameAPI.isLoggedIn()) return;
     openOverlay(document.getElementById("acctCosmeticsOverlay"));
     switchCosTab("avatar");
-    if (!_cosmeticsState) loadAndRenderCosmetics();
+    if (_cosmeticsState) renderCosmeticsOptions();
+    else loadAndRenderCosmetics();
   }
   function closeCosmeticsPopup() { closeOverlay(document.getElementById("acctCosmeticsOverlay")); }
   function switchCosTab(tab) {
-    document.getElementById("acctCosTabAvatar").style.display = tab === "avatar" ? "" : "none";
-    document.getElementById("acctCosTabFrame").style.display = tab === "frame" ? "" : "none";
+    document.getElementById("acctCosTabAvatar").hidden = !(tab === "avatar");
+    document.getElementById("acctCosTabFrame").hidden = !(tab === "frame");
     document.getElementById("acctTabAvatar").classList.toggle("active", tab === "avatar");
     document.getElementById("acctTabFrame").classList.toggle("active", tab === "frame");
   }
@@ -599,53 +91,22 @@
     document.getElementById("acctStatusText2").innerHTML = text;
   }
 
-  function renderAcctBagRows() {
+  function renderAcctBagRows(bag) {
     const mount = document.getElementById("acctBag");
     if (!mount || typeof BAG_DISPLAY_ITEMS === "undefined") return;
     mount.innerHTML = BAG_DISPLAY_ITEMS.map((item) => {
       const acctId = "acct" + item.id.charAt(0).toUpperCase() + item.id.slice(1);
       const icon = typeof itemIconHTML === "function" ? itemIconHTML(item.id) : "";
-      return `<div class="acct-row"><span class="label">${icon}${item.label}</span><span class="value" id="${acctId}">0</span></div>`;
+      return `<div class="acct-row"><span class="label">${icon}${item.label}</span><span class="value" id="${acctId}">${Number(bag[item.id] || 0)}</span></div>`;
     }).join("");
   }
 
-  // แสดง "เด็คที่จัดไว้" ทั้ง 5 ชุด (ชื่อที่ตั้งเอง + การ์ดในเด็คนั้น) — อ่านจาก
-  // localStorage "teamDecks" ตรง ๆ (ไม่พึ่ง team-store.js เพราะบางหน้าที่เปิดป๊อปอัป
-  // แอคเคาท์ไม่ได้โหลดไฟล์นั้น) ใช้ deckList (จาก server state ที่ fetch มาแล้ว)
-  // มาจับคู่หาชื่อ/ดาวของแต่ละการ์ดในแต่ละเด็ค
-  function renderAcctTeam(deckList) {
-    const panel = document.getElementById("acctTeamPanel");
+  function renderAcctTeam({ deck, teamSets }) {
     const grid = document.getElementById("acctTeamGrid");
-    const emptyHint = document.getElementById("acctTeamEmptyHint");
-    if (!panel || !grid || !emptyHint) return;
-    panel.style.display = "block";
-
-    let teamDecks = [];
-    try { teamDecks = JSON.parse(localStorage.getItem("teamDecks") || localStorage.getItem("teams:" + localStorage.getItem("playerId")) || "[]"); }
-    catch (e) { teamDecks = []; }
-
-    // ข้อมูลเก่าก่อนมีระบบหลายเด็ค (ยังไม่เคยเปิดหน้า "จัดเด็ค" หลังอัปเดต) — เผื่อไว้
-    if (!Array.isArray(teamDecks) || teamDecks.length === 0) {
-      let legacy = [];
-      try { legacy = JSON.parse(localStorage.getItem("selectedIndexes") || "[]"); }
-      catch (e) { legacy = []; }
-      teamDecks = legacy.length > 0 ? [{ name: "เด็ค1", indexes: legacy }] : [];
-    }
-
-    const deck = Array.isArray(deckList) ? deckList : [];
-    const hasAnyCard = teamDecks.some((d) => Array.isArray(d.indexes) && d.indexes.length > 0);
-
-    if (!hasAnyCard) {
-      grid.innerHTML = "";
-      emptyHint.style.display = "block";
-      return;
-    }
-    emptyHint.style.display = "none";
-
-    grid.innerHTML = teamDecks.filter(d => d?.indexes?.length).map((d) => {
-      const cards = (Array.isArray(d.indexes) ? d.indexes : [])
-        .map((id) => deck.find((c) => c && c.id === id))
-        .filter(Boolean);
+    const teams = teamSets.filter(team => team.indexes.length);
+    document.getElementById("acctTeamEmptyHint").hidden = teams.length > 0;
+    grid.innerHTML = teams.map((d) => {
+      const cards = d.indexes.map(id => deck.find(c => c.id === id)).filter(Boolean);
 
       const cardsHTML = cards.length > 0
         ? cards.map((card, i) => {
@@ -665,45 +126,42 @@
     }).join("");
   }
 
-  // ---------------------------------------------------------------- แถบกลาง (ชื่อ/รูป/สถานะ)
-  function renderGlobalBar(loggedIn, username, statusHtml, avatarHtml, frameClass) {
-    document.getElementById("gpbUsername").textContent = loggedIn ? username : "ผู้เล่น";
-    document.getElementById("gpbStatusText").innerHTML = loggedIn ? statusHtml : "ยังไม่ได้เข้าสู่ระบบ";
-    const ring = document.getElementById("gpbAvatarRing");
-    ring.innerHTML = (avatarHtml || "<span class=gicon-shield></span>") + FRAME_GEMS_HTML;
-    ring.classList.remove("rarity-Rare", "rarity-Epic", "rarity-Legendary", "rarity-Mythical");
-    if (frameClass) ring.classList.add(frameClass);
-  }
-
-  async function renderAccountPage() {
+  async function renderAccountPage(state) {
     const loggedIn = window.GameAPI && GameAPI.isLoggedIn && GameAPI.isLoggedIn();
-    document.getElementById("acctUpgradeBtn").style.display = loggedIn && GameAPI.isGuest() ? "block" : "none";
-    document.getElementById("acctLoginBtn").style.display = loggedIn ? "none" : "inline-block";
-    document.getElementById("acctLogoutBtn").style.display = loggedIn ? "inline-block" : "none";
-    document.getElementById("acctSwitchBtn").style.display = loggedIn && !GameAPI.isGuest() ? "inline-block" : "none";
-    document.getElementById("acctRenameBtn").style.display = loggedIn && !GameAPI.isGuest() ? "inline-block" : "none";
-    document.getElementById("acctLoggedOutMsg").style.display = loggedIn ? "none" : "block";
-    document.getElementById("acctEconomyPanel").style.display = loggedIn ? "block" : "none";
-    document.getElementById("acctTeamPanel").style.display = loggedIn ? "block" : "none";
-    document.getElementById("acctMailboxHint").style.display = loggedIn ? "block" : "none";
-    document.getElementById("acctPublicIdWrap").style.display = loggedIn ? "block" : "none";
+    document.getElementById("acctUpgradeBtn").hidden = !(loggedIn && GameAPI.isGuest());
+    document.getElementById("acctLoginBtn").hidden = loggedIn;
+    document.getElementById("acctLogoutBtn").hidden = !loggedIn;
+    document.getElementById("acctSwitchBtn").hidden = !(loggedIn && !GameAPI.isGuest());
+    document.getElementById("acctRenameBtn").hidden = !(loggedIn && !GameAPI.isGuest());
+    document.getElementById("acctLoggedOutMsg").hidden = loggedIn;
+    document.getElementById("acctEconomyPanel").hidden = !loggedIn;
+    document.getElementById("acctTeamPanel").hidden = !loggedIn;
+    document.getElementById("acctMailboxHint").hidden = !loggedIn;
+    document.getElementById("acctPublicIdWrap").hidden = !loggedIn;
 
     if (!loggedIn) {
       document.getElementById("acctUsername").textContent = "-";
       setStatusPill("ยังไม่ได้เข้าสู่ระบบ");
       document.getElementById("acctEquippedBadges").innerHTML = "";
-      document.getElementById("acctNoBadgesHint").style.display = "none";
+      document.getElementById("acctNoBadgesHint").hidden = true;
       const ring = document.getElementById("acctAvatarRing");
       ring.innerHTML = "<span class=gicon-shield></span>";
       ring.classList.remove("rarity-Rare", "rarity-Epic", "rarity-Legendary", "rarity-Mythical");
       _cosmeticsState = null;
-      renderGlobalBar(false);
       return;
     }
 
     const username = localStorage.getItem("username") || "-";
     document.getElementById("acctUsername").textContent = username;
     setStatusPill("เข้าสู่ระบบแล้ว <span class=gicon-check-circle></span>");
+
+    // The shell already owns the inventory and the selected teams.
+    document.getElementById("acctMoney").textContent = state.money.toLocaleString("en-US");
+    document.getElementById("acctDeckCount").textContent = state.deck.length;
+    document.getElementById("acctEquipCount").textContent = state.equip_bag.length;
+    renderAcctBagRows(state.bag);
+    renderAcctTeam(state);
+    loadAndRenderBadges();
 
     const me = await GameAPI.refreshMe();
     document.getElementById("acctPublicId").textContent = me?.publicId || localStorage.getItem("publicId") || "-";
@@ -713,38 +171,6 @@
       statusHtml = bad ? "<span class=gicon-warning></span> บัญชีถูกระงับการใช้งาน" : "<span class=gicon-block></span> บัญชีถูกแบน";
       setStatusPill(statusHtml, bad ? "status-warn" : "status-bad");
     }
-    renderGlobalBar(true, username, statusHtml);
-
-    const state = await GameAPI.fetchEconomyState();
-    if (!state) {
-      setStatusPill("โหลดข้อมูลไม่สำเร็จ ลองรีเฟรชหน้า", "status-warn");
-      return;
-    }
-
-    const money = typeof state.money === "number" ? state.money : 0;
-    document.getElementById("acctMoney").textContent = money;
-    document.getElementById("acctDeckCount").textContent = Array.isArray(state.deck) ? state.deck.length : 0;
-    const acctEquipCountEl = document.getElementById("acctEquipCount");
-    if (acctEquipCountEl) acctEquipCountEl.textContent = Array.isArray(state.equip_bag) ? state.equip_bag.length : 0;
-
-    const bag = state.bag || {};
-    const bagFields = {
-      acctMemoryRare: "memoryRare", acctMemoryEpic: "memoryEpic",
-      acctMemoryLegendary: "memoryLegendary", acctMemoryMythical: "memoryMythical",
-      acctMemoryCosmic: "memoryCosmic", acctShardGray: "shardGray",
-      acctShardBlue: "shardBlue", acctShardPurple: "shardPurple",
-      acctShardGold: "shardGold", acctShardRed: "shardRed", acctShardSky: "shardSky",
-    };
-    renderAcctBagRows();
-    for (const [elId, key] of Object.entries(bagFields)) {
-      const el = document.getElementById(elId);
-      if (el) el.textContent = bag[key] || 0;
-    }
-
-    renderAcctTeam(state.deck);
-
-    loadAndRenderBadges();
-    loadAndRenderCosmetics();
   }
 
   async function loadAndRenderBadges() {
@@ -832,6 +258,10 @@
     if (!data) return;
     _cosmeticsState = data;
     applyAvatarRing();
+    if (document.getElementById("acctCosmeticsOverlay").classList.contains("open")) renderCosmeticsOptions();
+  }
+
+  function renderCosmeticsOptions() {
     renderAvatarGrid();
     renderFrameGrid();
   }
@@ -851,14 +281,10 @@
     document.getElementById("acctFrameEquippedName").textContent = frame ? frame.name : "ไม่มี";
 
     // ให้แถบกลางด้านบนใช้ปกและกรอบเดียวกันเป๊ะๆ
-    const gpbRing = document.getElementById("gpbAvatarRing");
-    gpbRing.classList.remove("rarity-Rare", "rarity-Epic", "rarity-Legendary", "rarity-Mythical", "frame-special-img-ring");
-    gpbRing.innerHTML = avatarHtml + frameDecorHtml(frame ? frame.key : null);
-    if (frameClass) gpbRing.classList.add(frameClass);
     const art = document.getElementById('playerArt');
     if (art) {
       art.className = 'frame-fx ' + (frameClass || '');
-      art.innerHTML = gpbRing.innerHTML;
+      art.innerHTML = ring.innerHTML;
     }
   }
 
@@ -1000,7 +426,6 @@
       const result = await GameAPI.updateUsername(trimmed);
       if (result?.username) {
         document.getElementById("acctUsername").textContent = result.username;
-        document.getElementById("gpbUsername").textContent = result.username;
         const identity = document.querySelector("#mast .identity > span");
         if (identity) identity.textContent = result.username;
         alert("เปลี่ยนชื่อสำเร็จ!");
@@ -1027,25 +452,11 @@
 
   // ---------------------------------------------------------------- init
   function init() {
-    injectStyles();
-    injectThemeLink();
-    buildProfileBar();
-    if (!document.querySelector("#mast")) relocateUtilityBalls();
-    buildAccountPopup();
     wireEvents();
-    // เติมชื่อ/รูปเบื้องต้นจาก localStorage ทันที (ก่อนรอ fetch จากเซิร์ฟเวอร์)
-    const loggedIn = window.GameAPI && GameAPI.isLoggedIn && GameAPI.isLoggedIn();
-    renderGlobalBar(loggedIn, localStorage.getItem("username") || "-", "");
+    const loggedIn = GameAPI.isLoggedIn();
     if (loggedIn) loadAndRenderCosmetics();
   }
 
-  // เผื่อกรณี auth-ui.js เด้ง modal login ตอน DOMContentLoaded พอดี — รันหลังจากนั้นเล็กน้อยก็พอ
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", init);
-  } else {
-    init();
-  }
-
-  // เปิดให้หน้าอื่น (เช่น ปุ่มเมนู  ของ nav-fab.js) เรียกเปิดป๊อปอัปนี้ได้โดยตรง
+  document.addEventListener("DOMContentLoaded", init);
   window.AccountPanel = { open: openAccountPopup, close: closeAccountPopup };
 })();

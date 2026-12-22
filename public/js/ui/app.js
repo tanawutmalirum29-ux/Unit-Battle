@@ -14,8 +14,12 @@ import { adventure, adventureAction } from './adventure.js';
 import { roster, rosterAction, resetFilters, refreshRoster } from './roster.js';
 import { shop, summon, marketAction } from './market.js';
 import { combatAction } from './combat.js';
+import { social } from './social.js';
 
 const pages = {
+  friends: [social, 'เพื่อนและผู้ช่วย', 'social'],
+  guild: [social, 'กิลด์', 'social'],
+  pvp: [social, 'สมรภูมิ PvP', 'social'],
   game: [adventure, 'ต่อสู้', 'game'],
   deck: [roster, 'จัดทีม', 'deck'],
   upgrade: [roster, 'เลเวล', 'deck'],
@@ -32,6 +36,7 @@ const actions = {
   'fight retreat speed next lobby stop-auto': combatAction,
   'banner rates filters pull refresh offer buy exchange': marketAction,
 };
+let dispose;
 function paint() {
   if (s.fight || !s.teamSets.length) return;
   const [render, title, nav] = pages[s.page];
@@ -40,10 +45,14 @@ function paint() {
     if (item.dataset.nav === nav) item.setAttribute('aria-current', 'page');
     else item.removeAttribute('aria-current');
   });
-  render();
+  dispose?.();
+  dispose = undefined;
+  if (render === social) dispose = social(go);
+  else render();
 }
 let currentUrl = location.href;
 function route() {
+  if (!s.teamSets.length) return;
   if (s.fight) {
     history.pushState(null, '', currentUrl);
     if (!s.fight.paused) combatAction('retreat');
@@ -55,21 +64,34 @@ function route() {
   const url = new URL(currentUrl);
   const requested = url.searchParams.get('page') || url.pathname.split('/').pop().split('.')[0];
   s.page = Object.hasOwn(pages, requested) ? requested : 'game';
-  const mode = url.searchParams.get('mode');
+  const mode =
+    url.searchParams.get('mode') || (['boss', 'inf'].includes(requested) ? requested : history.state?.mode);
   if (['normal', 'boss', 'inf', 'guildboss'].includes(mode)) s.mode = mode;
   if (s.page === 'game' || !s.initialized) s.slot = logged() ? getActiveDeckSlot(s.mode) : 0;
+  history.replaceState({ mode: s.mode }, '');
   s.initialized = true;
   s.auto = false;
+  const boss = s.page === 'game' && s.mode === 'guildboss' && logged();
+  if (s.mode === 'guildboss') s.guild = boss ? undefined : null;
   paint();
+  if (requested === 'account') headerAction('account');
+  if (boss) {
+    const view = $('.scene');
+    GameAPI.guildBossStatus().then((data) => {
+      if (!view?.isConnected || s.fight || s.mode !== 'guildboss') return;
+      s.guild = data || null;
+      adventure();
+    });
+  }
 }
 function go(url) {
   if (s.pending || s.fight) return;
-  history.pushState(null, '', url);
+  if (new URL(url, location.href).href !== currentUrl) history.pushState(null, '', url);
   route();
 }
 document.addEventListener('click', async (e) => {
   const link = e.target.closest('a[data-screen]');
-  if (link && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+  if (link && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey && e.button === 0) {
     e.preventDefault();
     return go(link.href);
   }
@@ -102,17 +124,18 @@ window.addEventListener('popstate', route);
 window.addEventListener('paint', paint);
 window.addEventListener('inventory-changed', async (event) => {
   if (!logged()) return;
-  const data = event.detail || await GameAPI.fetchEconomyState();
+  const data = event.detail || (await GameAPI.fetchEconomyState());
   if (!data) return;
   const gear = data.equip_bag || data.equipBag;
-  const changed = (data.deck && JSON.stringify(data.deck) !== JSON.stringify(s.deck)) ||
+  const changed =
+    (data.deck && JSON.stringify(data.deck) !== JSON.stringify(s.deck)) ||
     (gear && JSON.stringify(gear) !== JSON.stringify(s.equip_bag));
   sync(data);
   if (changed) refreshRoster();
   if ($('#shade .inventory')) headerAction('inventory');
 });
 async function init() {
-  mountHeader();
+  app.innerHTML = '<div class="waiting">กำลังเตรียมทีม…</div>';
   if (!logged()) {
     s.deck = STARTER_TEAM.map((name, i) => ({
       name,
@@ -134,7 +157,7 @@ async function init() {
     if (!Array.isArray(data?.deck)) {
       app.innerHTML =
         '<div class="box empty">โหลดข้อมูลผู้เล่นไม่สำเร็จ <button class="btn" id="retry">ลองใหม่</button></div>';
-      $('#retry').onclick = () => location.reload();
+      $('#retry').onclick = boot;
       return;
     }
     sync(data);
@@ -143,12 +166,16 @@ async function init() {
       : Math.max(0, Number(localStorage.getItem('unlockedStage') || 1) - 1);
     s.stage = Math.min(Object.keys(STAGES).length, s.best + 1);
     s.infBest = inf.maxStage || 0;
-    if (new URL(location.href).searchParams.get('mode') === 'guildboss')
-      s.guild = await GameAPI.guildBossStatus();
   }
   route();
 }
-init().catch((e) => {
-  console.error(e);
-  app.innerHTML = '<div class="box empty">โหลดเกมไม่ได้ <a class="btn" href="game.html">ลองใหม่</a></div>';
-});
+function boot() {
+  init().catch((e) => {
+    console.error(e);
+    app.innerHTML =
+      '<div class="box empty">โหลดเกมไม่ได้ <button class="btn" id="retry">ลองใหม่</button></div>';
+    $('#retry').onclick = boot;
+  });
+}
+mountHeader();
+boot();

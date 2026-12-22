@@ -188,7 +188,7 @@ new MutationObserver((changes) => {
   }
   if (changed.size) schedule(false);
 }).observe(document.documentElement, {
-  childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'],
+  childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style', 'hidden'],
 });
 window.addEventListener('resize', schedule);
 window.visualViewport?.addEventListener('resize', schedule);
