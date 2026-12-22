@@ -334,6 +334,37 @@ test('player screens fit, reject scroll and pinch, and page through long lists',
       await visit('GACHA', '.banners');
       await visit('GACHAE', '.banners');
       await visit('shop', '.bazaar');
+      const shelf = page.locator('#app .shelf');
+      const banner = page.locator('#app .bazaar');
+      const bag = page.locator('#app [data-do=inventory]');
+      const offers = shelf.locator('[data-do=offer]');
+      assert.ok(await offers.count() > 0);
+      assert.equal(await page.locator('#app .bazaar h1, #app .box:has(.shelf) h2, #app .box:has(.shelf) > p').count(), 0);
+      let scrolled = false;
+      for (const size of [...sizes, [768, 1024], [1024, 768]]) {
+        await frame(page, size);
+        assert.equal(await page.locator('#app .pager, #app .shelf [data-off-page]').count(), 0);
+        assert.ok(await shelf.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+        const fixed = () => Promise.all([banner, bag, shelf].map(el => el.boundingBox()));
+        const initial = await fixed();
+        await shelf.evaluate(el => { el.scrollTop = 0; });
+        if (await shelf.evaluate(el => el.scrollHeight > el.clientHeight + 1)) {
+          scrolled = true;
+          const area = initial[2];
+          await page.mouse.move(area.x + area.width / 2, area.y + area.height / 2);
+          await page.mouse.wheel(0, 20000);
+          await page.waitForFunction(() => {
+            const el = document.querySelector('#app .shelf');
+            return el.scrollTop > 0 && el.scrollHeight - el.clientHeight - el.scrollTop <= 1;
+          });
+          const last = await offers.last().boundingBox();
+          assert.ok(last.y + last.height <= area.y + area.height + 1 && last.y + last.height >= area.y);
+        }
+        assert.deepEqual(await fixed(), initial);
+        await checkScreen(page);
+      }
+      assert.ok(scrolled, 'shop must scroll on at least one compact viewport');
+      await frame(page, sizes[0]);
       await page.locator('[data-do=social]').tap();
       await visit('friends', '#friendsList');
       await visit('guild', '#guildNoneView');
