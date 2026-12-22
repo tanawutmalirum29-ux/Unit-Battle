@@ -843,13 +843,17 @@ body.fighting { --foot: 0px; }
 #app .scout p { margin-block: 0; }
 #app .scout .game-choice { width: 100%; }
 #app .modes, .tabs { gap: min(1.5vw, 12px); }
+/* A press begun in landscape must not carry a translated link into the fixed portrait bar. */
+#navigation > :is(a,button) {
+  transform: none !important;
+  transition: filter .16s, background-color .16s;
+}
+#navigation > :is(a,button):active:not(:disabled) { filter: brightness(1.2); }
 #app .scene p { margin-block: 6px; }
 @media (max-width: 930px) {
   :root { --foot: clamp(50px, 8dvh, 70px); --head: clamp(46px, 7.2dvh, 65px); }
   #navigation { height: calc(var(--foot) + var(--safe-y)); }
   #navigation > * { height: var(--foot); min-width: 0; gap: 2px; padding-block: 2px; }
-  /* The bottom bar is flush with the viewport; pressed feedback must not move a link below it. */
-  #navigation > :is(a,button):active:not(:disabled) { transform: none; filter: brightness(1.2); }
   #navigation .pix { width: min(4.1dvh, 29px); height: min(4.1dvh, 29px); }
   #app .modes > .on:before, #app .modes > .on:after { display: none; }
 }
