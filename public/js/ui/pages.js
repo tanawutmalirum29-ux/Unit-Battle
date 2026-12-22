@@ -65,7 +65,7 @@ function gridPages(grid) {
 // Dialogs and social panels contain variable-height rows, tables, and grids.
 // Keep controls outside a long list on every page when there is space.
 const lists = [
-  '.stages', '.rate-list', '.inventory', '.reveals', 'tbody', '.gear-grid', '.checks',
+  '.stages', '.inventory', '.reveals', 'tbody', '.gear-grid', '.checks',
   '.deck-pick-grid', '.chat-box', '.battle-log', '#leaderboardList', '#historyList',
   '#friendsList', '#friendSearchResults', '#guildListMount',
 ].join(',');

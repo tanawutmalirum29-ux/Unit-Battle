@@ -3,7 +3,7 @@
 // แคชเฉพาะไฟล์หน้าตา (html/css/js/icons) เพื่อให้เปิดแอปได้เร็ว/ออฟไลน์ได้บางส่วน
 // ส่วน /api/* ปล่อยผ่านเน็ตเวิร์กเสมอ ห้ามแคชเด็ดขาด เพราะเป็นข้อมูลเกมสด (เงิน, กระเป๋า, ผลสุ่ม ฯลฯ)
 
-const CACHE_VERSION = "ub-shell-v13";
+const CACHE_VERSION = "ub-shell-v14";
 const APP_SHELL = [
   "/pages/game.html", "/dist/game.js", "/dist/game.css",
   "/fonts/kanit-thai-400-normal.woff2", "/manifest.json", "/icons/icon-192.png", "/icons/icon-512.png"

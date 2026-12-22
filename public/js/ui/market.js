@@ -68,23 +68,41 @@ export function summon(changeBanner = false) {
       .join('')}</div></div>`;
 }
 function rates() {
-  const [, pool] = current(),
-    total = pool.pool.reduce((t, c) => t + c.rate, 0);
-  const action = gear() ? 'ทิ้งโดยไม่ได้รับเหรียญ' : 'ขายคืนเป็นเหรียญ';
+  const [, pool] = current();
+  const total = pool.pool.reduce((sum, item) => sum + item.rate, 0);
+  const blocked = new Set(autoList());
+  const action = gear() ? 'ทิ้งอัตโนมัติโดยไม่ได้เหรียญ' : 'ขายคืนเป็นเหรียญอัตโนมัติ';
+  const rows = pool.pool.map((item) => {
+    const name = esc(item.name);
+    const chance = Number(((100 * item.rate) / total).toPrecision(4));
+    return `<label class="rate-option ${item.rarity}">
+      <span class="rate-art" aria-hidden="true">${itemImage(item)}</span>
+      <span class="rate-info"><span class="rarity">${name}</span>
+        <small>${gear() ? bonus(item) : esc(item.rarity)}</small></span>
+      <b>${chance}%</b>
+      <input type="checkbox" value="${name}" ${blocked.has(item.name) ? 'checked' : ''}>
+    </label>`;
+  });
   modal(
     'อัตราออกและตัวกรอง',
-    `<p>ติ๊กชื่อที่ต้องการ${action}อัตโนมัติเมื่อสุ่มได้ ใช้กับทุกตู้</p>
-    <div class="rate-list">${pool.pool
-      .map(
-        (c) => `<label class="check ${c.rarity}">${itemImage(c)}
-      <span class="rarity">${esc(c.name)}<small>${gear() ? bonus(c) : esc(c.rarity)}</small></span>
-      <b>${Number(((100 * c.rate) / total).toPrecision(4))}%</b>
-      <input type="checkbox" value="${esc(c.name)}" ${autoList().includes(c.name) ? 'checked' : ''}></label>`,
-      )
-      .join('')}</div>
-    <button class="btn gold full" data-do="filters">บันทึกตัวกรอง</button>`,
+    `<p id="rate-hint">แตะเพื่อขีดฆ่า เมื่อสุ่มได้จากตู้ใดก็ตาม ระบบจะ${action}</p>
+    <div class="rate-list popup-scroll" role="region" aria-label="${esc(pool.featuredCard.bannerName)}"
+      aria-describedby="rate-hint" tabindex="0">${rows.join('')}</div>
+    <footer class="line">
+      <span>ขีดฆ่าในตู้นี้ <output id="rate-count"></output> / ${rows.length}</span>
+      <button class="btn gold" data-do="filters">บันทึกตัวกรอง</button>
+    </footer>`,
+    { layout: 'rates' },
   );
+  const list = $('.rate-list');
+  const count = $('#rate-count');
+  function updateCount() {
+    count.value = list.querySelectorAll('input:checked').length;
+  }
+  list.addEventListener('change', updateCount);
+  updateCount();
 }
+
 async function pull(n) {
   const isGear = gear(),
     [key, pool] = current(),

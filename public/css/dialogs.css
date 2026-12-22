@@ -1,5 +1,5 @@
 /* A tab switch replaces the content area, never the outer frame. */
-#shade .tabbed,
+#shade .dialog-body:not(.scroll),
 #shade .dialog:has(.chapters) > .scroll,
 html .popup-scroll {
   flex: 1 1 0;
@@ -13,7 +13,7 @@ html .popup-scroll {
   width: min(100%, 680px);
   height: min(100%, 560px);
 }
-.standings .tabbed {
+.standings .dialog-body {
   display: flex;
   flex-direction: column;
   padding: 0 var(--edge) var(--edge);

@@ -195,8 +195,8 @@ export function closeModal() {
   if (formerFocus?.isConnected) formerFocus.focus({ preventScroll: true });
 }
 let formerFocus;
-// Tabbed dialogs own their scroll region. Other dialogs use the existing pager.
-export function modal(title, html, { wide = false, tabs = '' } = {}) {
+// Named layouts manage their own scroll region. Generic dialogs use the pager.
+export function modal(title, html, { wide = false, layout = '' } = {}) {
   if ($('#shade .dialog')?.getAttribute('aria-label') === title) {
     GameUpdates.patch($('#shade .dialog-body'), html);
     return;
@@ -210,9 +210,9 @@ export function modal(title, html, { wide = false, tabs = '' } = {}) {
   }
   document.documentElement.classList.add('dialog-open');
   $('#shade').innerHTML =
-    `<section class="dialog box ${tabs} ${wide ? 'wide' : ''}" role="dialog" aria-modal="true" aria-label="${esc(title)}">
+    `<section class="dialog box ${layout} ${wide ? 'wide' : ''}" role="dialog" aria-modal="true" aria-label="${esc(title)}">
     <header class="line"><h2>${esc(title)}</h2><button class="square" aria-label="ปิด" data-close>×</button></header>
-    <div class="dialog-body ${tabs ? 'tabbed' : 'scroll'}">${html}</div></section>`;
+    <div class="dialog-body${layout ? '' : ' scroll'}">${html}</div></section>`;
   $('#shade [data-close]').focus({ preventScroll: true });
 }
 export function details(unit, extra = '') {
@@ -285,7 +285,7 @@ async function showRankings(mode = 'normal') {
       <button aria-pressed="${mode === 'normal'}" class="${mode === 'normal' ? 'on' : ''}" data-do="ranking" data-id="normal">ผจญภัย</button>
       <button aria-pressed="${mode === 'inf'}" class="${mode === 'inf' ? 'on' : ''}" data-do="ranking" data-id="inf">หอคอยไร้สิ้นสุด</button>
     </div><div class="popup-scroll" id="rankings" data-entry="${mode}" tabindex="0" aria-live="polite">กำลังโหลด…</div>`,
-    { tabs: 'standings' },
+    { layout: 'standings' },
   );
   const mount = $('#rankings');
   const entries = await GameAPI.rankings(mode);
