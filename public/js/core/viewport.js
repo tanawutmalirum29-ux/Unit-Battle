@@ -1,15 +1,15 @@
-// Only the codex card grid scrolls. Keep the document and other screens fixed.
+// Only the codex and quest lists scroll. Keep the document and other screens fixed.
 (() => {
   const trap = { capture: true, passive: false };
-  const inCodex = event => event.target.closest?.('#app .codex-list');
+  const inScrollArea = event => event.target.closest?.('#app .codex-list, #dailyFabOverlay.open .daily-fab-body');
   const prevent = (event) => {
     if (event.cancelable) event.preventDefault();
   };
   window.addEventListener('wheel', (event) => {
-    if (event.ctrlKey || event.metaKey || !inCodex(event)) prevent(event);
+    if (event.ctrlKey || event.metaKey || !inScrollArea(event)) prevent(event);
   }, trap);
   window.addEventListener('touchmove', (event) => {
-    if (event.touches.length !== 1 || !inCodex(event)) prevent(event);
+    if (event.touches.length !== 1 || !inScrollArea(event)) prevent(event);
   }, trap);
   for (const type of ['gesturestart', 'gesturechange', 'gestureend', 'dblclick']) {
     window.addEventListener(type, prevent, trap);
@@ -23,7 +23,7 @@
           ['NumpadAdd', 'NumpadSubtract', 'Numpad0'].includes(event.code)) prevent(event);
       return;
     }
-    if (inCodex(event) || event.target.closest?.('input, textarea, select, [contenteditable]')) return;
+    if (inScrollArea(event) || event.target.closest?.('input, textarea, select, [contenteditable]')) return;
     if (['PageUp', 'PageDown', 'Home', 'End', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key) ||
         (event.key === ' ' && !event.target.closest?.('button, [role="button"]'))) prevent(event);
   }, trap);

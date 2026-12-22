@@ -447,14 +447,17 @@ html [data-off-page], html .pager[hidden] { display: none !important; }
   #app .manage + .box .collection[data-compact] .unit .rarity { display: none; }
 }
 
-/* The filters stay above a single vertically scrolling codex grid. */
-#app .codex-list {
-  grid-auto-rows: max-content;
+/* Contain swipes inside each list, even at its first and last items. */
+#app .codex-list, html .daily-fab-body {
   overflow: hidden auto;
   overscroll-behavior: none;
   touch-action: pan-y;
   scrollbar-width: thin;
   scrollbar-color: #617fad #111d38;
+}
+html .daily-fab-body:focus-visible { outline: 2px solid #94b7ed; outline-offset: -2px; }
+#app .codex-list {
+  grid-auto-rows: max-content;
   padding-block: 3px 5px;
 }
 #app .codex-list:focus-visible { outline: 2px solid #94b7ed; outline-offset: 2px; }
@@ -534,7 +537,7 @@ html #shade .dialog, html :is(.acctp-sheet,.daily-fab-modal,.mail-fab-modal,.hel
 html .acctp-sheet { padding-bottom: 10px; }
 html .helper-picker-sheet { margin: 0; }
 html .dialog > header { flex: none; }
-#shade .scroll, html :is(.acctp-body,.daily-fab-body,.mail-fab-list,.mail-fab-detail,#helperPickerList) {
+#shade .scroll, html :is(.acctp-body,.mail-fab-list,.mail-fab-detail,#helperPickerList) {
   min-height: 0;
   overflow: clip;
 }
@@ -544,9 +547,23 @@ html .mail-fab-list > * { flex: none; }
   max-height: none;
   overflow: visible;
 }
+html .daily-fab-countdown[hidden] { display: none; }
 html .daily-fab-streak-row { flex-wrap: wrap; overflow: visible; }
 html .daily-fab-streak-day { width: auto; min-width: 50px; flex: 1; padding-inline: 2px; }
 html .daily-fab-streak-day-reward { font-size: 13px; }
+@media (max-width: 445px) {
+  html .daily-fab-streak-day { flex-basis: calc(25% - 6px); }
+  html .daily-fab-streak-row::before { display: none; }
+  html .daily-fab-mission { gap: 7px; padding: 10px; }
+  html .daily-fab-mission-bottom, html .daily-fab-bonus { flex-wrap: wrap; gap: 5px; }
+  html :is(.daily-fab-mission-bottom,.daily-fab-bonus) > :last-child { margin-left: auto; }
+}
+@media (max-height: 520px), (max-width: 445px) and (max-height: 640px) {
+  html .daily-fab-login-chest { display: none; }
+  html .daily-fab-streak-row { padding-block: 3px; margin-bottom: 6px; }
+  html .daily-fab-streak-day { padding-block: 4px; }
+  html .daily-fab-login-box { padding: 6px; gap: 5px; }
+}
 #social { overflow: clip; }
 #social .social-banner { margin-block: var(--space); padding: var(--edge) 4%; }
 #social :is(.guild-tabs,.friends-tabs,.pvp-tabs) {
@@ -559,7 +576,10 @@ html .daily-fab-streak-day-reward { font-size: 13px; }
   padding: 4px 7px;
 }
 @media (max-height: 660px), (max-width: 720px) {
-  #shade .dialog > header, #shade .scroll, html .acctp-body, html .daily-fab-body { padding: 8px 10px; }
+  #shade .dialog > header, #shade .scroll, html .acctp-body { padding: 8px 10px; }
+  html .daily-fab-body { padding: 0 10px 10px; }
+  html .daily-fab-countdown { margin: 9px 10px; }
+  html .daily-fab-mission { padding-block: 9px; margin-bottom: 8px; }
   #shade .dialog > header h2 { font-size: 17px; }
   #shade .square { width: 30px; height: 30px; }
   #social .social-banner p { display: none; }
@@ -660,7 +680,11 @@ body.fighting #app {
   #app .box:has(.collection) > p { display: none; }
   #app .manage .squad .unit .image, #app .manage .squad .vacant { max-height: 19dvh; }
   #app .manage .box { padding: 4px; }
-  html .daily-fab-login-box { padding: 6px; }
+  html .daily-fab-tabs { padding-top: 5px; }
+  html .daily-fab-tab { flex-direction: row; justify-content: center; padding-block: 6px; }
+  html .daily-fab-countdown { margin-block: 6px; padding-block: 2px; }
+  html .daily-fab-login-box { display: grid; grid-template-columns: 1fr 1fr; justify-items: center; gap: 0; }
+  html .daily-fab-login-box :is(.daily-fab-claim-btn,.daily-fab-claimed-label) { grid-column: 2; grid-row: 1 / 4; }
   html .daily-fab-login-reward, html .daily-fab-login-total { margin-block: 3px; font-size: 13px; }
 }
 @media (max-width: 930px) {

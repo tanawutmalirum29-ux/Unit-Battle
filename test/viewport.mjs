@@ -14,14 +14,23 @@ async function frame(page, [width, height]) {
   });
 }
 
+async function swipeUp(cdp, x, y) {
+  const touch = (type, dy) => cdp.send('Input.dispatchTouchEvent', {
+    type, touchPoints: type === 'touchEnd' ? [] : [{ x, y: y - dy, id: 1 }],
+  });
+  await touch('touchStart', 0);
+  for (const dy of [20, 45, 75, 110]) await touch('touchMove', dy);
+  await touch('touchEnd');
+}
+
 async function checkScreen(page) {
   const issues = await page.evaluate(() => {
     const errors = [];
     const doc = document.scrollingElement;
     if (doc.scrollHeight > innerHeight || doc.scrollWidth > innerWidth || scrollX || scrollY ||
         visualViewport.scale !== 1) errors.push('viewport moved or scaled');
-    // Only the cards inside this region can extend beyond the viewport.
-    for (const el of document.querySelectorAll('button:not([data-do="catalog-item"]), input, select, a[href], .combatant, .pager, .codex-list')) {
+    // List items can extend past the viewport, but each list itself must fit.
+    for (const el of document.querySelectorAll('button:not([data-do="catalog-item"], #dailyFabBody button), input, select, a[href], .combatant, .pager, .codex-list, #dailyFabBody')) {
       const r = el.getBoundingClientRect();
       if (!el.offsetWidth || getComputedStyle(el).visibility === 'hidden') continue;
       const name = el.id || el.dataset.do || el.className || el.tagName;
@@ -152,12 +161,7 @@ test('player screens fit, reject scroll and pinch, and page through long lists',
       const filters = await page.locator('.filters').boundingBox();
       const area = await list.boundingBox();
       const x = area.x + area.width * .4, y = area.y + area.height * .75;
-      const touch = (type, dy) => cdp.send('Input.dispatchTouchEvent', {
-        type, touchPoints: type === 'touchEnd' ? [] : [{ x, y: y - dy, id: 1 }],
-      });
-      await touch('touchStart', 0);
-      for (const dy of [20, 45, 75, 110]) await touch('touchMove', dy);
-      await touch('touchEnd');
+      await swipeUp(cdp, x, y);
       await page.waitForFunction(() => document.querySelector('.codex-list').scrollTop > 0);
       assert.equal(await page.locator('#shade').count(), 0);
       assert.deepEqual(await page.locator('.filters').boundingBox(), filters);
@@ -250,6 +254,62 @@ test('player screens fit, reject scroll and pinch, and page through long lists',
     assert.equal(await first.evaluate(el => el.isConnected), true);
     assert.equal(await list.evaluate(el => el.scrollTop), position);
     await checkScreen(page);
+  });
+
+  await t.test('all four reward tabs share one frame with a scrollable quest list and fixed controls', async () => {
+    await frame(page, sizes[0]);
+    // Complete the summon mission in this disposable player's account.
+    assert.ok(await page.evaluate(async () => (await GameAPI.gachaRoll(Object.keys(GACHA_POOLS)[0], 1, [])).ok));
+    await page.goto(worker.root + '/pages/GACHA.html');
+    await page.locator('[data-do=quests]').tap();
+    await page.waitForSelector('.daily-fab-login-box');
+    const modal = page.locator('.daily-fab-modal');
+    const list = page.locator('#dailyFabBody');
+    const close = page.locator('#dailyFabCloseBtn');
+    const tabs = page.locator('.daily-fab-tabs');
+    const timer = page.locator('.daily-fab-countdown');
+    await modal.evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)));
+    const cdp = await page.context().newCDPSession(page);
+    for (const size of sizes) {
+      await frame(page, size);
+      const fixed = () => Promise.all([modal, close, tabs, timer, list].map(el => el.boundingBox()));
+      await page.locator('[data-scope-tab=login]').tap();
+      const initial = await fixed();
+      const area = initial.at(-1);
+      const x = area.x + area.width / 2, y = area.y + area.height * .8;
+      await checkScreen(page);
+      for (const scope of ['daily', 'weekly', 'monthly']) {
+        await page.locator(`[data-scope-tab="${scope}"]`).tap();
+        await list.locator('.daily-fab-bonus').waitFor();
+        assert.equal(await modal.locator('.pager, [data-off-page]').count(), 0);
+        assert.ok(await list.evaluate(el => el.scrollTop === 0 && el.scrollWidth === el.clientWidth));
+        assert.deepEqual(await fixed(), initial);
+        if (size[0] === 944) {
+          await swipeUp(cdp, x, y);
+          await page.waitForFunction(() => document.getElementById('dailyFabBody').scrollTop > 0);
+        }
+        await page.mouse.move(x, y);
+        await page.mouse.wheel(0, 2000);
+        await page.waitForFunction(() => {
+          const el = document.getElementById('dailyFabBody');
+          return el.scrollHeight - el.clientHeight - el.scrollTop <= 1;
+        });
+        const bonus = await list.locator('.daily-fab-bonus').boundingBox();
+        assert.ok(bonus.y >= area.y && bonus.y + bonus.height <= area.y + area.height + 1);
+        if (size[0] === 944 && scope === 'daily') {
+          const position = await list.evaluate(el => el.scrollTop);
+          const last = await list.locator('.daily-fab-mission').last().elementHandle();
+          await list.locator('[data-key=gacha_roll_1]').tap();
+          await list.locator('.daily-fab-mission .daily-fab-claimed-label').waitFor();
+          assert.equal(await list.evaluate(el => el.scrollTop), position);
+          assert.ok(await last.evaluate(el => el.isConnected));
+        }
+        assert.deepEqual(await fixed(), initial);
+        await checkScreen(page);
+      }
+    }
+    await close.tap();
+    await frame(page, sizes[0]);
   });
 
   await t.test('both teams and battle results', async () => {

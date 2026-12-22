@@ -173,7 +173,7 @@
 }
 .daily-fab-overlay.open{ display:flex; }
 .daily-fab-modal{
-  width:100%; max-width:480px; max-height:86vh; overflow-y:auto;
+  width:100%; max-width:480px; height:min(630px, 100%);
   background:linear-gradient(180deg, var(--panel,#141a2c), var(--bg-2,#0f1420));
   border:1px solid var(--border, rgba(255,255,255,.08));
   border-radius:var(--radius,14px);
@@ -184,9 +184,8 @@
 @keyframes dailyFabModalIn{ from{ opacity:0; transform:translateY(10px) scale(.98); } to{ opacity:1; transform:none; } }
 
 .daily-fab-header{
-  display:flex; align-items:center; gap:10px;
+  flex:none; display:flex; align-items:center; gap:10px;
   padding:14px 16px; border-bottom:1px solid var(--border);
-  position:sticky; top:0;
   background:linear-gradient(180deg, var(--panel,#141a2c), var(--panel,#141a2c));
   z-index:2;
 }
@@ -200,7 +199,7 @@
 .daily-fab-header button{ background:none; border:none; color:var(--muted); font-size:18px; cursor:pointer; line-height:1; padding:4px; flex:0 0 auto; }
 .daily-fab-header button:hover{ color:var(--text); }
 
-.daily-fab-tabs{ display:flex; gap:4px; padding:10px 10px 0; }
+.daily-fab-tabs{ flex:none; display:flex; gap:4px; padding:10px 10px 0; }
 .daily-fab-tab{
   flex:1; display:flex; flex-direction:column; align-items:center; gap:3px;
   text-align:center; padding:8px 4px 9px; border-radius:10px 10px 0 0;
@@ -219,14 +218,22 @@
 }
 .daily-fab-tab-dot.show{ display:block; }
 
-.daily-fab-body{ padding:14px 16px 18px; animation:dailyFabFadeIn .16s ease; }
-@keyframes dailyFabFadeIn{ from{ opacity:0; transform:translateY(3px); } to{ opacity:1; transform:none; } }
+.daily-fab-body{
+  display:flex; flex-direction:column; flex:1; min-height:0;
+  padding:0 16px 16px;
+}
+.daily-fab-body > *{ flex:none; }
 .daily-fab-countdown{
-  display:flex; align-items:center; justify-content:center; gap:6px;
-  text-align:center; font-size:11.5px; color:var(--muted); margin-bottom:14px;
+  flex:none; display:flex; align-items:center; justify-content:center; gap:6px;
+  text-align:center; font-size:11.5px; color:var(--muted); margin:12px 16px;
   padding:6px 10px; border-radius:99px; background:rgba(255,255,255,.03);
   border:1px solid var(--border);
 }
+#dailyFabProgress:not(:empty){
+  border-left:1px solid var(--border); margin-left:5px; padding-left:11px;
+  color:var(--text,#eef1fa); font-variant-numeric:tabular-nums;
+}
+#dailyFabProgress:empty{ display:none; }
 
 /* ---- login tab ---- */
 .daily-fab-streak-row{ position:relative; display:flex; gap:6px; overflow-x:auto; padding:12px 4px 6px; margin-bottom:14px; }
@@ -259,10 +266,12 @@
 .daily-fab-streak-day-got .item-icon{ width:10px; height:10px; margin-right:3px; vertical-align:-1px; }
 
 .daily-fab-login-box{
-  display:flex; flex-direction:column; align-items:center; gap:10px;
-  padding:16px; border-radius:12px; background:rgba(244,185,66,.06);
+  flex:1 0 auto; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px;
+  padding:16px; border-radius:12px;
+  background:radial-gradient(ellipse at top, rgba(244,185,66,.13), transparent 75%), rgba(244,185,66,.04);
   border:1px solid rgba(244,185,66,.25); text-align:center;
 }
+.daily-fab-login-chest{ font-size:clamp(29px, 5.8dvh, 44px); filter:drop-shadow(0 3px 8px #f4b94244); }
 .daily-fab-login-streak-label{ font-size:13px; color:var(--muted); }
 .daily-fab-login-streak-label strong{ color:#f4b942; font-size:15px; }
 .daily-fab-login-reward{ font-size:16px; font-weight:700; color:var(--text,#eef1fa); }
@@ -306,6 +315,8 @@
 .daily-fab-progress-bar{ height:7px; border-radius:99px; background:rgba(255,255,255,.08); overflow:hidden; margin-bottom:8px; }
 .daily-fab-progress-fill{ height:100%; background:linear-gradient(90deg, var(--accent,#f4b942), var(--accent,#f4b942)); opacity:.9; border-radius:99px; transition:width .25s ease; }
 .daily-fab-mission-bottom{ display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:12.5px; }
+.daily-fab-mission-bottom > .daily-fab-claimed-label, .daily-fab-bonus > .daily-fab-claimed-label,
+.daily-fab-mission-claim{ flex:none; width:84px; min-height:32px; justify-content:center; }
 .daily-fab-mission-reward{ color:var(--muted); }
 .daily-fab-mission-claim{
   background:var(--accent,#3ddad7); color:#08171a; border:none; border-radius:8px; padding:5px 14px;
@@ -325,7 +336,7 @@
 .daily-fab-empty{ text-align:center; color:var(--muted); padding:30px 12px; font-size:13px; }
 
 @media (prefers-reduced-motion: reduce){
-  #dailyFabDot.show, .daily-fab-streak-day.today, .daily-fab-modal, .daily-fab-body{ animation:none !important; }
+  #dailyFabDot.show, .daily-fab-streak-day.today, .daily-fab-modal{ animation:none !important; }
 }
 `;
     document.head.appendChild(style);
@@ -348,12 +359,15 @@
 
     const modal = document.createElement("div");
     modal.className = "daily-fab-modal";
+    modal.setAttribute("role", "dialog");
+    modal.setAttribute("aria-labelledby", "dailyFabHeaderTitle");
     modal.addEventListener("click", (e) => e.stopPropagation());
 
     const tabsHtml = TAB_ORDER.map((scope) => {
       const meta = SCOPE_META[scope];
       return `
       <button type="button" class="daily-fab-tab${scope === "login" ? " active" : ""}" data-scope-tab="${scope}"
+        aria-pressed="${scope === "login"}" aria-controls="dailyFabBody"
         style="--t-accent:${meta.accent}; --t-soft:${meta.soft}">
         <span class="${meta.icon}"></span>
         <span>${meta.tabLabel}</span>
@@ -364,11 +378,14 @@
     modal.innerHTML = `
       <div class="daily-fab-header">
         <span class="daily-fab-header-icon" id="dailyFabHeaderIcon"><span class=gicon-gift></span></span>
-        <strong id="dailyFabHeaderTitle">ล็อกอิน &amp; ภารกิจ</strong>
+        <strong id="dailyFabHeaderTitle">${SCOPE_META.login.title}</strong>
         <button type="button" id="dailyFabCloseBtn" aria-label="ปิด"><span class=gicon-x></span></button>
       </div>
       <div class="daily-fab-tabs">${tabsHtml}</div>
-      <div class="daily-fab-body" id="dailyFabBody">
+      <div class="daily-fab-countdown" hidden>
+        <span class=gicon-clock></span><span id="dailyFabTimer"></span><span id="dailyFabProgress"></span>
+      </div>
+      <div class="daily-fab-body" id="dailyFabBody" tabindex="0" role="region" aria-labelledby="dailyFabHeaderTitle">
         <div class="daily-fab-empty">กำลังโหลด…</div>
       </div>
     `;
@@ -388,10 +405,13 @@
   let lastStatus = { daily: null, weekly: null, monthly: null };
 
   function setTab(scope) {
+    if (scope === activeTab) return;
     activeTab = scope;
     const meta = SCOPE_META[scope];
     TAB_ORDER.forEach((s) => {
-      document.querySelector(`[data-scope-tab="${s}"]`).classList.toggle("active", s === scope);
+      const button = document.querySelector(`[data-scope-tab="${s}"]`);
+      button.classList.toggle("active", s === scope);
+      button.setAttribute("aria-pressed", String(s === scope));
     });
     const headerIcon = document.getElementById("dailyFabHeaderIcon");
     headerIcon.style.setProperty("--h-accent", meta.accent);
@@ -399,6 +419,7 @@
     headerIcon.innerHTML = `<span class="${meta.icon}"></span>`;
     document.getElementById("dailyFabHeaderTitle").textContent = meta.title;
     renderBody();
+    document.getElementById("dailyFabBody").scrollTop = 0;
   }
 
   // สถานะ "รับได้ไหม" ของบอร์ดมิชชัน (daily/weekly/monthly) — ใช้ทั้งเช็คจุดแดง
@@ -415,13 +436,18 @@
     const body = document.getElementById("dailyFabBody");
     const login = activeTab === "login";
     const status = lastStatus[login ? "daily" : activeTab];
+    const timer = document.getElementById("dailyFabTimer");
+    timer.parentElement.hidden = !status;
     if (!status) {
       GameUpdates.patch(body, '<div class="daily-fab-empty">โหลดข้อมูลไม่สำเร็จ ลองใหม่อีกครั้ง</div>');
       return;
     }
-    GameUpdates.patch(body,
-      `<div class="daily-fab-countdown"><span class=gicon-clock></span> ${fmtCountdown(status.resetAt)}</div>` +
-      (login ? renderLoginTab(status) : renderQuestSection(status, activeTab)));
+    const countdown = fmtCountdown(status.resetAt);
+    if (timer.textContent !== countdown) timer.textContent = countdown;
+    const progress = document.getElementById("dailyFabProgress");
+    const summary = login ? "" : `สำเร็จ ${status.missions.filter(m => m.done).length}/${status.missions.length} ภารกิจ`;
+    if (progress.textContent !== summary) progress.textContent = summary;
+    GameUpdates.patch(body, login ? renderLoginTab(status) : renderQuestSection(status, activeTab));
   }
 
   function renderLoginTab(status) {
@@ -450,6 +476,7 @@
     return `
       <div class="daily-fab-streak-row">${streakRow}</div>
       <div class="daily-fab-login-box">
+        <span aria-hidden="true" class="gicon-gift daily-fab-login-chest"></span>
         <div class="daily-fab-login-streak-label">สตรีคล็อกอินต่อเนื่อง: <strong>${login.streak}</strong> วัน</div>
         <div class="daily-fab-login-reward">${rewardHTML(login.nextReward)}</div>
         ${login.claimedToday
