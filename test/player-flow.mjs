@@ -147,7 +147,9 @@ export async function playerFlow(t, startServer) {
     assert.deepEqual((await request('pvp/defense')).cardIds, cardIds);
   });
   await t.test('Stale shop selections never spend player currency', async () => {
-    const { cycle } = await request('economy/shop/current');
+    const { cycle, serverNow, nextRefreshAt, refreshMs } = await request('economy/shop/current');
+    assert.ok(Number.isFinite(serverNow) && serverNow >= cycle * refreshMs);
+    assert.equal(nextRefreshAt, (cycle + 1) * refreshMs);
     for (const route of ['buy', 'buy-with-shard']) {
       await request('economy/shop/' + route, { slotIndex: 0, cycle: cycle - 1 }, 409);
     }

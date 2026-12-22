@@ -214,34 +214,78 @@ test('player screens fit, reject scroll and pinch, and page through long lists',
     assert.equal(await page.evaluate(() => localStorage.username), 'ViewportTest');
   });
 
-  await t.test('shop accepts a real touch swipe without opening a product or moving the frame', async (sub) => {
+  await t.test('shop handles clock skew and stops retrying mismatched cycles', async () => {
+    // A full shelf makes the swipe and wheel checks independent of random stock.
+    await page.evaluate(() => {
+      const cards = Object.keys(CHARACTER_DB).filter(name => CHARACTER_DB[name].rarity !== 'Common')
+        .slice(0, 20).map((name, slotIndex) => buildCard({ name, slotIndex, price: 1800 }));
+      const serverNow = Date.now() - 3600000;
+      window.shopLoads = 0;
+      GameAPI.shopGetCurrent = async () => {
+        if (++window.shopLoads > 3) return null;
+        return { cycle: window.shopLoads < 3 ? 1 : 2, cards, serverNow, nextRefreshAt: serverNow + 180000 };
+      };
+      GameAPI.shopMyStatus = async () => ({ cycle: 2, lockedRarities: [] });
+    });
+    await page.locator('#navigation [data-nav=shop]').tap();
+    const retry = page.locator('[data-do=refresh]');
+    await retry.waitFor();
+    assert.equal(await page.evaluate(() => window.shopLoads), 2);
+    await retry.tap();
+    await page.locator('#app .shelf').waitFor();
+    assert.equal(await page.evaluate(() => window.shopLoads), 3);
+    assert.match(await page.locator('#clock').textContent(), /^(3:00|2:5[0-9])$/);
+  });
+
+  await t.test('shop scrolls by touch and wheel without moving the frame or losing the last offer', async (sub) => {
     sub.after(async () => {
       await page.goto(worker.root);
       await page.waitForSelector('.preparation');
     });
-    await page.goto(worker.root + '/pages/shop.html');
     const shelf = page.locator('#app .shelf');
-    await shelf.waitFor();
+    const offers = shelf.locator('[data-do=offer]');
+    assert.equal(await offers.count(), 20);
+    assert.equal(await page.locator('#app .bazaar h1, #app .box:has(.shelf) h2, #app .box:has(.shelf) > p').count(), 0);
+    const fixed = () => Promise.all([shelf, page.locator('#app .bazaar'),
+      page.locator('#app [data-do=inventory]'), page.locator('#mast')].map(el => el.boundingBox()));
     const cdp = await page.context().newCDPSession(page);
-    let tested = false;
-    for (const size of [[390, 844], [320, 510], [844, 390], [667, 320]]) {
+    for (const size of [...sizes, [768, 1024], [1024, 768]]) {
       await frame(page, size);
-      const area = await shelf.boundingBox();
-      if (area.height < 140 || !await shelf.evaluate(el => el.scrollHeight > el.clientHeight + 1)) continue;
+      assert.equal(await page.locator('#app .pager, #app .shelf [data-off-page]').count(), 0);
+      assert.ok(await shelf.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
       await shelf.evaluate(el => { el.scrollTop = 0; });
-      const fixed = () => Promise.all([shelf, page.locator('#app .bazaar'),
-        page.locator('#app [data-do=inventory]'), page.locator('#mast')].map(el => el.boundingBox()));
       const initial = await fixed();
-      await swipeUp(cdp, area.x + area.width / 2, area.y + area.height * .85);
-      await page.waitForFunction(() => document.querySelector('#app .shelf').scrollTop > 0);
-      await settleScroll(shelf);
-      assert.equal(await page.locator('#shade').count(), 0);
+      const area = initial[0];
+      if (size[0] === 320 || size[0] === 667) {
+        await swipeUp(cdp, area.x + area.width / 2, area.y + area.height * .85);
+        await page.waitForFunction(() => document.querySelector('#app .shelf').scrollTop > 0);
+        await settleScroll(shelf);
+        assert.equal(await page.locator('#shade').count(), 0);
+        assert.deepEqual(await fixed(), initial);
+        await shelf.evaluate(el => { el.scrollTop = 0; });
+      }
+      if (await shelf.evaluate(el => el.scrollHeight > el.clientHeight + 1)) {
+        await page.mouse.move(area.x + area.width / 2, area.y + area.height / 2);
+        await page.mouse.wheel(0, 20000);
+        await page.waitForFunction(() => {
+          const el = document.querySelector('#app .shelf');
+          return el.scrollTop > 0 && el.scrollHeight - el.clientHeight - el.scrollTop <= 1;
+        });
+        const last = await offers.last().boundingBox();
+        assert.ok(last.y + last.height <= area.y + area.height + 1 && last.y + last.height >= area.y);
+      }
       assert.deepEqual(await fixed(), initial);
       await checkScreen(page);
-      tested = true;
-      break;
+      if (size[0] === 320 || size[0] === 667) {
+        await settleScroll(shelf);
+        const position = await shelf.evaluate(el => el.scrollTop);
+        const last = offers.last();
+        await last.tap();
+        assert.equal(await page.locator('#shade h3').textContent(), await last.locator('strong').textContent());
+        await page.locator('#shade [data-close]').tap();
+        assert.equal(await shelf.evaluate(el => el.scrollTop), position);
+      }
     }
-    assert.ok(tested, 'shop must support a touch-scrollable compact viewport');
   });
 
   await t.test('backdrops cover the whole game even when the visual viewport is shorter', async () => {
@@ -450,37 +494,7 @@ test('player screens fit, reject scroll and pinch, and page through long lists',
       await visit('GACHA', '.banners');
       await visit('GACHAE', '.banners');
       await visit('shop', '.bazaar');
-      const shelf = page.locator('#app .shelf');
-      const banner = page.locator('#app .bazaar');
-      const bag = page.locator('#app [data-do=inventory]');
-      const offers = shelf.locator('[data-do=offer]');
-      assert.ok(await offers.count() > 0);
-      assert.equal(await page.locator('#app .bazaar h1, #app .box:has(.shelf) h2, #app .box:has(.shelf) > p').count(), 0);
-      let scrolled = false;
-      for (const size of [...sizes, [768, 1024], [1024, 768]]) {
-        await frame(page, size);
-        assert.equal(await page.locator('#app .pager, #app .shelf [data-off-page]').count(), 0);
-        assert.ok(await shelf.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
-        const fixed = () => Promise.all([banner, bag, shelf].map(el => el.boundingBox()));
-        const initial = await fixed();
-        await shelf.evaluate(el => { el.scrollTop = 0; });
-        if (await shelf.evaluate(el => el.scrollHeight > el.clientHeight + 1)) {
-          scrolled = true;
-          const area = initial[2];
-          await page.mouse.move(area.x + area.width / 2, area.y + area.height / 2);
-          await page.mouse.wheel(0, 20000);
-          await page.waitForFunction(() => {
-            const el = document.querySelector('#app .shelf');
-            return el.scrollTop > 0 && el.scrollHeight - el.clientHeight - el.scrollTop <= 1;
-          });
-          const last = await offers.last().boundingBox();
-          assert.ok(last.y + last.height <= area.y + area.height + 1 && last.y + last.height >= area.y);
-        }
-        assert.deepEqual(await fixed(), initial);
-        await checkScreen(page);
-      }
-      assert.ok(scrolled, 'shop must scroll on at least one compact viewport');
-      await frame(page, sizes[0]);
+      await page.locator('#app .shelf').waitFor();
       await page.locator('[data-do=social]').tap();
       await visit('friends', '#friendsList');
       await visit('guild', '#guildNoneView');
