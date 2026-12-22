@@ -20,7 +20,8 @@ async function checkScreen(page) {
     const doc = document.scrollingElement;
     if (doc.scrollHeight > innerHeight || doc.scrollWidth > innerWidth || scrollX || scrollY ||
         visualViewport.scale !== 1) errors.push('viewport moved or scaled');
-    for (const el of document.querySelectorAll('button, input, select, a[href], .combatant, .pager')) {
+    // Only the cards inside this region can extend beyond the viewport.
+    for (const el of document.querySelectorAll('button:not([data-do="catalog-item"]), input, select, a[href], .combatant, .pager, .codex-list')) {
       const r = el.getBoundingClientRect();
       if (!el.offsetWidth || getComputedStyle(el).visibility === 'hidden') continue;
       const name = el.id || el.dataset.do || el.className || el.tagName;
@@ -135,12 +136,51 @@ test('player screens fit, reject scroll and pinch, and page through long lists',
         await checkScreen(page);
       }
     }
-    const first = page.locator('#collection .unit:visible').first();
-    const before = await first.getAttribute('data-id');
-    await page.locator('#app .pager button:last-child').tap();
-    assert.notEqual(await first.getAttribute('data-id'), before);
+  });
+
+  await t.test('all codex tabs scroll vertically while the page and filters stay fixed', async () => {
+    await frame(page, [944, 545]);
+    await page.goto(worker.root + '/pages/codex.html');
+    const list = page.locator('.codex-list');
+    const cdp = await page.context().newCDPSession(page);
+    for (const category of ['gear', 'foes', 'heroes']) {
+      await page.locator(`[data-do=catalog][data-id="${category}"]`).tap();
+      await list.locator('.unit').first().waitFor();
+      await frame(page, [944, 545]);
+      assert.equal(await page.locator('#app .pager, #collection [data-off-page]').count(), 0);
+      assert.equal(await list.evaluate(el => el.scrollTop === 0 && el.scrollWidth === el.clientWidth), true);
+      const filters = await page.locator('.filters').boundingBox();
+      const area = await list.boundingBox();
+      const x = area.x + area.width * .4, y = area.y + area.height * .75;
+      const touch = (type, dy) => cdp.send('Input.dispatchTouchEvent', {
+        type, touchPoints: type === 'touchEnd' ? [] : [{ x, y: y - dy, id: 1 }],
+      });
+      await touch('touchStart', 0);
+      for (const dy of [20, 45, 75, 110]) await touch('touchMove', dy);
+      await touch('touchEnd');
+      await page.waitForFunction(() => document.querySelector('.codex-list').scrollTop > 0);
+      assert.equal(await page.locator('#shade').count(), 0);
+      assert.deepEqual(await page.locator('.filters').boundingBox(), filters);
+      await list.evaluate(el => { el.scrollTop = el.scrollHeight; });
+      await page.mouse.move(x, y);
+      await page.mouse.wheel(0, 1000);
+      await checkScreen(page);
+      const last = list.locator('.unit').last();
+      const rect = await last.boundingBox();
+      assert.ok(rect.height > 100 && rect.y + rect.height <= area.y + area.height + 1);
+      const bottom = await list.evaluate(el => el.scrollTop);
+      await last.tap();
+      await page.locator('#shade [data-close]').tap();
+      assert.equal(await list.evaluate(el => el.scrollTop), bottom);
+      await page.mouse.move(x, y);
+      await page.mouse.wheel(0, -160);
+      await page.waitForFunction(top => document.querySelector('.codex-list').scrollTop < top, bottom);
+      assert.equal(await list.evaluate(el => el.dispatchEvent(
+        new WheelEvent('wheel', { bubbles: true, cancelable: true, ctrlKey: true, deltaY: -120 }))), false);
+    }
     await page.locator('#find').fill('อัศวิน');
     await page.waitForSelector('#collection .unit:visible');
+    assert.equal(await list.evaluate(el => el.scrollTop), 0);
     await checkScreen(page);
   });
 
@@ -176,11 +216,14 @@ test('player screens fit, reject scroll and pinch, and page through long lists',
     assert.equal(await team.evaluate(el => el.isConnected), true);
   });
 
-  await t.test('claim updates the label and balance without refetching or losing the catalog page', async () => {
+  await t.test('claim updates the label and balance without refetching or losing the catalog scroll position', async () => {
     await frame(page, [944, 545]);
     await page.goto(worker.root + '/pages/codex.html');
-    await page.locator('#collection + .pager button:last-child').tap();
-    const first = await page.locator('#collection .unit:visible').first().elementHandle();
+    const list = page.locator('.codex-list');
+    await list.locator('.unit').first().waitFor();
+    const position = await list.evaluate(el => { el.scrollTop = 450; return el.scrollTop; });
+    assert.ok(position > 0);
+    const first = await list.locator('.unit').first().elementHandle();
     const balance = await page.locator('#balance').elementHandle();
     const before = await balance.innerText();
     await page.locator('[data-do=quests]').tap();
@@ -204,7 +247,8 @@ test('player screens fit, reject scroll and pinch, and page through long lists',
     assert.deepEqual(loads, ['/api/daily/login/claim']);
     assert.equal(await streak.evaluate(el => el.isConnected), true);
     await page.locator('#dailyFabCloseBtn').tap();
-    assert.equal(await first.evaluate(el => el === document.querySelector('#collection .unit:not([data-off-page])')), true);
+    assert.equal(await first.evaluate(el => el.isConnected), true);
+    assert.equal(await list.evaluate(el => el.scrollTop), position);
     await checkScreen(page);
   });
 

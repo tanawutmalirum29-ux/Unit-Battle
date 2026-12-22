@@ -1,10 +1,17 @@
-// Player screens use buttons for paging. Leave editing, Enter and Tab alone.
+// Only the codex card grid scrolls. Keep the document and other screens fixed.
 (() => {
   const trap = { capture: true, passive: false };
+  const inCodex = event => event.target.closest?.('#app .codex-list');
   const prevent = (event) => {
     if (event.cancelable) event.preventDefault();
   };
-  for (const type of ['wheel', 'touchmove', 'gesturestart', 'gesturechange', 'gestureend', 'dblclick']) {
+  window.addEventListener('wheel', (event) => {
+    if (event.ctrlKey || event.metaKey || !inCodex(event)) prevent(event);
+  }, trap);
+  window.addEventListener('touchmove', (event) => {
+    if (event.touches.length !== 1 || !inCodex(event)) prevent(event);
+  }, trap);
+  for (const type of ['gesturestart', 'gesturechange', 'gestureend', 'dblclick']) {
     window.addEventListener(type, prevent, trap);
   }
   window.addEventListener('touchstart', (event) => {
@@ -16,7 +23,7 @@
           ['NumpadAdd', 'NumpadSubtract', 'Numpad0'].includes(event.code)) prevent(event);
       return;
     }
-    if (event.target.closest?.('input, textarea, select, [contenteditable]')) return;
+    if (inCodex(event) || event.target.closest?.('input, textarea, select, [contenteditable]')) return;
     if (['PageUp', 'PageDown', 'Home', 'End', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key) ||
         (event.key === ' ' && !event.target.closest?.('button, [role="button"]'))) prevent(event);
   }, trap);

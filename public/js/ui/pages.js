@@ -150,7 +150,7 @@ const panels = [
   '.mail-fab-overlay.open .mail-fab-detail', '.helper-picker-overlay.open #helperPickerList',
   '.result', '#combat-log',
 ].join(',');
-const grids = '#app .collection, #app .banners';
+const grids = '#app .collection:not(.codex-list), #app .banners';
 // Effects, balance changes and activity in one sheet must never re-page
 // another sheet or collection behind it.
 const containers = grids + ',' + panels;
@@ -176,7 +176,7 @@ function schedule(full = true) {
 new MutationObserver((changes) => {
   if (all) return;
   for (const { target, type, addedNodes } of changes) {
-    if (target.closest('.pager, #clock, #round, #damage, #field, #notice, .ui-popup-overlay, .battle-fx, #balance')) continue;
+    if (target.closest('.pager, .codex-list, #clock, #round, #damage, #field, #notice, .ui-popup-overlay, .battle-fx, #balance')) continue;
     if (type === 'attributes' && !target.matches('.acctp-overlay,.daily-fab-overlay,.mail-fab-overlay,.helper-picker-overlay,#social *, .mail-fab-list,.mail-fab-detail')) continue;
     const panel = target.closest(containers);
     if (panel) changed.add(panel);

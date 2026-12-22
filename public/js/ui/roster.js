@@ -81,6 +81,9 @@ function filtered(list) {
 function filters() {
   const items = source === 'gear';
   const typeText = items ? 'ประเภท' : 'อาชีพ';
+  const collection = s.page === 'codex'
+    ? '<div id="collection" class="collection codex-list" role="region" aria-label="รายการในสมุดภาพ" tabindex="0"></div>'
+    : '<div id="collection" class="collection"></div>';
   return `<div class="filters"><input type="search" id="find" value="${esc(search)}" aria-label="ค้นหา" placeholder="${items ? 'ค้นหาชื่อ ประเภท หรือค่าสถานะ' : 'ค้นหาชื่อ อาชีพ หรือสกิล'}">
    ${source === 'foes' ? '' : gameChoice('rarity', 'ระดับ', [['', 'ทุกระดับ'], ...rarities.map(r => [r, r])], rarity)}
    ${gameChoice('role', typeText, [['', 'ทุก' + typeText], ...Object.entries(items ? itemTypes : roles)], role)}
@@ -89,7 +92,7 @@ function filters() {
      ['power', items ? 'โบนัสสูงสุด' : 'พลังสูงสุด'],
      ['rarity', 'หายากที่สุด'],
    ], sort)}
-   </div><div id="collection" class="collection"></div>`;
+   </div>${collection}`;
 }
 function grid() {
   const catalog = s.page === 'codex',
@@ -160,23 +163,27 @@ export function roster() {
       ${!logged() ? '<p>ทีมเริ่มต้นสำหรับบัญชีใหม่ เข้าสู่ระบบเพื่อบันทึกการเปลี่ยนแปลง</p>' : ''}
       ${filters()}</section>`;
   }
+  function showResults() {
+    grid();
+    if (catalog) $('#collection').scrollTop = 0;
+  }
   grid();
   $('#find').oninput = (e) => {
     search = e.target.value;
-    grid();
+    showResults();
   };
   if ($('#rarity'))
     $('#rarity').onchange = (e) => {
       rarity = e.target.value;
-      grid();
+      showResults();
     };
   $('#role').onchange = (e) => {
     role = e.target.value;
-    grid();
+    showResults();
   };
   $('#sort').onchange = (e) => {
     sort = e.target.value;
-    grid();
+    showResults();
   };
 }
 export function refreshRoster() {

@@ -241,7 +241,7 @@ body.fighting { --foot: 0px; }
   #app .scene .ctas .start { font-size: 14px; }
 }
 
-/* Page controls replace all draggable lists. */
+/* Page controls for fixed lists and dialogs. */
 html [data-off-page], html .pager[hidden] { display: none !important; }
 .pager {
   display: flex;
@@ -446,6 +446,20 @@ html [data-off-page], html .pager[hidden] { display: none !important; }
 @media (max-height: 550px) {
   #app .manage + .box .collection[data-compact] .unit .rarity { display: none; }
 }
+
+/* The filters stay above a single vertically scrolling codex grid. */
+#app .codex-list {
+  grid-auto-rows: max-content;
+  overflow: hidden auto;
+  overscroll-behavior: none;
+  touch-action: pan-y;
+  scrollbar-width: thin;
+  scrollbar-color: #617fad #111d38;
+  padding-block: 3px 5px;
+}
+#app .codex-list:focus-visible { outline: 2px solid #94b7ed; outline-offset: 2px; }
+#app .codex-list .unit { max-height: none; }
+#app .codex-list .unit .image { flex: none; aspect-ratio: 1; }
 
 /* Anchor the login and confirmation forms inside the visible keyboard area. */
 html img { -webkit-user-drag: none; }
