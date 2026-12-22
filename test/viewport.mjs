@@ -23,6 +23,22 @@ async function swipeUp(cdp, x, y) {
   await touch('touchEnd');
 }
 
+// A real touch fling can consume the next tap while scrolling is still active.
+// Wait for native scrolling to settle before testing a separate control.
+async function settleScroll(locator) {
+  await locator.evaluate(el => new Promise((resolve, reject) => {
+    const start = performance.now();
+    let last = el.scrollTop, stable = start;
+    function tick(now) {
+      if (el.scrollTop !== last) { last = el.scrollTop; stable = now; }
+      if (now - stable >= 220) return resolve();
+      if (now - start > 5000) return reject(new Error('Native scrolling did not settle'));
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }));
+}
+
 async function checkScreen(page) {
   const issues = await page.evaluate(() => {
     const errors = [];
@@ -33,7 +49,7 @@ async function checkScreen(page) {
     for (const el of document.querySelectorAll('button:not([data-do="catalog-item"], #dailyFabBody button), input, select, a[href], .combatant, .pager, .codex-list, #dailyFabBody, .popup-scroll')) {
       const r = el.getBoundingClientRect();
       if (!el.offsetWidth || getComputedStyle(el).visibility === 'hidden') continue;
-      const name = el.id || el.dataset.do || el.className || el.tagName;
+      const name = el.id || el.dataset.do || el.getAttribute('href') || el.className || el.tagName;
       // Children may move vertically in their scroll region, never sideways.
       const list = el.parentElement.closest('.popup-scroll');
       if (list && list.scrollHeight > list.clientHeight) {
@@ -41,7 +57,7 @@ async function checkScreen(page) {
         continue;
       }
       if (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1) {
-        errors.push(name + ' off screen');
+        errors.push(name + ' off screen ' + JSON.stringify({ x: r.x, y: r.y, width: r.width, height: r.height }));
       }
       for (let parent = el.parentElement; parent; parent = parent.parentElement) {
         const style = getComputedStyle(parent);
@@ -143,6 +159,7 @@ test('player screens fit, reject scroll and pinch, and page through long lists',
     const first = await stages.first().innerText();
     await page.locator('#shade .pager button:last-child').tap();
     assert.notEqual(await stages.first().innerText(), first);
+    await settleScroll(list);
     await page.locator('#shade [data-close]').tap();
     await page.locator('[data-do="account"]').tap();
     await page.locator('#authui-submit').tap();
@@ -268,6 +285,7 @@ test('player screens fit, reject scroll and pinch, and page through long lists',
     await page.waitForFunction(() => document.querySelector('#rankings').scrollTop > 0);
     assert.deepEqual(await fixed(), initial);
     for (const mode of ['inf', 'normal', 'inf']) {
+      await settleScroll(list);
       await dialog.locator(`[data-id="${mode}"]`).tap();
       assert.deepEqual(await fixed(), initial);
       assert.equal(await list.evaluate(el => el.scrollTop), 0);
