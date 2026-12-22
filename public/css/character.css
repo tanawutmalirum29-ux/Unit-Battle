@@ -1,0 +1,333 @@
+/* Only the selected tab scrolls. The portrait, tab bar and close button stay put. */
+#shade .dialog.character {
+  --pad: clamp(12px, 2vw, 22px);
+  width: min(100%, 870px);
+  height: min(100%, 486px);
+}
+.character .dialog-body {
+  display: grid;
+  grid-template-columns: 34% minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+.character-summary {
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  gap: 14px;
+  padding: var(--pad);
+  border-right: 1px solid var(--border);
+  background: radial-gradient(ellipse at 50% 20%, #334e7b, transparent 75%), #111c37;
+}
+.character .bio {
+  flex-direction: column;
+  text-align: center;
+  gap: 10px;
+}
+#shade .character .bio > .portrait {
+  width: min(100%, 36dvh, 186px);
+  box-shadow:
+    0 4px 16px #070d28b0,
+    0 0 0 4px #101b3388;
+}
+#shade .character .bio h3 {
+  justify-content: center;
+  margin: 3px 0;
+  overflow-wrap: anywhere;
+}
+.character .bio .stats {
+  justify-content: center;
+  gap: 12px;
+}
+.character .ability {
+  justify-content: center;
+  margin: 0;
+  padding: 9px;
+  border: 1px solid #374a70;
+  background: #0c1630;
+  overflow-wrap: anywhere;
+}
+.character-tools {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+#shade .character .subnav {
+  margin: var(--pad) var(--pad) 0;
+}
+#shade .character .subnav button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  padding-inline: 2px;
+  min-height: 46px;
+  font-weight: 500;
+}
+#shade .character .subnav .on {
+  background: linear-gradient(#504135, #342f38);
+  color: #ffe291;
+}
+.character .subnav .pix {
+  width: 22px;
+  height: 22px;
+}
+#character-panel {
+  padding: var(--pad);
+  font-variant-numeric: tabular-nums;
+}
+#character-panel .card-action {
+  background: #0f1a33a6;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) 34%;
+  gap: 10px;
+}
+.card-action + .card-action {
+  margin-top: 12px;
+}
+.card-action > div {
+  overflow-wrap: anywhere;
+}
+.card-action b {
+  font-size: 17px;
+  font-weight: 500;
+}
+#character-panel small {
+  display: block;
+}
+#character-panel .btn {
+  padding-inline: 9px;
+  min-width: 0;
+}
+#character-panel .btn:disabled {
+  opacity: 0.64;
+}
+#character-panel .amount {
+  display: inline-flex;
+  white-space: nowrap;
+  align-items: center;
+  gap: 3px;
+}
+#character-panel .amount .pix {
+  width: 20px;
+  height: 20px;
+}
+#character-panel .materials {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 0;
+}
+#character-panel .materials small {
+  color: #ffc0a8;
+}
+#character-panel .growth,
+.skill-progress {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0 4px;
+  text-align: center;
+}
+.growth > div,
+.skill-progress > span,
+#shade .empty-gear {
+  padding: 12px 6px;
+  background: #0d1933;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+}
+#character-panel .growth small {
+  margin-bottom: 5px;
+}
+.growth small .pix {
+  margin-right: 4px;
+}
+.growth b {
+  color: #75e5aa;
+  font-weight: 500;
+}
+.growth span {
+  color: var(--muted);
+}
+.skill-progress .earned {
+  color: #b6cffc;
+  background: #273e69;
+}
+.skill-progress .next {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+.upgrade-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+#character-panel .upgrade-actions .btn {
+  flex-direction: column;
+  gap: 3px;
+}
+#character-panel .full {
+  width: 100%;
+}
+#character-panel > small {
+  margin-top: 14px;
+}
+#character-panel h3:not(:first-child) {
+  margin-top: 16px;
+}
+#character-panel h3 + .gear-row {
+  margin-top: 8px;
+}
+#character-panel .empty-gear {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 10px;
+  color: var(--muted);
+  margin-block: 10px;
+}
+#character-panel .checks {
+  margin-block: 12px;
+}
+
+/* Short landscape and portrait phones use the same compact hero summary. */
+@media (max-width: 679px), (max-height: 470px) {
+  #shade .dialog.character {
+    --pad: 12px;
+  }
+  .character-summary {
+    gap: 8px;
+  }
+  .character .bio {
+    flex-direction: row;
+    text-align: left;
+    font-size: 13px;
+  }
+  #shade .character .bio h3,
+  .character .bio .stats {
+    justify-content: start;
+  }
+  #shade .character .bio h3 {
+    font-size: 17px;
+  }
+  .character .bio .stats {
+    gap: 6px;
+    margin-top: 3px;
+  }
+  .character .ability {
+    font-size: 14px;
+    padding: 6px;
+  }
+  #shade .character .bio > .portrait {
+    width: min(34%, 132px);
+  }
+  .character .subnav .pix {
+    display: none;
+  }
+  #shade .character .subnav button {
+    min-height: 38px;
+    font-size: 14px;
+  }
+  #character-panel .card-action {
+    padding: 10px;
+    grid-template-columns: minmax(0, 1fr) minmax(105px, 36%);
+  }
+  #character-panel .btn {
+    padding-inline: 5px;
+    font-size: 14px;
+  }
+  #character-panel small {
+    font-size: 13px;
+  }
+  .card-action + .card-action {
+    margin-top: 8px;
+  }
+  .card-action b {
+    font-size: 15px;
+  }
+  #character-panel .growth {
+    gap: 4px;
+  }
+  .growth > div {
+    font-size: 14px;
+    padding: 8px 2px;
+  }
+}
+@media (max-width: 679px) and (min-height: 471px), (max-width: 539px) {
+  #shade .dialog.character {
+    width: min(100%, 510px);
+    height: min(100%, 636px);
+  }
+  .character .dialog-body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .character-summary {
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+  .character .bio {
+    gap: 16px;
+  }
+  #shade .character .bio > .portrait {
+    width: min(36%, 20dvh, 137px);
+  }
+  .character .bio .stats {
+    font-size: 14px;
+    gap: 8px;
+  }
+}
+@media (max-height: 470px) and (min-width: 540px) {
+  .character .dialog-body {
+    grid-template-columns: 39% minmax(0, 1fr);
+  }
+  #shade .character .bio > .portrait {
+    width: 35%;
+  }
+  #shade .character .bio h3 {
+    font-size: 15px;
+  }
+}
+@media (max-height: 545px), (max-width: 355px) {
+  #shade .dialog.character {
+    --pad: 8px;
+  }
+  #shade .character .subnav button {
+    min-height: 32px;
+    font-size: 13px;
+  }
+  #character-panel .card-action {
+    padding: 7px;
+    gap: 5px;
+  }
+  #character-panel .btn {
+    min-height: 34px;
+    font-size: 13px;
+  }
+  #character-panel small {
+    font-size: 12px;
+  }
+  #character-panel .materials {
+    font-size: 13px;
+    padding: 6px 0;
+  }
+  .growth small .pix {
+    width: 16px;
+    height: 16px;
+  }
+}
+@media (max-height: 380px) and (max-width: 539px) {
+  .character-summary {
+    max-height: 35dvh;
+  }
+}

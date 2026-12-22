@@ -102,6 +102,9 @@ npm start
 | เอฟเฟกต์โจมตี ตัวเลขดาเมจ และการฟื้นพลัง | [effects.js](public/js/ui/effects.js) | [effects.css](public/css/effects.css) |
 | ชื่อ ไอคอน สี และจำนวนเทิร์นของบัฟและดีบัฟ | [statuses.js](public/js/ui/statuses.js) | [statuses.css](public/css/statuses.css) |
 | จัดทีม อัปเกรดตัวละครและสกิล อุปกรณ์ และสมุดภาพ | [roster.js](public/js/ui/roster.js) | [roster.css](public/css/roster.css) |
+| ป๊อปอัปตัวละคร ข้อมูล เลเวล สกิล และอุปกรณ์ | [character.js](public/js/ui/character.js) | [character.css](public/css/character.css) |
+| กรอบป๊อปอัปและอันดับการต่อสู้ | [shared.js](public/js/ui/shared.js) | [dialogs.css](public/css/dialogs.css) |
+| ป้องกันซูม กดค้าง และลากภาพตั้งแต่เริ่มโหลด | [viewport.js](public/js/core/viewport.js) | [viewport-start.css](public/css/viewport-start.css) |
 | ร้านค้า สุ่มตัวละคร และสุ่มอุปกรณ์ | [market.js](public/js/ui/market.js) | [market.css](public/css/market.css) |
 | เมนูสังคมและการหยุดตัวจับเวลาเมื่อออกจากหน้า | [social.js](public/js/ui/social.js) | [social.css](public/css/social.css) |
 | เพื่อนและผู้ช่วย `#friends-view` | [friends.js](public/js/ui/friends.js) | [friends.css](public/css/friends.css) |
@@ -112,8 +115,9 @@ npm start
 | ขนาดจอ การหมุนเครื่อง และแบ่งหน้ารายการ | [pages.js](public/js/ui/pages.js) และ [viewport.js](public/js/core/viewport.js) | [viewport.css](public/css/viewport.css) |
 
 - เพิ่มลิงก์ภายในเกมด้วย `data-screen` เพื่อสลับหน้าและใช้ปุ่มย้อนกลับได้ในเอกสารเดิม ทั้ง Node.js และ Worker อ่าน [page-routes.js](page-routes.js) เพื่อให้ลิงก์เดิม เช่น `/pages/guild.html?tab=boss` เปิดตรงหน้าที่ต้องการได้ เครื่องมือแอดมินกับหน้าตรวจไอคอนแยกจากเกมผู้เล่น
-- [player.css](public/css/player.css) รวมรายชื่อสไตล์ที่ใช้งานจริง และ [build-client.mjs](scripts/build-client.mjs) รวมสคริปต์ที่ใช้ร่วมกับเซิร์ฟเวอร์และโมดูลจาก `app.js` เมื่อรัน `npm ci`, `npm start`, `npm run dev` หรือ Wrangler จะสร้าง `public/dist/game.css` และ `public/dist/game.js` ให้อัตโนมัติ
-- ระหว่างเปิดเซิร์ฟเวอร์ Node.js หลังแก้ต้นฉบับ CSS หรือ JS ให้รัน `npm run build:client` แล้วรีเฟรชเพื่อทดสอบ ไฟล์ใน `public/dist/` จะถูกสร้างทับทุกครั้ง
+- [player.css](public/css/player.css) รวมรายชื่อสไตล์ที่ใช้งานจริง และ [build-client.mjs](scripts/build-client.mjs) รวมสคริปต์ที่ใช้ร่วมกับเซิร์ฟเวอร์และโมดูลจาก `app.js` เมื่อรัน `npm ci`, `npm start`, `npm run dev` หรือ Wrangler จะสร้าง `public/dist/game.html`, `game.css` และ `game.js` ให้อัตโนมัติ
+- ขั้นตอนสร้างแพ็กฝัง `viewport-start.css` กับ `viewport.js` ไว้ต้น `<head>` ที่ตำแหน่ง `<!-- viewport-start -->` เพื่อป้องกันซูมและเมนูกดค้างก่อนดาวน์โหลดไฟล์อื่น
+- ระหว่างเปิดเซิร์ฟเวอร์ Node.js หลังแก้ต้นฉบับ HTML, CSS หรือ JS ให้รัน `npm run build:client` แล้วรีเฟรชเพื่อทดสอบ ไฟล์ใน `public/dist/` จะถูกสร้างทับทุกครั้ง
 - สถานะมาจาก [engine.js](battle/engine.js) ผ่าน [routes/battle.js](routes/battle.js) การ์ดจะแสดงจำนวนเทิร์น หรือพลังป้องกันที่เหลือสำหรับโล่ ผู้เล่นที่ตั้งค่าลดการเคลื่อนไหวยังเห็นไอคอนและตัวเลขได้
 - เพิ่มภาพศัตรูหอคอยที่ `TOWER_ART` ใน [portraits.js](public/js/data/portraits.js) และใส่ WebP ใน [img/units](public/img/units) เกมสุ่มแยกตามตัวเมื่อเข้าชั้นและเก็บภาพเดิมจนจบการต่อสู้ ภาพไม่มีผลต่อสกิลหรือค่าสถานะ
 

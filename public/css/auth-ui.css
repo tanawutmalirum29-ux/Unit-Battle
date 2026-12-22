@@ -63,7 +63,8 @@
 #authui-error {
   color: #ff8080;
   font-size: 12px;
-  min-height: 16px;
+  height: 2.8em;
+  line-height: 1.4;
   margin-top: 6px;
   text-align: center;
 }

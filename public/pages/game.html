@@ -3,6 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-visual" />
+    <!-- viewport-start -->
     <meta name="theme-color" content="#101730" />
     <title>Unit Battle • ผจญภัย</title>
     <link rel="manifest" href="/manifest.json" />
@@ -85,7 +86,7 @@
       <div class="helper-picker-overlay" id="helperPickerOverlay">
         <div class="helper-picker-sheet">
           <h3>เลือกตัวละครช่วยเหลือ</h3>
-          <div id="helperPickerList"></div>
+          <div class="popup-scroll" id="helperPickerList" tabindex="0"></div>
           <button type="button" class="helper-pick-close" id="helperPickerCloseBtn">ปิด</button>
         </div>
       </div>
@@ -417,7 +418,7 @@
             <button class="acctp-icon-btn" id="acctpCloseBtn" title="ปิด"><span class=gicon-close></span></button>
           </div>
         </div>
-        <div class="acctp-body">
+        <div class="acctp-body popup-scroll" tabindex="0">
           <div id="acctProfileCard">
             <div id="acctAvatarRing" class="frame-fx"><span class=gicon-shield></span></div>
             <div id="acctProfileMain">
@@ -472,7 +473,7 @@
           <button class="acctp-tab active" id="acctTabAvatar"><span class=gicon-palette></span> เลือกปก</button>
           <button class="acctp-tab" id="acctTabFrame"><span class=gicon-frame></span> กรอบปก (<span id="acctFrameEquippedName">ไม่มี</span>)</button>
         </div>
-        <div class="acctp-body">
+        <div class="acctp-body popup-scroll" tabindex="0">
           <div id="acctCosTabAvatar">
             <div id="acctAvatarGrid"></div>
           </div>
@@ -490,7 +491,7 @@
           <h3><span class=gicon-medal></span> เหรียญความสำเร็จ</h3>
           <button class="acctp-icon-btn" id="acctBadgeCloseBtn"><span class=gicon-close></span></button>
         </div>
-        <div class="acctp-body">
+        <div class="acctp-body popup-scroll" tabindex="0">
           <p id="acctBadgeHint">แตะเพื่อติด/ถอดเหรียญที่ปลดล็อกแล้ว — เลือกโชว์ได้สูงสุด <span id="acctBadgeMax">3</span> เหรียญ (<span id="acctBadgeCount">0</span>/<span id="acctBadgeMax2">3</span>)</p>
           <div id="acctBadgeCategories"></div>
         </div>
@@ -503,7 +504,7 @@
           <h3><span class=gicon-user></span> โปรไฟล์ผู้เล่น</h3>
           <button class="pp-close" id="ppCloseBtn" title="ปิด"><span class=gicon-close></span></button>
         </div>
-        <div class="pp-body" id="ppBody">
+        <div class="pp-body popup-scroll" tabindex="0" id="ppBody">
           <p class="pp-empty">กำลังโหลด…</p>
         </div>
       </div>
@@ -515,7 +516,7 @@
           <h3><span class=gicon-warning></span> รายงานผู้เล่น</h3>
           <button class="pp-close" id="ppReasonCloseBtn" title="ปิด"><span class=gicon-close></span></button>
         </div>
-        <div class="pp-body">
+        <div class="pp-body popup-scroll" tabindex="0">
           <p class="pp-report-hint" id="ppReasonTargetHint"></p>
           <div class="pp-reason-list" id="ppReasonList"></div>
           <textarea id="ppReportDetails" maxlength="500" placeholder="รายละเอียดเพิ่มเติม (ไม่บังคับ)"></textarea>
@@ -545,8 +546,8 @@
         <strong><span class=gicon-mailbox></span> กล่องจดหมาย</strong>
         <button type="button" id="mailFabCloseBtn" aria-label="ปิด"><span class=gicon-x></span></button>
       </div>
-      <div id="mailFabListView" class="mail-fab-list"></div>
-      <div id="mailFabDetailView" class="mail-fab-detail" hidden></div>
+      <div id="mailFabListView" class="mail-fab-list popup-scroll" tabindex="0"></div>
+      <div id="mailFabDetailView" class="mail-fab-detail popup-scroll" tabindex="0" hidden></div>
     </template>
     <div id="net-guard-overlay" aria-live="polite" hidden>
       <div class="spinner"></div>

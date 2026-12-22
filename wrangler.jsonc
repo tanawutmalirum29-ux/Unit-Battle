@@ -4,7 +4,7 @@
   "main": "worker.mjs",
   "build": {
     "command": "npm run build:client",
-    "watch_dir": ["public/js", "public/css", "public/stages", "scripts"]
+    "watch_dir": ["public/js", "public/css", "public/stages", "public/pages", "scripts"]
   },
   "compatibility_date": "2026-05-01",
   "compatibility_flags": ["nodejs_compat"],

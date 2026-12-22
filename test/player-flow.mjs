@@ -56,6 +56,7 @@ export async function playerFlow(t, startServer) {
     assert.equal(new URL(launch.headers.get('location'), root).pathname, '/pages/game.html');
     const home = await (await fetch(root + '/pages/game.html')).text();
     assert.match(home, /src="\/dist\/game\.js"/);
+    assert.match(home.split('<link')[0], /-webkit-touch-callout:none[\s\S]*gesturestart/);
     for (const path of ['deck', 'upgrade', 'upgradeskills', 'equip', 'GACHA', 'GACHAE', 'shop', 'codex',
       'friends', 'guild', 'pvp', 'boss', 'inf', 'account']) {
       const page = await fetch(root + '/pages/' + path + '.html?from=bookmark', { redirect: 'manual' });

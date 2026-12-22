@@ -1,0 +1,28 @@
+/* Embedded immediately after the viewport meta, before network resources. */
+html,
+body {
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: none;
+  -webkit-text-size-adjust: 100%;
+  background-color: #0b1125;
+}
+* {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+img,
+svg,
+a {
+  -webkit-user-drag: none;
+}
+img,
+svg {
+  pointer-events: none;
+}
+/* Keep the keyboard and caret usable without triggering iOS input zoom. */
+html :is(input:not([type='checkbox'], [type='radio']), textarea, select) {
+  font-size: max(16px, 1em);
+}

@@ -852,7 +852,7 @@ html #authui-box #authui-guest {
   color: #e3efff;
 }
 html #authui-error:empty {
-  display: none;
+  visibility: hidden;
 }
 .ui-popup-btn {
   min-width: 100px;

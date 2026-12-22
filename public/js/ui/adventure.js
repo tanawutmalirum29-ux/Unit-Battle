@@ -150,7 +150,7 @@ function map(zoneNo = chapter(s.stage)) {
       return `<div class="stage-row ${s.stage >= n && s.stage < n + 5 ? 'here' : ''}">${portrait(STAGES[n + 4][0])}
         <span>${zone(n)}</span><div>${Array.from({ length: 5 }, (_, j) => `<button class="btn ${s.stage === n + j ? 'gold' : ''}" data-do="stage" data-id="${n + j}" ${s.best + 1 < n + j ? 'disabled' : ''}>${localStage(n + j)}</button>`).join('')}</div></div>`;
     }).join('')}</div>`,
-    true,
+    { wide: true },
   );
 }
 export function adventureAction(cmd, id) {

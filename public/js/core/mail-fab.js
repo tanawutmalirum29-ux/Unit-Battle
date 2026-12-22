@@ -147,14 +147,12 @@
         </div>`;
     }
 
-    // Keep even a long announcement readable when the sheet is paged.
-    const lines = (String(mail.body || "").match(/[\s\S]{1,75}/gu) || [])
-      .map((part) => `<span>${escapeHtml(part)}</span>`).join("");
+    detailEl.scrollTop = 0;
     detailEl.innerHTML = `
       <button type="button" class="mail-fab-back" id="mailFabBackBtn"><span class=gicon-arrow-left></span> กลับ</button>
       <div class="mail-fab-detail-subject">${escapeHtml(mail.subject)}</div>
       <div class="mail-fab-detail-meta">${fmtMailDate(mail.createdAt)}</div>
-      <div class="mail-fab-detail-body">${lines}</div>
+      <div class="mail-fab-detail-body">${escapeHtml(String(mail.body || ''))}</div>
       ${rewardHtml}
       ${!mail.reward ? `<button type="button" class="mail-fab-detail-del" id="mailFabPlainDelBtn"><span class=gicon-trash></span> ลบจดหมายนี้</button>` : ""}
     `;

@@ -47,7 +47,10 @@
   }
 
   // ---------------------------------------------------------------- helpers เปิด/ปิดป๊อปอัป
-  function openOverlay(el) { el.classList.add("open"); }
+  function openOverlay(el) {
+    el.classList.add("open");
+    el.querySelector(".acctp-body").scrollTop = 0;
+  }
   function closeOverlay(el) { el.classList.remove("open"); }
 
   function openAccountPopup(state) {
@@ -67,8 +70,9 @@
   }
   function closeCosmeticsPopup() { closeOverlay(document.getElementById("acctCosmeticsOverlay")); }
   function switchCosTab(tab) {
-    document.getElementById("acctCosTabAvatar").hidden = !(tab === "avatar");
-    document.getElementById("acctCosTabFrame").hidden = !(tab === "frame");
+    document.getElementById("acctCosTabAvatar").hidden = tab !== "avatar";
+    document.getElementById("acctCosTabFrame").hidden = tab !== "frame";
+    document.querySelector("#acctCosmeticsOverlay .acctp-body").scrollTop = 0;
     document.getElementById("acctTabAvatar").classList.toggle("active", tab === "avatar");
     document.getElementById("acctTabFrame").classList.toggle("active", tab === "frame");
   }

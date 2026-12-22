@@ -174,6 +174,7 @@
         cols = items.length > rows && innerWidth >= 340 ? 2 : 1;
         size = Math.min(rows, 7) * cols;
         list.style.setProperty('--columns', cols);
+        list.style.setProperty('--rows', Math.ceil(Math.min(items.length, size) / cols));
         box.classList.toggle('double', cols === 2);
         show(current);
       }

@@ -9,7 +9,6 @@ import {
   icon,
   esc,
   coin,
-  resource,
   rarities,
   roles,
   portrait,
@@ -27,6 +26,7 @@ import {
   transact,
 } from './shared.js';
 import { party } from './adventure.js';
+import { canConsume, checklist, gearRow, sellPrice, showCharacter } from './character.js';
 
 let search = '',
   rarity = '',
@@ -55,9 +55,6 @@ const gearList = [
 ];
 const library = { heroes, foes: bestiary, gear: gearList };
 const owned = (name) => logged() && s.deck.some((c) => c.name === name);
-const sellPrice = (c) =>
-  ({ Common: 45, Rare: 440, Epic: 2600, Legendary: 8000, Mythical: 17000, Cosmic: 63000 })[c.rarity] *
-  (c.stars || 1);
 const power = (c) => {
   const { hp, atk, def } = getRenderStats(c);
   return hp + atk * 4 + def * 3;
@@ -215,12 +212,6 @@ function suggest() {
     if (!picked.includes(c) && picked.length < 4) picked.splice(Math.min(2, picked.length), 0, c);
   save(picked.map((c) => c.id));
 }
-const gearRow = (
-  item,
-  cmd,
-  label,
-) => `<div class="gear-row ${item.rarity}">${equipmentIcon(item)}<div><b class="rarity">${esc(item.name)}</b><small>${bonus(item)} · ${item.rarity}</small></div>
-  <button class="btn" data-do="${cmd}" data-id="${item.id}">${label}</button></div>`;
 function gearBag() {
   return `<div><div class="line"><h2>${icon('bag')} อุปกรณ์ <small>${s.equip_bag.length}</small></h2>${link('GACHAE', 'อัญเชิญอุปกรณ์')}</div>
    ${
@@ -230,94 +221,15 @@ function gearBag() {
        : '<p>กระเป๋าว่าง เลือกตัวละครในหน้าจออุปกรณ์เพื่อดูของที่สวมใส่</p>'
    }</div>`;
 }
-const canConsume = (c) => !c.borrowed && !c.locked && !c.equips?.length;
-function upgrade(c) {
-  if (c.maxed || c.level === 'MAX') return '<p>ถึงระดับสูงสุดแล้ว</p>';
-  if (c.stars >= 5 && c.stars < 8 && c.level >= MAX_LEVEL) {
-    const need = (c.stars - 4) * DUPLICATE_COST_BY_RARITY[c.rarity];
-    const copies = s.deck.filter((a) => a.id !== c.id && a.name === c.name && canConsume(a));
-    return `<p>เลือกการ์ดซ้ำ ${need} ใบเพื่อเพิ่มดาว การ์ดที่เลือกจะหายไป</p><div class="checks">${checklist(copies)}</div>
-     <button data-do="merge" class="btn gold" data-id="${need}">เพิ่มดาว</button>`;
-  }
-  const cost = calcUpgradeCost(c),
-    key = SHARD_KEY_BY_RARITY[c.rarity],
-    n = s.bag[key] || 0;
-  const next = { ...c };
-  applyLevelGrowth(next);
-  return `<p>พลังหลังอัปเกรดสำเร็จ</p>${stats(next)}
-   <div class="actions"><button class="btn gold" data-do="level-up" ${s.money < cost ? 'disabled' : ''}>อัปเกรด ${calcSuccessRate(c)}% ${coin(cost)}</button>
-   <button class="btn" data-do="guarantee" ${s.money < cost || n < SHARDS_NEEDED ? 'disabled' : ''}>สำเร็จแน่นอน ${coin(cost)} + ${resource(key, SHARDS_NEEDED)}</button></div>
-   <p>มี ${resource(key, n)} ${esc(materialsLabel(key))} · เสียเหรียญแม้อัปเกรดไม่สำเร็จ</p>`;
-}
-function materialsLabel(key) {
-  return {
-    shardGray: 'ชาร์ดเทา',
-    shardBlue: 'ชาร์ดฟ้า',
-    shardPurple: 'ชาร์ดม่วง',
-    shardGold: 'ชาร์ดทอง',
-    shardRed: 'ชาร์ดแดง',
-    shardSky: 'ชาร์ดสวรรค์',
-  }[key];
-}
-function skills(c) {
-  const n = Number(c.skill?.match(/ L(\d+)$/)?.[1]);
-  if (!n || n >= MAX_SKILL_LEVEL) return '<p>สกิลระดับสูงสุดแล้ว</p>';
-  const cost = n * SHARD_COST_PER_LEVEL,
-    key = SHARD_KEY_BY_RARITY[c.rarity],
-    count = s.bag[key] || 0;
-  return `<p>เลื่อนสกิลจาก L${n} เป็น L${n + 1} · มี ${materialsLabel(key)} ${count} ชิ้น</p>
-    <div class="actions"><button class="btn gold" data-do="skill-up" ${count < cost ? 'disabled' : ''}>อัปสกิล ${SUCCESS_RATE_BY_LEVEL[n] * 100}% ${resource(key, cost)}</button></div>
-    <p>ใช้ชาร์ดทุกครั้งแม้อัปเกรดไม่สำเร็จ</p>`;
-}
-function equipment(c) {
-  return `<h3>สวมอยู่</h3>${c.equips?.map((item) => gearRow(item, 'unequip', 'ถอด')).join('') || '<p>ไม่มีอุปกรณ์</p>'}
-    <h3>ในกระเป๋า</h3>${s.equip_bag.map((item) => gearRow(item, 'wear', 'สวม')).join('') || link('GACHAE', 'อัญเชิญอุปกรณ์')}`;
-}
 let section = 'info';
 function inspect(id, tab = 'info') {
   const c = s.deck.find((a) => a.id === id);
   if (!c) return closeModal();
   s.focusId = id;
   section = tab;
-  const info = `<div class="actions">
-    <button class="btn primary" data-do="toggle-member" data-id="${id}">${team().includes(c) ? 'นำออกจากทีม' : 'เพิ่มเข้าทีม'}</button>
-    ${
-      c.borrowed
-        ? '<p>ผู้ช่วยที่ยืมมา</p>'
-        : `<button class="btn" data-do="lock">${c.locked ? 'ปลดล็อก' : 'ล็อกการ์ด'}</button>
-    <button class="btn danger" data-do="sell" ${canConsume(c) ? '' : 'disabled'}>ขาย ${coin(sellPrice(c))}</button>`
-    }</div>
-    ${c.equips?.length ? '<p>ถอดอุปกรณ์ก่อนขายการ์ด</p>' : ''}`;
-  modal(
-    'ตัวละคร',
-    details(c) +
-      (c.borrowed
-        ? info
-        : `<div class="subnav">${[
-            ['info', 'ข้อมูล'],
-            ['upgrade', 'เลเวล'],
-            ['upgradeskills', 'สกิล'],
-            ['equip', 'อุปกรณ์'],
-          ]
-            .map(
-              ([key, label]) =>
-                `<button class="${section === key ? 'on' : ''}" data-do="section" data-id="${key}">${label}</button>`,
-            )
-            .join('')}</div>
-    ${section === 'upgrade' ? upgrade(c) : section === 'upgradeskills' ? skills(c) : section === 'equip' ? equipment(c) : info}`),
-  );
+  showCharacter(c, tab);
 }
-function checklist(cards) {
-  const inTeam = new Set(s.teamSets.flatMap((d) => d.indexes));
-  return (
-    cards
-      .map(
-        (c) =>
-          `<label class="check">${portrait(c)}<span>${esc(c.name)} · Lv.${c.level} ${inTeam.has(c.id) ? '(ติดทีม)' : ''}</span>${coin(sellPrice(c))}<input type="checkbox" value="${c.id}"></label>`,
-      )
-      .join('') || '<p>ไม่มีการ์ดที่ใช้ได้ การ์ดที่ล็อก ยืม หรือมีอุปกรณ์จะถูกข้าม</p>'
-  );
-}
+
 export async function rosterAction(cmd, id) {
   const ids = team().map((c) => c.id);
   const c = s.deck.find((a) => a.id === s.focusId);
@@ -325,7 +237,7 @@ export async function rosterAction(cmd, id) {
   let task, done;
   switch (cmd) {
     case 'gear-bag':
-      return modal('กระเป๋าอุปกรณ์', gearBag(), true);
+      return modal('กระเป๋าอุปกรณ์', gearBag(), { wide: true });
     case 'hero':
       return inspect(id, ['upgrade', 'upgradeskills', 'equip'].includes(s.page) ? s.page : 'info');
     case 'section':

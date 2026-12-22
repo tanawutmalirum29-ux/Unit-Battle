@@ -114,7 +114,7 @@ async function pull(n) {
         )
         .join('')}</div>
     <div class="actions">${link(isGear ? 'equip' : 'deck', isGear ? 'สวมอุปกรณ์' : 'จัดทีม', 'btn primary')}<button class="btn" data-close>ปิด</button></div>`,
-      n > 3,
+      { wide: n > 3 },
     );
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return show();
   modal(

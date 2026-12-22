@@ -5,7 +5,6 @@ import { build, transform } from 'esbuild';
 // browser declarations in one classic script, before the scoped UI modules.
 const scripts = [
   'js/core/net-guard.js',
-  'js/core/viewport.js',
   'js/core/pwa-register.js',
   'js/core/updates.js',
   'js/core/ui-popup.js',
@@ -32,7 +31,23 @@ const scripts = [
 ];
 const files = await Promise.all(scripts.map((path) => readFile('public/' + path, 'utf8')));
 const options = { minify: true, charset: 'utf8', target: 'es2022' };
-const [classic, ui] = await Promise.all([
+// Inline the two small viewport guards so even a stalled first request for
+// game.css or game.js cannot leave a zoomable window during navigation.
+async function gameDocument() {
+  const [source, css, js] = await Promise.all([
+    readFile('public/pages/game.html', 'utf8'),
+    readFile('public/css/viewport-start.css', 'utf8').then((text) =>
+      transform(text, { ...options, loader: 'css' }),
+    ),
+    readFile('public/js/core/viewport.js', 'utf8').then((text) => transform(text, options)),
+  ]);
+  const marker = '<!-- viewport-start -->';
+  if (!source.includes(marker)) throw new Error('Missing viewport-start marker in game.html');
+  return source.replace(marker, () => `<style>${css.code}</style><script>${js.code}</script>`);
+}
+
+const [html, classic, ui] = await Promise.all([
+  gameDocument(),
   transform(files.join('\n;\n'), { ...options, define: { module: 'undefined' } }),
   build({ ...options, entryPoints: ['public/js/ui/app.js'], bundle: true, format: 'iife', write: false }),
   build({
@@ -44,4 +59,7 @@ const [classic, ui] = await Promise.all([
   }),
 ]);
 await mkdir('public/dist', { recursive: true });
-await writeFile('public/dist/game.js', classic.code + ';' + ui.outputFiles[0].text);
+await Promise.all([
+  writeFile('public/dist/game.html', html),
+  writeFile('public/dist/game.js', classic.code + ';' + ui.outputFiles[0].text),
+]);

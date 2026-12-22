@@ -1,7 +1,8 @@
-// Only the codex and quest lists scroll. Keep the document and other screens fixed.
+// Runs synchronously in <head>, before the app, its styles or images load.
+// Do not depend on document.body or any game module here.
 (() => {
   const trap = { capture: true, passive: false };
-  const inScrollArea = event => event.target.closest?.('#app .codex-list, #dailyFabOverlay.open .daily-fab-body');
+  const inScrollArea = event => event.target.closest?.('.codex-list, .daily-fab-body, .popup-scroll');
   const prevent = (event) => {
     if (event.cancelable) event.preventDefault();
   };
@@ -11,7 +12,10 @@
   window.addEventListener('touchmove', (event) => {
     if (event.touches.length !== 1 || !inScrollArea(event)) prevent(event);
   }, trap);
-  for (const type of ['gesturestart', 'gesturechange', 'gestureend', 'dblclick']) {
+  for (const type of [
+    'gesturestart', 'gesturechange', 'gestureend', 'dblclick',
+    'contextmenu', 'selectstart', 'dragstart', 'copy', 'cut',
+  ]) {
     window.addEventListener(type, prevent, trap);
   }
   window.addEventListener('touchstart', (event) => {

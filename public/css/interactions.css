@@ -103,6 +103,7 @@ html .ui-popup-overlay.open .ui-popup-choice.double { width: min(100%, 490px); }
 .choice-list {
   display: grid;
   grid-template-columns: repeat(var(--columns), minmax(0,1fr));
+  grid-template-rows: repeat(var(--rows), 44px);
   gap: 7px;
   margin-top: 12px;
 }

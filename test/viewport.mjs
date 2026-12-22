@@ -30,10 +30,16 @@ async function checkScreen(page) {
     if (doc.scrollHeight > innerHeight || doc.scrollWidth > innerWidth || scrollX || scrollY ||
         visualViewport.scale !== 1) errors.push('viewport moved or scaled');
     // List items can extend past the viewport, but each list itself must fit.
-    for (const el of document.querySelectorAll('button:not([data-do="catalog-item"], #dailyFabBody button), input, select, a[href], .combatant, .pager, .codex-list, #dailyFabBody')) {
+    for (const el of document.querySelectorAll('button:not([data-do="catalog-item"], #dailyFabBody button), input, select, a[href], .combatant, .pager, .codex-list, #dailyFabBody, .popup-scroll')) {
       const r = el.getBoundingClientRect();
       if (!el.offsetWidth || getComputedStyle(el).visibility === 'hidden') continue;
       const name = el.id || el.dataset.do || el.className || el.tagName;
+      // Children may move vertically in their scroll region, never sideways.
+      const list = el.parentElement.closest('.popup-scroll');
+      if (list && list.scrollHeight > list.clientHeight) {
+        if (list.scrollWidth > list.clientWidth + 1) errors.push(name + ' overflows horizontally');
+        continue;
+      }
       if (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1) {
         errors.push(name + ' off screen');
       }
@@ -70,7 +76,39 @@ test('player screens fit, reject scroll and pinch, and page through long lists',
     await dialog.dismiss();
   });
   page.on('pageerror', e => errors.push(e.message));
-  await page.goto(worker.root);
+  await t.test('zoom and callout guards work while both game bundles are stalled', async () => {
+    const bundles = /\/dist\/game\.(css|js)$/;
+    const { promise, resolve } = Promise.withResolvers();
+    await page.route(bundles, async route => {
+      await promise;
+      await route.continue();
+    });
+    try {
+      await Promise.all([
+        page.waitForRequest('**/dist/game.js', { timeout: 30000 }),
+        page.waitForRequest('**/dist/game.css', { timeout: 30000 }),
+        page.goto(worker.root, { waitUntil: 'commit' }),
+      ]);
+      await page.waitForFunction(() => document.documentElement.style.getPropertyValue('--visible-height'),
+        null, { polling: 30 });
+      const blocked = await page.evaluate(() => {
+        const root = document.documentElement;
+        const options = { bubbles: true, cancelable: true };
+        const pinch = Object.assign(new Event('touchstart', options), { touches: [{}, {}] });
+        const events = [pinch, new WheelEvent('wheel', { ...options, ctrlKey: true }),
+          new KeyboardEvent('keydown', { ...options, ctrlKey: true, key: '+' }),
+          ...['gesturestart', 'gesturechange', 'dblclick', 'contextmenu', 'selectstart', 'copy']
+            .map(type => new Event(type, options))];
+        return typeof GameAPI === 'undefined' && visualViewport.scale === 1 &&
+          events.every(event => !root.dispatchEvent(event));
+      });
+      assert.equal(blocked, true);
+    } finally {
+      resolve();
+      await page.waitForLoadState('domcontentloaded');
+      await page.unroute(bundles);
+    }
+  });
   await page.waitForSelector('.preparation');
 
   await t.test('wheel, keys, drag and two-finger pinch', async () => {
@@ -138,6 +176,96 @@ test('player screens fit, reject scroll and pinch, and page through long lists',
     await page.locator('#shade [data-close]').tap();
   });
 
+  await t.test('the character frame stays fixed and portrait and text reject long-press actions', async () => {
+    await frame(page, [1180, 680]);
+    await page.locator('.party [data-do=hero]').last().tap();
+    const dialog = page.locator('#shade .character');
+    const portrait = await dialog.locator('.bio .portrait').elementHandle();
+    await dialog.evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)));
+    assert.ok(await dialog.evaluate(el => {
+      const img = el.querySelector('.portrait');
+      const blocked = node => ['contextmenu', 'selectstart', 'dragstart', 'copy', 'cut'].every(type =>
+        !node.dispatchEvent(new Event(type, { bubbles: true, cancelable: true })));
+      return getComputedStyle(img).pointerEvents === 'none' && getComputedStyle(el).userSelect === 'none' &&
+        blocked(img) && blocked(el.querySelector('h3'));
+    }));
+    const fixed = () => Promise.all([dialog, portrait, dialog.locator('[data-close]'),
+      dialog.locator('.subnav'), dialog.locator('#character-panel')].map(el => el.boundingBox()));
+    for (const size of [...sizes, [1280, 740]]) {
+      await frame(page, size);
+      const initial = await fixed();
+      for (const tab of ['upgrade', 'upgradeskills', 'equip', 'info']) {
+        await dialog.locator(`[data-do=section][data-id="${tab}"]`).tap();
+        const panel = dialog.locator(`#character-panel[data-entry="${tab}"]`);
+        assert.ok(await panel.evaluate(el => el.scrollTop === 0 && el.scrollWidth <= el.clientWidth + 1));
+        assert.deepEqual(await fixed(), initial);
+        await checkScreen(page);
+      }
+    }
+    await dialog.locator('[data-close]').tap();
+  });
+
+  await t.test('rankings keep their frame across long, empty and late responses', async () => {
+    await frame(page, sizes[0]);
+    await page.evaluate(() => {
+      const entries = Array.from({ length: 50 }, (_, i) => ({
+        username: 'นักรบ' + i, max_stage: 100 - i, time_ms: 5000,
+      }));
+      let first = true;
+      GameAPI.rankings = async mode => {
+        if (mode === 'inf') return [];
+        if (first) { first = false; return entries; }
+        return new Promise(resolve => { window.replyLate = () => resolve(entries); });
+      };
+    });
+    await page.locator('[data-do=social]').tap();
+    await page.locator('#shade [data-do=ranking]').tap();
+    const dialog = page.locator('#shade .standings');
+    const list = dialog.locator('#rankings');
+    await list.locator('tbody').waitFor();
+    await dialog.evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)));
+    const fixed = () => Promise.all([dialog, dialog.locator('.subnav'), list].map(el => el.boundingBox()));
+    const initial = await fixed();
+    const rect = initial.at(-1);
+    const cdp = await page.context().newCDPSession(page);
+    await swipeUp(cdp, rect.x + 90, rect.y + rect.height * .8);
+    await page.waitForFunction(() => document.querySelector('#rankings').scrollTop > 0);
+    assert.deepEqual(await fixed(), initial);
+    for (const mode of ['inf', 'normal', 'inf']) {
+      await dialog.locator(`[data-id="${mode}"]`).tap();
+      assert.deepEqual(await fixed(), initial);
+      assert.equal(await list.evaluate(el => el.scrollTop), 0);
+    }
+    await page.evaluate(() => window.replyLate());
+    await frame(page, sizes[0]);
+    assert.match(await list.textContent(), /ยังไม่มี/);
+    await dialog.locator('[data-close]').tap();
+  });
+
+  await t.test('a long letter scrolls inside the same mailbox frame', async () => {
+    await page.evaluate(() => {
+      const mail = { subject: 'ข่าวสาร', id: 1, createdAt: Date.now(), read: true };
+      GameAPI.fetchMailbox = async () => [mail];
+      GameAPI.fetchMailDetail = async () => ({ ...mail, body: 'ข่าวสารประจำวัน\n'.repeat(50) });
+    });
+    await page.locator('[data-do=mail]').tap();
+    const modal = page.locator('.mail-fab-modal');
+    await modal.locator('.mail-fab-card-main').waitFor();
+    await modal.evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)));
+    const fixed = () => Promise.all([modal, modal.locator('#mailFabCloseBtn')].map(el => el.boundingBox()));
+    const initial = await fixed();
+    await modal.locator('.mail-fab-card-main').tap();
+    await modal.locator('#mailFabBackBtn').waitFor();
+    assert.ok(await modal.locator('#mailFabDetailView').evaluate(el => {
+      el.scrollTop = el.scrollHeight;
+      return el.scrollTop > 0 && el.scrollWidth === el.clientWidth;
+    }));
+    assert.deepEqual(await fixed(), initial);
+    await modal.locator('#mailFabBackBtn').tap();
+    assert.deepEqual(await fixed(), initial);
+    await modal.locator('#mailFabCloseBtn').tap();
+  });
+
   await t.test('all player screens fit and share one document, header and inventory', async () => {
     await frame(page, sizes[0]);
     await page.goto(worker.root + '/pages/deck.html');
@@ -190,6 +318,20 @@ test('player screens fit, reject scroll and pinch, and page through long lists',
       assert.equal(await page.locator('#acctAvatarGrid .acct-avatar-option').count(), 0);
       await page.locator('#acctAvatarRing').tap();
       await page.waitForSelector('#acctAvatarGrid .acct-avatar-option');
+      const cosmetics = page.locator('#acctCosmeticsOverlay .acctp-sheet');
+      await cosmetics.evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)));
+      const fixed = () => Promise.all([cosmetics, cosmetics.locator('.acctp-tabs'),
+        cosmetics.locator('.popup-scroll')].map(el => el.boundingBox()));
+      for (const size of [sizes[0], [390, 844], [667, 320]]) {
+        await frame(page, size);
+        const initial = await fixed();
+        await page.locator('#acctTabFrame').tap();
+        await page.waitForSelector('#acctCosTabFrame:visible');
+        assert.deepEqual(await fixed(), initial);
+        await page.locator('#acctTabAvatar').tap();
+        assert.deepEqual(await fixed(), initial);
+      }
+      await frame(page, sizes[0]);
       await page.locator('#acctCosmeticsCloseBtn').tap();
       await page.locator('#acctpCloseBtn').tap();
       await visit('pvp', '#seasonTitle');
