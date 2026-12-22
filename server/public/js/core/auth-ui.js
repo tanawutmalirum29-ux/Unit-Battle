@@ -104,7 +104,9 @@
     const overlay = document.createElement("div");
     overlay.id = "authui-overlay";
     overlay.innerHTML = `
-      <div id="authui-box">
+      <div id="authui-box" role="dialog" aria-modal="true" aria-labelledby="authui-title">
+        <button id="authui-close" aria-label="ปิด">×</button>
+        <img class="login-icon" src="/img/ui/helmet.webp" alt="">
         <h2 id="authui-title">เข้าสู่ระบบ</h2>
         <input id="authui-username" type="text" placeholder="ชื่อผู้เล่น (2-32 ตัวอักษร)" autocomplete="username" />
         <input id="authui-pin" type="password" inputmode="numeric" placeholder="PIN (ตัวเลข 4-8 หลัก)" autocomplete="current-password" />
@@ -112,12 +114,22 @@
         <button id="authui-toggle">ยังไม่มีบัญชี? สมัครใหม่</button>
         <div id="authui-error"></div>
         <div id="authui-guest-divider" style="text-align:center;color:#778;font-size:12px;margin:10px 0;">หรือ</div>
-        <button id="authui-guest"><span class=gicon-gear></span> เล่นแบบไม่ล็อกอิน (ชั่วคราว)</button>
+        <button id="authui-guest"><span class=gicon-gear></span> เล่นด้วยบัญชีชั่วคราว</button>
       </div>
     `;
     // แปะใต้ <html> ไม่ใช่ <body> กันโดน UI scale (zoom ที่ <body>) ดันตำแหน่งเพี้ยน
     document.documentElement.appendChild(overlay);
 
+    function dismiss() {
+      overlay.remove();
+      document.removeEventListener("keydown", onKey);
+      if (!document.querySelector("#app")) location.href = "game.html";
+    }
+    function onKey(event) {
+      if (event.key === "Escape") dismiss();
+    }
+    document.addEventListener("keydown", onKey);
+    overlay.querySelector("#authui-close").onclick = dismiss;
     const title = overlay.querySelector("#authui-title");
     const submitBtn = overlay.querySelector("#authui-submit");
     const toggleBtn = overlay.querySelector("#authui-toggle");
@@ -127,6 +139,7 @@
 
     const prevUsername = localStorage.getItem("username");
     if (prevUsername) usernameInput.value = prevUsername;
+    usernameInput.focus();
 
     function setMode(next) {
       mode = next;
@@ -138,6 +151,7 @@
     toggleBtn.addEventListener("click", () => setMode(mode === "login" ? "register" : "login"));
 
     async function submit() {
+      if (submitBtn.disabled) return;
       const username = usernameInput.value.trim();
       const pin = pinInput.value.trim();
       errorBox.textContent = "";
@@ -157,7 +171,16 @@
       } else if (result && (result.accountStatus === "suspended" || result.accountStatus === "banned")) {
         showAccountBlockedModal(result);
       } else {
-        errorBox.textContent = result?.error || "เกิดข้อผิดพลาด ลองใหม่อีกครั้ง";
+        const reason = result?.error;
+        const messages = {
+          "wrong pin": "ชื่อผู้เล่นหรือ PIN ไม่ถูกต้อง",
+          "invalid username or pin": "ชื่อผู้เล่นหรือ PIN ไม่ถูกต้อง",
+          "no such player, register first": "ไม่พบบัญชีนี้ ตรวจสอบชื่อหรือสมัครใหม่",
+          "username already taken, use /login instead": "ชื่อนี้มีผู้ใช้แล้ว กรุณาเข้าสู่ระบบหรือใช้ชื่ออื่น",
+          "too many login attempts, try again later": "ลองเข้าสู่ระบบหลายครั้งเกินไป โปรดรอ 15 นาที",
+          "network": "เชื่อมต่อไม่ได้ กรุณาลองใหม่"
+        };
+        errorBox.textContent = messages[reason] || reason || "เกิดข้อผิดพลาด ลองใหม่อีกครั้ง";
       }
     }
 
@@ -178,7 +201,7 @@
       guestBtn.textContent = "กำลังสร้างบัญชีชั่วคราว...";
       const result = await GameAPI.loginAsGuest();
       guestBtn.disabled = false;
-      guestBtn.innerHTML = "<span class=gicon-gear></span> เล่นแบบไม่ล็อกอิน (ชั่วคราว)";
+      guestBtn.innerHTML = "<span class=gicon-gear></span> เล่นด้วยบัญชีชั่วคราว";
 
       if (result && result.token) {
         overlay.remove();
@@ -221,7 +244,7 @@
   // เรียกอัตโนมัติเมื่อโหลดสคริปต์นี้ ถ้ายังไม่มี session
   document.addEventListener("DOMContentLoaded", async () => {
     if (!window.GameAPI) { console.warn("[auth-ui] ต้องโหลด api.js ก่อน auth-ui.js"); return; }
-    if (!GameAPI.isLoggedIn()) { showModal(); return; }
+    if (!GameAPI.isLoggedIn()) { if (!document.querySelector("#app")) showModal(); return; }
 
     // มี session token อยู่แล้ว (ล็อกอินไว้ก่อนหน้านี้) — เช็คอีกทีว่าสถานะบัญชียัง
     // active อยู่ไหม เผื่อโดนระงับ/แบนไปแล้วตั้งแต่รอบก่อน ตอนนั้น token ยังไม่ถูกลบ

@@ -26,7 +26,16 @@ app.use(cors());
 app.use(express.json());
 
 // basic spam/bot guard — tune per classroom size (only applies to API calls, not page/asset loads)
-const apiLimiter = rateLimit({ windowMs: 60 * 1000, max: 60 });
+// Keep writes and authentication on the original budget. A fast battle
+// and background status reads should not lock a player out of other actions.
+const limit = max => rateLimit({ windowMs: 60 * 1000, max, standardHeaders: true, legacyHeaders: false,
+  message: { error: 'มีคำขอมากเกินไป กรุณารอสักครู่แล้วลองใหม่' } });
+
+const writeLimiter = limit(60);
+const readLimiter = limit(180);
+const turnLimiter = limit(180);
+const apiLimiter = (req, res, next) =>
+  (req.method === 'GET' ? readLimiter : writeLimiter)(req, res, next);
 
 app.use('/api/players', apiLimiter, playersRoute);
 app.use('/api/runs', apiLimiter, runsRoute);
@@ -37,11 +46,17 @@ app.use('/api/economy', apiLimiter, economyRoute);
 app.use('/api/mailbox', apiLimiter, mailboxRoute);
 app.use('/api/helpers', apiLimiter, helpersRoute);
 app.use('/api/guilds', apiLimiter, guildsRoute);
-app.use('/api/battle', apiLimiter, battleRoute);
+app.use('/api/battle', turnLimiter, battleRoute);
 app.use('/api/pvp', apiLimiter, pvpRoute);
 app.use('/api/daily', apiLimiter, dailyRoute);
 // admin router has its own (stricter) rate limiter on /login — see routes/admin.js
 app.use('/api/admin', adminRoute);
+
+// These URLs share one app shell. Keep bookmarks and PWA deep links working.
+const screens = ['deck', 'upgrade', 'upgradeskills', 'equip', 'GACHA', 'GACHAE', 'shop', 'codex'];
+app.get(screens.map(screen => '/pages/' + screen + '.html'), (req, res) => {
+  res.sendFile(path.join(__dirname, 'public/pages/game.html'));
+});
 
 // serve the cleaned-up game client
 // dotfiles: 'allow' is required so /.well-known/assetlinks.json (TWA verification)
@@ -78,4 +93,5 @@ process.on('unhandledRejection', (err) => {
 });
 
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log(`UnitBattle server running on port ${PORT}`));
+module.exports = app;
+if (require.main === module) app.listen(PORT, () => console.log(`UnitBattle server running on port ${PORT}`));

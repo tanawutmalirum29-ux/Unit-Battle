@@ -710,8 +710,8 @@ async function ensureSeasonRowForAdmin() {
     `SELECT * FROM pvp_seasons WHERE status IN ('active','upcoming') ORDER BY season_number DESC LIMIT 1`
   );
   if (rows[0]) return rows[0];
-  const ins = await pool.query(`INSERT INTO pvp_seasons (season_number, status) VALUES (1, 'upcoming') RETURNING *`);
-  return ins.rows[0];
+  const ins = await pool.query(`INSERT INTO pvp_seasons (season_number, status) VALUES (1, 'upcoming') ON CONFLICT (season_number) DO NOTHING RETURNING *`);
+  return ins.rows[0] || (await pool.query('SELECT * FROM pvp_seasons ORDER BY season_number DESC LIMIT 1')).rows[0];
 }
 
 // GET /api/admin/pvp/season — current season status + top of the ladder.

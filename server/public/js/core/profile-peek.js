@@ -168,7 +168,7 @@
   }
 
   function renderProfileCard(profile) {
-    const avatarIcon = profile.avatar ? profile.avatar.icon : "<span class=gicon-shield></span>";
+    const avatarIcon = profile.avatar ? avatarMarkup(profile.avatar) : "<span class=gicon-shield></span>";
     const ringCls = profile.frame ? tierRarityClass(profile.frame.tier) : "";
     const badgesHtml = profile.badges.length
       ? profile.badges.map((b) => `<span class="pp-badge-tag ${tierRarityClass(b.tier)}" title="${escapeHtml(b.desc)}">${b.icon} ${escapeHtml(b.name)}</span>`).join("")

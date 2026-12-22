@@ -13,6 +13,29 @@ const { resolveAccountStatus, accountBlockedPayload } = require('../db/accountSt
 const { generateUniquePublicId } = require('../utils/publicId');
 
 const router = express.Router();
+const starterTeam = require('../public/js/shared/starter');
+const { getCharacterStats } = require('../public/js/data/character-data');
+
+// Existing accounts keep their own deck, including when they have sold every card.
+async function createPlayer(query, params) {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const player = await client.query(query, params);
+    const cards = starterTeam.map(name => ({
+      ...getCharacterStats(name), level: 1, stars: 1, id: uuid(),
+    }));
+    await client.query('INSERT INTO player_economy (player_id, deck) VALUES ($1, $2)',
+      [player.rows[0].id, JSON.stringify(cards)]);
+    await client.query('COMMIT');
+    return player;
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally {
+    client.release();
+  }
+}
 
 // The general /api/auth rate limit (60 req/min/IP) is far too loose to stop a PIN
 // brute-force (4-digit PIN = 10,000 combinations). This applies specifically to
@@ -77,16 +100,11 @@ router.post('/guest', asyncHandler(async (req, res) => {
   const token = uuid();
   const publicId = await generateUniquePublicId(pool);
 
-  const { rows } = await pool.query(
+  const { rows } = await createPlayer(
     `INSERT INTO players (username, session_token, session_expires_at, public_id, is_guest)
      VALUES ($1, $2, $3, $4, true)
      RETURNING id, username, public_id, status`,
     [username, token, sessionExpiry(), publicId]
-  );
-
-  await pool.query(
-    `INSERT INTO player_economy (player_id) VALUES ($1) ON CONFLICT DO NOTHING`,
-    [rows[0].id]
   );
 
   res.json({ playerId: rows[0].id, username: rows[0].username, token, publicId: rows[0].public_id, status: rows[0].status, isGuest: true });
@@ -133,15 +151,10 @@ router.post('/register', asyncHandler(async (req, res) => {
   const token = uuid();
   const publicId = await generateUniquePublicId(pool);
 
-  const { rows } = await pool.query(
+  const { rows } = await createPlayer(
     `INSERT INTO players (username, pin_hash, session_token, session_expires_at, public_id) VALUES ($1, $2, $3, $4, $5)
      RETURNING id, username, public_id, status`,
     [username, pinHash, token, sessionExpiry(), publicId]
-  );
-
-  await pool.query(
-    `INSERT INTO player_economy (player_id) VALUES ($1) ON CONFLICT DO NOTHING`,
-    [rows[0].id]
   );
 
   res.json({ playerId: rows[0].id, username: rows[0].username, token, publicId: rows[0].public_id, status: rows[0].status });
@@ -247,15 +260,10 @@ router.post('/google', asyncHandler(async (req, res) => {
   // First time this Google account has signed in — mint a random username.
   const username = await generateRandomUsername();
   const publicId = await generateUniquePublicId(pool);
-  const { rows } = await pool.query(
+  const { rows } = await createPlayer(
     `INSERT INTO players (username, google_id, session_token, session_expires_at, public_id) VALUES ($1, $2, $3, $4, $5)
      RETURNING id, username, public_id`,
     [username, googleId, token, sessionExpiry(), publicId]
-  );
-
-  await pool.query(
-    `INSERT INTO player_economy (player_id) VALUES ($1) ON CONFLICT DO NOTHING`,
-    [rows[0].id]
   );
 
   res.json({ playerId: rows[0].id, username: rows[0].username, token, publicId: rows[0].public_id, isNewAccount: true });

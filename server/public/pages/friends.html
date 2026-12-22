@@ -3,10 +3,10 @@
 <html lang="th">
 <head>
   <meta charset="utf-8" />
-  <title><span class=gicon-users></span> เพื่อน</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>Unit Battle • เพื่อน</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <link rel="manifest" href="/manifest.json" />
-  <meta name="theme-color" content="#090b15" />
+  <meta name="theme-color" content="#101730" />
   <link rel="apple-touch-icon" href="/icons/icon-192.png" />
   <script src="../js/core/net-guard.js"></script>
   <script src="../js/core/ui-scale.js"></script>
@@ -86,7 +86,7 @@
     }
     .helper-picker-overlay.open{ display:flex; }
     .helper-picker-sheet{
-      background:var(--bg-1, #090b15); width:100%; max-width:520px; max-height:75vh;
+      background:var(--bg-1, #101730); width:100%; max-width:520px; max-height:75vh;
       overflow-y:auto; border-radius:16px 16px 0 0; padding:14px; border:1px solid var(--border);
     }
     .helper-picker-sheet h3{ margin:0 0 10px; }
@@ -98,9 +98,11 @@
     .helper-pick-item:hover{ background:rgba(255,255,255,.08); }
     .helper-pick-close{ width:100%; margin-top:6px; }
   </style>
-  <link rel="stylesheet" href="../css/friends-theme.css" />
+  <link rel="stylesheet" href="/css/realm.css">
+  <script src="/js/data/portraits.js"></script>
 </head>
-<body>
+<body class="social-page" data-page="friends">
+<main id="social">
 <header class="topbar">
   <h1><span class=gicon-users></span> เพื่อน</h1>
   <div class="right-group">
@@ -184,6 +186,7 @@
 </div>
 
 
+</main>
 <script src="../js/core/api.js"></script>
 <script src="../js/core/auth-ui.js"></script>
 <script src="../js/core/money.js"></script>
@@ -228,7 +231,7 @@
             + `<span class=rb-wing-r></span></span>`;
         })();
     return `
-      <div class="helper-name">${escapeHtml(card.name)} <span style="color:var(--muted);font-weight:400">(${escapeHtml(card.rarity || "")})</span></div>
+      ${unitThumbnail(card)}<div class="helper-name">${escapeHtml(card.name)} <span style="color:var(--muted);font-weight:400">(${escapeHtml(card.rarity || "")})</span></div>
       <div class="helper-stats">${stars} Lv.${escapeHtml(String(card.level ?? 1))} · HP ${card.hp} · ATK ${card.atk} · DEF ${card.def ?? "?"} · Skill: ${escapeHtml(card.skill || "None")}</div>
     `;
   }
@@ -664,7 +667,9 @@
 
   document.addEventListener("DOMContentLoaded", init);
 </script>
-<script src="../js/core/nav-fab.js"></script>
+<script src="/js/core/daily-fab.js"></script>
+<script src="/js/core/mail-fab.js"></script>
+<script type="module" src="/js/ui/social.js"></script>
 
 <script src="../js/core/account-panel.js"></script>
 <script src="../js/core/profile-peek.js"></script>

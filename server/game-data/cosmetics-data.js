@@ -27,7 +27,13 @@ const {
   PLAYTIME_MILESTONE_DAY, PLAYTIME_MILESTONE_MONTH, PLAYTIME_MILESTONE_YEAR,
 } = require('./playtime-data');
 
+const { CHARACTER_DB } = require('../public/js/data/character-data');
+const { UNIT_ART } = require('../public/js/data/portraits');
+
 const AVATAR_CATALOG = [
+  ...Object.keys(CHARACTER_DB).map(name => ({
+    key: UNIT_ART[name], name, icon: '🛡️'
+  })),
   { key: 'shield', icon: '🛡️', name: 'โล่นักรบ' },
   { key: 'sword', icon: '⚔️', name: 'ดาบคู่' },
   { key: 'dragon', icon: '🐉', name: 'มังกร' },

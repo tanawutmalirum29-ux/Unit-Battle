@@ -175,6 +175,9 @@ router.post('/shop/buy', requireAuth, asyncHandler(async (req, res) => {
   if (!Number.isInteger(slotIndex)) return res.status(400).json({ error: 'invalid slotIndex' });
 
   const { cycle, cards } = await ensureShopCycle();
+  if (req.body.cycle != null && req.body.cycle !== cycle) {
+    return res.status(409).json({ error: 'ร้านค้าเปลี่ยนรอบแล้ว กรุณาเลือกสินค้าอีกครั้ง' });
+  }
   const card = cards.find(c => c.slotIndex === slotIndex);
   if (!card) return res.status(404).json({ error: 'no card in that slot this cycle' });
 
@@ -246,6 +249,9 @@ router.post('/shop/buy-with-shard', requireAuth, asyncHandler(async (req, res) =
   if (!Number.isInteger(slotIndex)) return res.status(400).json({ error: 'invalid slotIndex' });
 
   const { cycle, cards } = await ensureShopCycle();
+  if (req.body.cycle != null && req.body.cycle !== cycle) {
+    return res.status(409).json({ error: 'ร้านค้าเปลี่ยนรอบแล้ว กรุณาเลือกสินค้าอีกครั้ง' });
+  }
   const card = cards.find(c => c.slotIndex === slotIndex);
   if (!card) return res.status(404).json({ error: 'no card in that slot this cycle' });
 
@@ -830,7 +836,7 @@ router.post('/upgrade/duplicate', requireAuth, asyncHandler(async (req, res) => 
     const dedupIds = [...new Set(duplicateCardIds)].filter(id => id !== cardId);
     const validDupes = dedupIds
       .map(id => deck.find(c => c.id === id))
-      .filter(c => c && c.name === card.name && !c.borrowed);
+      .filter(c => c && c.name === card.name && !c.borrowed && !c.locked && !c.equips?.length);
 
     if (validDupes.length < need) {
       await client.query('ROLLBACK');

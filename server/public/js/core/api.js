@@ -35,7 +35,7 @@ const GameAPI = (() => {
   function clearLocalGameCache() {
     const exactKeys = [
       "deck", "bag", "bag_hash", "deckgame_money", "equipBag",
-      "unlockedStage", "selectedIndexes", "teamDecks", "gacha_blacklist",
+      "unlockedStage", "selectedBigStage", "selectedIndexes", "teamDecks", "gacha_blacklist",
     ];
     exactKeys.forEach((k) => localStorage.removeItem(k));
     // "activeDeckSlot:<page>" คีย์มีท้ายชื่อไม่ตายตัว (แล้วแต่หน้า) ต้องไล่หาเอง
@@ -309,9 +309,10 @@ const GameAPI = (() => {
   }
 
   // ---- Economy: server is the source of truth for money/bag/deck. ----
+  let economyLoad;
   async function fetchEconomyState() {
     if (!isLoggedIn()) return null;
-    return get("/api/economy/state", true);
+    return economyLoad ??= get("/api/economy/state", true).finally(() => { economyLoad = null; });
   }
 
   async function claimNormalReward(stage) {
@@ -377,16 +378,16 @@ const GameAPI = (() => {
     return get("/api/economy/shop/my-status", true);
   }
 
-  async function shopBuy(slotIndex) {
+  async function shopBuy(slotIndex, cycle) {
     if (!isLoggedIn()) return { error: "not logged in" };
-    return post("/api/economy/shop/buy", { slotIndex }, true);
+    return post("/api/economy/shop/buy", { slotIndex, cycle }, true);
   }
 
   // Buy a shop card with memory fragments instead of money (fixed cost, one
   // fragment type per rarity — see SHOP_MEMORY_KEY_BY_RARITY on the server).
-  async function shopBuyWithShard(slotIndex) {
+  async function shopBuyWithShard(slotIndex, cycle) {
     if (!isLoggedIn()) return { error: "not logged in" };
-    return post("/api/economy/shop/buy-with-shard", { slotIndex }, true);
+    return post("/api/economy/shop/buy-with-shard", { slotIndex, cycle }, true);
   }
 
   // Card SKILL upgrade (bumps "Name LN" in card.skill) — separate from the card
@@ -1066,6 +1067,7 @@ return {
     guildMembers, guildLeave, guildDisband, guildKick, guildPromote, guildDemote, guildTransferLeadership,
     guildChatFetch, guildChatSend, guildDonate, guildShopStatus, guildShopBuy, guildBossStatus, guildBossAttack, guildExpandCapacity,
     guildRanks, guildCreateRank, guildUpdateRank, guildDeleteRank, guildAssignRank, guildUnassignRank,
+    rankings: mode => get('/api/leaderboard/' + (mode === 'inf' ? 'inf' : 'normal'), false),
     pvpStatus, pvpGetDefense, pvpSetDefense, pvpOpponents, pvpAttack, pvpLeaderboard, pvpHistory, pvpBattleDetail,
     pvpSeasonSummary, pvpAckSeasonSummary,
     fetchBadges, setEquippedBadges,

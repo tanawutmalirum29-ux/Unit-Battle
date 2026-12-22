@@ -27,40 +27,31 @@
   // ตัว ring เอง จะได้ไม่ต้องคำนวณอะไรซ้ำตรงนี้
   const FRAME_GEMS_HTML = '<span class="frame-gem gem-top"></span><span class="frame-gem gem-left"></span><span class="frame-gem gem-right"></span>';
 
-  // ---- กรอบพิเศษเฉพาะ "กรอบตำนานลีดเดอร์บอร์ด" (Top 10) ----
-  // ใช้ภาพจริงที่ผู้ใช้ส่งมา (ตัดพื้นหลังกลางวงกลม + รอบนอกออกให้โปร่งใสแล้ว ด้วยการเลือก
-  // สีพื้นหลังกรมท่าเข้มแบบ flood-fill เป็น alpha=0) วางไว้ที่ server/public/img/frames/
-  // ช่องตรงกลางของภาพ (ที่โปร่งใส) ไม่ได้อยู่กึ่งกลางภาพเป๊ะๆ (มงกุฎด้านบนสูงกว่าถ้วยรางวัล
-  // ด้านล่าง) เลยต้องคำนวณ translate ชดเชยตามพิกัดจริงของรูช่องนั้น ไม่ใช่ -50%/-50% ธรรมดา
-  const TOP10_FRAME_KEY = "frame_leaderboard_top10";
-
-  // ---- กรอบพิเศษที่ใช้ภาพจริงแทนระบบเพชร/วงแหวนหมุนทั่วไป (เหมือนกรอบ Top10 ด้านบน) ----
-  // แต่ละภาพมีตำแหน่ง/ขนาดรูโปร่งใสตรงกลางไม่เท่ากัน (ขึ้นกับดีไซน์ต้นฉบับ) เลยตั้งค่า
-  // width (ภาพใหญ่กว่า ring กี่ % เพื่อให้ลาย/ปีก/มังกรที่ยื่นออกมาไม่โดนตัดขอบ) และ tx/ty
-  // (ตำแหน่งเลื่อนให้รูตรงกลางภาพไปตรงกับศูนย์กลาง ring จริง) เองทีละกรอบ
-  const SPECIAL_FRAME_IMAGES = {
-    frame_leaderboard_top10:  { src: "/img/frames/frame-leaderboard-top10.png",  width: "165%", tx: "-49.5%", ty: "-56%" },
-    frame_guild_shop_dragon:  { src: "/img/frames/frame-guild-shop-dragon.png",  width: "187%", tx: "-49.8%", ty: "-50.8%" },
-    frame_inf_100:            { src: "/img/frames/frame-inf-100.png",            width: "183%", tx: "-49.9%", ty: "-53.7%" },
-    frame_inf_500:            { src: "/img/frames/frame-inf-500.png",            width: "183%", tx: "-49.9%", ty: "-53.7%" },
-    frame_inf_1000:           { src: "/img/frames/frame-inf-1000.png",           width: "183%", tx: "-49.9%", ty: "-53.7%" },
-    frame_guild_shop_phoenix: { src: "/img/frames/frame-guild-shop-phoenix.png", width: "232%", tx: "-50%",   ty: "-49.8%" },
-    // กรอบดาเมจบอสกิลด์ (แทนที่กรอบเดิมของหมวด boss) — ตัดพื้นหลังแล้ว, รูโปร่งใสตรงกลาง
-    // ไม่ได้อยู่กึ่งกลางภาพเป๊ะ (ยอดมงกุฎ/พลอยด้านบนสูงกว่าด้านล่าง) ค่า tx/ty คำนวณจาก
-    // bounding box จริงของรูตรงกลางเทียบกับขนาดภาพต้นฉบับ เหมือนกรอบพิเศษอื่น ๆ ด้านบน
-    frame_boss_1m:            { src: "/img/frames/frame-boss-dmg-1000000.png",   width: "192%", tx: "-50%",   ty: "-51.4%" },
-    frame_boss_5m:            { src: "/img/frames/frame-boss-dmg-5000000.png",   width: "191%", tx: "-49.9%", ty: "-52%" },
+  // Ornamental pixel frames share the same transparent opening at every size.
+  const FRAME_COLORS = {
+    frame_leaderboard_top10: ['#ffce4d','#f35145'],
+    frame_guild_shop_dragon: ['#ac5df7','#49eead'],
+    frame_inf_100: ['#afcadf','#54bffc'],
+    frame_inf_500: ['#489ff8','#ffda6c'],
+    frame_inf_1000: ['#fdaa44','#44feee'],
+    frame_guild_shop_phoenix: ['#fa6234','#ffef8d'],
+    frame_boss_1m: ['#9992ef','#f056c3'],
+    frame_boss_5m: ['#ffcc66','#bc5aff']
   };
-
-  // เลือก markup ตกแต่งของ ring: กรอบที่มีอยู่ใน SPECIAL_FRAME_IMAGES ใช้ภาพพิเศษ กรอบอื่นใช้เพชรทั่วไปตาม tier
-  function frameDecorHtml(frameKey) {
-    const spec = SPECIAL_FRAME_IMAGES[frameKey];
-    if (!spec) return FRAME_GEMS_HTML;
-    return `<img class="frame-special-img" style="width:${spec.width};transform:translate(${spec.tx},${spec.ty})" src="${spec.src}" alt="" draggable="false">`;
+  function frameDecorHtml(key) {
+    if (!FRAME_COLORS[key]) return FRAME_GEMS_HTML;
+    const [metal, gem] = FRAME_COLORS[key];
+    return `<svg aria-hidden="true" viewBox="0 0 48 48" class="frame-special-img"
+      style="width:133%;transform:translate(-50%,-50%)" shape-rendering="crispEdges">
+      <circle cx="24" cy="24" r="18" fill="none" stroke="#1d1231" stroke-width="4"/>
+      <circle cx="24" cy="24" r="18" fill="none" stroke="${metal}" stroke-width="2"/>
+      ${[0,90,180,270].map(angle=>`<g transform="rotate(${angle} 24 24)">
+        <path d="M16 4l4 2 4-5 4 5 4-2-2 5H18z" fill="${metal}" stroke="#31183f"/>
+        <path d="M24 3l3 4-3 4-3-4z" fill="${gem}"/><path d="M23 5h2v2h-2z" fill="#fff"/></g>`).join('')}
+    </svg>`;
   }
-  // เลือกคลาสของ ring: กรอบภาพพิเศษใช้คลาสรีเซ็ตร่วมกัน (ปิดเอฟเฟกต์ rarity-X ทั่วไปไม่ให้ซ้อนกัน)
-  function frameVisualClass(frameKey, rarityClass) {
-    return SPECIAL_FRAME_IMAGES[frameKey] ? "frame-special-img-ring" : rarityClass;
+  function frameVisualClass(key, rarityClass) {
+    return FRAME_COLORS[key] ? "frame-special-img-ring" : rarityClass;
   }
 
   function tierRarityClass(tier) {
@@ -474,7 +465,7 @@
             <div id="acctProfileMain">
               <div id="acctUsernameRow">
                 <span id="acctUsername">-</span>
-                <button id="acctRenameBtn" style="display:none!important"></button>
+                <button id="acctRenameBtn" style="display:none">เปลี่ยนชื่อ</button>
               </div>
               <span id="acctStatusPill"><span class="dot"></span><span id="acctStatusText2">-</span></span>
               <div id="acctPublicIdWrap" style="display:none">
@@ -487,11 +478,12 @@
 
           <p id="acctLoggedOutMsg" style="display:none">ยังไม่ได้เข้าสู่ระบบ — กรอกชื่อผู้เล่นและ PIN ในกล่องที่เด้งขึ้นมาเพื่อดูข้อมูลบัญชีของคุณ</p>
           <div class="acct-actions">
+            <button id="acctUpgradeBtn" style="display:none">ผูกบัญชีด้วยชื่อและ PIN</button>
             <button id="acctLoginBtn" style="display:none">เข้าสู่ระบบ / สมัคร</button>
             <button id="acctLogoutBtn" style="display:none">ออกจากระบบ</button>
             <button id="acctSwitchBtn" style="display:none">สลับบัญชี</button>
           </div>
-          <p id="acctMailboxHint" style="display:none"><span class=gicon-mailbox></span> เปิดกล่องจดหมายได้จากลูกบอลลอยมุมขวาล่าง ใช้ได้จากทุกหน้า</p>
+          <p id="acctMailboxHint" style="display:none"><span class=gicon-mailbox></span> กดรูปซองจดหมายในแถบด้านบนเพื่อรับของรางวัล</p>
 
           <div class="acctp-section" id="acctEconomyPanel" style="display:none">
             <h4><span class=gicon-chart-up></span> ทรัพยากรของฉัน</h4>
@@ -505,7 +497,7 @@
             <h4><span class=gicon-card></span> ทีมที่จัดไว้</h4>
             <div id="acctTeamRow">
               <p id="acctTeamEmptyHint" style="display:none">ยังไม่ได้จัดทีม — ไปที่หน้า "จัดเด็ค" เพื่อเลือกการ์ดเข้าทีม</p>
-              <div id="acctTeamGrid" class="acct-team-grid"></div>
+              <div id="acctTeamGrid"></div>
             </div>
           </div>
         </div>
@@ -668,7 +660,7 @@
     panel.style.display = "block";
 
     let teamDecks = [];
-    try { teamDecks = JSON.parse(localStorage.getItem("teamDecks") || "[]"); }
+    try { teamDecks = JSON.parse(localStorage.getItem("teamDecks") || localStorage.getItem("teams:" + localStorage.getItem("playerId")) || "[]"); }
     catch (e) { teamDecks = []; }
 
     // ข้อมูลเก่าก่อนมีระบบหลายเด็ค (ยังไม่เคยเปิดหน้า "จัดเด็ค" หลังอัปเดต) — เผื่อไว้
@@ -689,7 +681,7 @@
     }
     emptyHint.style.display = "none";
 
-    grid.innerHTML = teamDecks.map((d) => {
+    grid.innerHTML = teamDecks.filter(d => d?.indexes?.length).map((d) => {
       const cards = (Array.isArray(d.indexes) ? d.indexes : [])
         .map((id) => deck.find((c) => c && c.id === id))
         .filter(Boolean);
@@ -699,7 +691,7 @@
             const stars = typeof getStarsDisplay === "function" ? getStarsDisplay(card.stars || 1, card.maxed) : "<span class=gicon-star></span>".repeat(card.stars || 1);
             return `<div class="acct-team-chip rarity-${card.rarity || "Common"}">
               <span class="order">${i + 1}</span>
-              <div class="name">${card.name || "-"}</div>
+              ${unitThumbnail(card)}<div class="name">${card.name || "-"}</div>
               <div class="stars">${stars}</div>
             </div>`;
           }).join("")
@@ -724,10 +716,11 @@
 
   async function renderAccountPage() {
     const loggedIn = window.GameAPI && GameAPI.isLoggedIn && GameAPI.isLoggedIn();
+    document.getElementById("acctUpgradeBtn").style.display = loggedIn && GameAPI.isGuest() ? "block" : "none";
     document.getElementById("acctLoginBtn").style.display = loggedIn ? "none" : "inline-block";
     document.getElementById("acctLogoutBtn").style.display = loggedIn ? "inline-block" : "none";
-    document.getElementById("acctSwitchBtn").style.display = loggedIn ? "inline-block" : "none";
-    document.getElementById("acctRenameBtn").style.display = loggedIn ? "inline-block" : "none";
+    document.getElementById("acctSwitchBtn").style.display = loggedIn && !GameAPI.isGuest() ? "inline-block" : "none";
+    document.getElementById("acctRenameBtn").style.display = loggedIn && !GameAPI.isGuest() ? "inline-block" : "none";
     document.getElementById("acctLoggedOutMsg").style.display = loggedIn ? "none" : "block";
     document.getElementById("acctEconomyPanel").style.display = loggedIn ? "block" : "none";
     document.getElementById("acctTeamPanel").style.display = loggedIn ? "block" : "none";
@@ -811,7 +804,7 @@
     const slots = Array.from({ length: max }, (_, i) => {
       const b = equippedBadges[i];
       if (b) return `<span class="acct-badge-slot filled ${tierRarityClass(b.tier)}" title="${b.desc}">${b.icon} ${b.name}</span>`;
-      return `<span class="acct-badge-slot"></span>`;
+      return `<span class="acct-badge-slot">+ ตรา</span>`;
     });
     mount.innerHTML = slots.join("");
   }
@@ -885,7 +878,7 @@
     if (!_cosmeticsState) return;
     const ring = document.getElementById("acctAvatarRing");
     const avatar = _cosmeticsState.avatar.catalog.find((a) => a.key === _cosmeticsState.avatar.current);
-    const avatarHtml = avatar ? avatar.icon : "<span class=gicon-shield></span>";
+    const avatarHtml = avatar ? avatarMarkup(avatar) : "<span class=gicon-shield></span>";
 
     ring.classList.remove("rarity-Rare", "rarity-Epic", "rarity-Legendary", "rarity-Mythical", "frame-special-img-ring");
     const equippedKey = _cosmeticsState.frames.equipped;
@@ -900,6 +893,11 @@
     gpbRing.classList.remove("rarity-Rare", "rarity-Epic", "rarity-Legendary", "rarity-Mythical", "frame-special-img-ring");
     gpbRing.innerHTML = avatarHtml + frameDecorHtml(frame ? frame.key : null);
     if (frameClass) gpbRing.classList.add(frameClass);
+    const art = document.getElementById('playerArt');
+    if (art) {
+      art.className = 'frame-fx ' + (frameClass || '');
+      art.innerHTML = gpbRing.innerHTML;
+    }
   }
 
   function renderAvatarGrid() {
@@ -907,7 +905,7 @@
     if (!_cosmeticsState) return;
     mount.innerHTML = _cosmeticsState.avatar.catalog.map((a) => {
       const selected = a.key === _cosmeticsState.avatar.current;
-      return `<div class="acct-avatar-option${selected ? " selected" : ""}" data-key="${a.key}" title="${a.name}">${a.icon}</div>`;
+      return `<div class="acct-avatar-option${selected ? " selected" : ""}" data-key="${a.key}" title="${a.name}">${avatarMarkup(a)}</div>`;
     }).join("");
     mount.querySelectorAll(".acct-avatar-option").forEach((el) => {
       el.addEventListener("click", () => toggleAvatar(el.dataset.key));
@@ -917,7 +915,7 @@
   async function toggleAvatar(key) {
     if (!_cosmeticsState || key === _cosmeticsState.avatar.current) return;
     const result = await GameAPI.setAvatar(key);
-    if (result?.error) { alert(result.error); return; }
+    if (!result || result.error) { uiAlert(result?.error || "เชื่อมต่อไม่ได้"); return; }
     _cosmeticsState.avatar.current = key;
     applyAvatarRing();
     renderAvatarGrid();
@@ -1026,12 +1024,24 @@
       hint._t = setTimeout(() => hint.classList.remove("show"), 1500);
     });
 
+    document.getElementById("acctUpgradeBtn").addEventListener("click", async () => {
+      const name = (await uiPrompt("ตั้งชื่อผู้เล่นเพื่อเก็บความคืบหน้า (2–32 ตัวอักษร)", ""))?.trim();
+      if (!name) return;
+      if (name.length < 2 || name.length > 32) return uiAlert("กรุณาใส่ชื่อ 2–32 ตัวอักษร");
+      const pin = await uiPrompt("ตั้ง PIN สำหรับเข้าสู่ระบบครั้งถัดไป (ตัวเลข 4–8 หลัก)", "", true);
+      if (!pin) return;
+      if (!/^[0-9]{4,8}$/.test(pin)) return uiAlert("กรุณาใส่ตัวเลข 4–8 หลัก");
+      const result = await GameAPI.upgradeGuestAccount(name, pin);
+      if (!result || result.error) return uiAlert(result?.error || "เชื่อมต่อไม่ได้ กรุณาลองใหม่");
+      location.reload();
+    });
+
     document.getElementById("acctLoginBtn").addEventListener("click", () => {
       if (window.AuthUI) AuthUI.showModal();
     });
 
     document.getElementById("acctLogoutBtn").addEventListener("click", async () => {
-      if (!(await uiConfirm("ออกจากระบบ?"))) return;
+      if (!(await uiConfirm(GameAPI.isGuest() ? "ออกจากบัญชีชั่วคราวแล้วจะเข้าอีกไม่ได้ หากต้องการเก็บข้อมูล โปรดผูกบัญชีก่อน ยืนยันออกจากระบบ?" : "ออกจากระบบ?"))) return;
       GameAPI.logout();
       location.reload();
     });
@@ -1054,6 +1064,8 @@
       if (result?.username) {
         document.getElementById("acctUsername").textContent = result.username;
         document.getElementById("gpbUsername").textContent = result.username;
+        const identity = document.querySelector("#mast .identity > span");
+        if (identity) identity.textContent = result.username;
         alert("เปลี่ยนชื่อสำเร็จ!");
       } else {
         alert(result?.error === "username already taken" ? "ชื่อนี้มีคนใช้แล้ว ลองชื่ออื่น" : (result?.error || "เปลี่ยนชื่อไม่สำเร็จ ลองใหม่อีกครั้ง"));
@@ -1081,13 +1093,13 @@
     injectStyles();
     injectThemeLink();
     buildProfileBar();
-    relocateUtilityBalls();
+    if (!document.querySelector("#mast")) relocateUtilityBalls();
     buildAccountPopup();
     wireEvents();
     // เติมชื่อ/รูปเบื้องต้นจาก localStorage ทันที (ก่อนรอ fetch จากเซิร์ฟเวอร์)
     const loggedIn = window.GameAPI && GameAPI.isLoggedIn && GameAPI.isLoggedIn();
     renderGlobalBar(loggedIn, localStorage.getItem("username") || "-", "");
-    renderAccountPage();
+    if (loggedIn) loadAndRenderCosmetics();
   }
 
   // เผื่อกรณี auth-ui.js เด้ง modal login ตอน DOMContentLoaded พอดี — รันหลังจากนั้นเล็กน้อยก็พอ

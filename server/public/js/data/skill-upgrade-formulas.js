@@ -15,7 +15,7 @@
 // =========================
 
 // ต้องตรงกับ SKILL_UPGRADE_MAX_LEVEL บนเซิฟ
-const MAX_LEVEL = 3;
+const MAX_SKILL_LEVEL = 3;
 
 // cost ต่อครั้ง = SHARD_COST_PER_LEVEL * เลเวลปัจจุบัน
 const SHARD_COST_PER_LEVEL = 10;
@@ -29,5 +29,5 @@ const SUCCESS_RATE_BY_LEVEL = { 1: 0.25, 2: 0.10, 3: 0.04 };
 // (require('.../public/js/data/skill-upgrade-formulas'))
 // ============================================================
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { MAX_LEVEL, SHARD_COST_PER_LEVEL, SUCCESS_RATE_BY_LEVEL };
+  module.exports = { MAX_LEVEL: MAX_SKILL_LEVEL, SHARD_COST_PER_LEVEL, SUCCESS_RATE_BY_LEVEL };
 }

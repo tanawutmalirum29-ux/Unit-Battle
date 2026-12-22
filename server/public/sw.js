@@ -3,27 +3,10 @@
 // แคชเฉพาะไฟล์หน้าตา (html/css/js/icons) เพื่อให้เปิดแอปได้เร็ว/ออฟไลน์ได้บางส่วน
 // ส่วน /api/* ปล่อยผ่านเน็ตเวิร์กเสมอ ห้ามแคชเด็ดขาด เพราะเป็นข้อมูลเกมสด (เงิน, กระเป๋า, ผลสุ่ม ฯลฯ)
 
-const CACHE_VERSION = "ub-shell-v6"; // v6: shop-pool-data.js / equip-gacha-pools.js /
-// upgrade-formulas.js / skill-upgrade-formulas.js splits (data de-dup, ดู
-// แผนงาน-รวมข้อมูลเซิร์ฟเวอร์.md ข้อ 2) — บัมพ์กันหน้าเก่าที่ยัง <script> ไม่ครบค้างแคช
+const CACHE_VERSION = "ub-shell-v7";
 const APP_SHELL = [
-  "/",
-  "/pages/game.html",
-  "/pages/inf.html",
-  "/pages/boss.html",
-  "/pages/shop.html",
-  "/pages/upgrade.html",
-  "/pages/upgradeskills.html",
-  "/pages/GACHA.html",
-  "/pages/GACHAE.html",
-  "/pages/equip.html",
-  "/css/theme.css",
-  "/css/game.css",
-  "/css/skills.css",
-  "/js/core/net-guard.js",
-  "/manifest.json",
-  "/icons/icon-192.png",
-  "/icons/icon-512.png",
+  "/pages/game.html", "/css/realm.css", "/js/ui/app.js", "/js/ui/shared.js",
+  "/img/art/valley.webp", "/manifest.json", "/icons/icon-192.png", "/icons/icon-512.png"
 ];
 
 self.addEventListener("install", (event) => {
@@ -39,7 +22,7 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_VERSION).map((k) => caches.delete(k)))
+      Promise.all(keys.filter((k) => k.startsWith("ub-shell-") && k !== CACHE_VERSION).map((k) => caches.delete(k)))
     )
   );
   self.clients.claim();
@@ -52,7 +35,7 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return; // POST /api/... ฯลฯ ปล่อยผ่านตามปกติเสมอ
 
   // ข้อมูลเกม/เศรษฐกิจ/ล็อกอิน ต้องสดเสมอ ห้ามแคช
-  if (url.pathname.startsWith("/api/")) {
+  if (url.origin !== self.location.origin || url.pathname === "/health" || url.pathname.startsWith("/api/")) {
     event.respondWith(fetch(req));
     return;
   }
@@ -61,6 +44,7 @@ self.addEventListener("fetch", (event) => {
   event.respondWith(
     fetch(req)
       .then((res) => {
+        if (!res.ok) return res;
         const resClone = res.clone();
         caches.open(CACHE_VERSION).then((cache) => cache.put(req, resClone));
         return res;

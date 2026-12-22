@@ -19,7 +19,7 @@ function goBack(){
   }
 }
 
-// MAX_LEVEL/SHARD_COST_PER_LEVEL/SUCCESS_RATE_BY_LEVEL ย้ายไปอยู่ที่เดียวกัน
+// MAX_SKILL_LEVEL/SHARD_COST_PER_LEVEL/SUCCESS_RATE_BY_LEVEL ย้ายไปอยู่ที่เดียวกัน
 // แล้วที่ public/js/data/skill-upgrade-formulas.js (เซิฟ require() ไฟล์นั้น
 // ตรงๆ ด้วย ดู game-data/economy-data.js) — ต้องโหลดไฟล์นั้นก่อนไฟล์นี้เสมอ
 // (ดู upgradeskills.html) แก้ตัวเลขที่ไฟล์นั้นที่เดียวพอ
@@ -58,7 +58,7 @@ function renderUpgradeDeck() {
     // บนตัวการ์ดเอง (ไม่ต้องกดเข้าไปดูรายละเอียดก่อนถึงจะรู้ว่าใบไหนตันแล้ว)
     const skillMatch = typeof card.skill === "string" ? card.skill.match(/L(\d+)/) : null;
     const skillLevel = skillMatch ? parseInt(skillMatch[1], 10) : 0;
-    const isMax = skillLevel >= MAX_LEVEL;
+    const isMax = skillLevel >= MAX_SKILL_LEVEL;
 
     el.innerHTML = `
       ${isMax ? '<span class="max-ribbon">MAX</span>' : ""}
@@ -86,7 +86,7 @@ function showSkillDetail(id) {
     let base = match[1];
     let level = parseInt(match[2], 10);
 
-    if (level < MAX_LEVEL) {
+    if (level < MAX_SKILL_LEVEL) {
       nextSkill = `${base} L${level + 1}`;
       cost = SHARD_COST_PER_LEVEL * level;
       shardKey = SHARD_KEY_BY_RARITY[card.rarity || "Common"];

@@ -295,7 +295,7 @@
       const parts = [];
       if (mail.reward.money > 0) parts.push(`<span class=gicon-coin></span> ${mail.reward.money}`);
       if (mail.reward.bagKey) parts.push(`${typeof itemIconHTML === "function" ? itemIconHTML(mail.reward.bagKey) : ""}${BAG_LABELS[mail.reward.bagKey] || mail.reward.bagKey} × ${mail.reward.bagQty}`);
-      if (mail.reward.card) parts.push(`<span class=gicon-user></span>‍<span class=gicon-handshake></span>‍<span class=gicon-user></span> ${escapeHtml(mail.reward.card.name)} (${escapeHtml(mail.reward.card.rarity)})`);
+      if (mail.reward.card) parts.push(`${window.unitThumbnail?.(mail.reward.card) || ""} ${escapeHtml(mail.reward.card.name)} (${escapeHtml(mail.reward.card.rarity)})`);
       if (mail.reward.equip) parts.push(`<span class=gicon-sword></span> ${escapeHtml(mail.reward.equip.name)} (${escapeHtml(mail.reward.equip.rarity)})`);
 
       rewardHtml = `
@@ -328,6 +328,7 @@
         const result = await GameAPI.claimMail(mailId);
         if (result?.ok) {
           openDetail(mailId); // re-render with "รับแล้ว" + ปุ่มลบ
+          window.dispatchEvent(new Event("inventory-changed"));
           if (typeof renderAccountPage === "function") renderAccountPage(); // อัปเดตเงิน/กระเป๋าบนหน้าบัญชีถ้ามี
         } else {
           const errMsg = result?.error || "รับไอเทมไม่สำเร็จ ลองใหม่อีกครั้ง";
@@ -396,6 +397,7 @@
     ball.addEventListener("pointercancel", onPointerCancel);
   }
 
+  window.openMail = openList;
   function init() {
     if (document.getElementById("mailFabBall")) return; // กันโหลดซ้ำ
     if (!window.GameAPI) return; // ต้องมี api.js ก่อน

@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8" />
 <title>Admin Console — UnitBattle</title>
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="robots" content="noindex, nofollow" />
 <link rel="stylesheet" href="../css/game.css" />
 <link rel="stylesheet" href="../css/theme.css" />
@@ -139,11 +139,13 @@
   .adm-tag.bad{ background:rgba(255,77,100,.15); color:#ff9d9d; }
   .adm-tag.warn{ background:rgba(255,201,77,.15); color:var(--gold); }
 </style>
+<link rel="stylesheet" href="/css/icons.css">
+<link rel="stylesheet" href="/css/realm.css">
 </head>
-<body>
+<body class="admin-page">
 
 <div id="gateScreen">
-  <h2><span class=gicon-shield></span> Admin Console</h2>
+  <img src="/img/ui/logo.svg" width="130" alt="Unit Battle"><h2>จัดการเกม</h2>
   <p class="muted">กรอกรหัสผ่านเพื่อเข้าใช้งาน</p>
   <form id="gateForm">
     <input type="password" id="gateCode" placeholder="รหัสผ่าน" autocomplete="off" autofocus />
@@ -154,7 +156,7 @@
 
 <div id="consoleScreen" style="display:none">
   <header class="topbar">
-    <h1><span class=gicon-shield></span> Admin Console</h1>
+    <h1><span class=gicon-shield></span> จัดการเกม</h1>
     <div class="right-group">
       <button id="adminLogoutBtn">ออกจากระบบ</button>
     </div>

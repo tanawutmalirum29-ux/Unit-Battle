@@ -77,13 +77,21 @@ async function ensureSeasonState(client) {
 
   if (!season) {
     const ins = await client.query(
-      `INSERT INTO pvp_seasons (season_number, status) VALUES (1, 'upcoming') RETURNING *`
+      `INSERT INTO pvp_seasons (season_number, status) VALUES (1, 'upcoming')
+       ON CONFLICT (season_number) DO NOTHING RETURNING *`
     );
-    season = ins.rows[0];
+    // Both requests on a first visit can observe an empty table.
+    season = ins.rows[0] || (await client.query('SELECT * FROM pvp_seasons ORDER BY season_number DESC LIMIT 1')).rows[0];
   }
 
   if (season.status === 'active' && new Date(season.ends_at) <= new Date()) {
-    await finalizeSeason(client, season);
+    // Recheck after waiting for a concurrent rollover or an administrator.
+    const locked = await client.query(
+      "SELECT * FROM pvp_seasons WHERE id = $1 AND status = 'active' AND ends_at <= now() FOR UPDATE",
+      [season.id]
+    );
+    if (!locked.rowCount) return (await client.query('SELECT * FROM pvp_seasons ORDER BY season_number DESC LIMIT 1')).rows[0];
+    await finalizeSeason(client, locked.rows[0]);
     const next = await client.query(
       `INSERT INTO pvp_seasons (season_number, status, starts_at, ends_at)
        VALUES ($1, 'active', now(), now() + ($2 || ' days')::interval) RETURNING *`,

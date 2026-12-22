@@ -8,15 +8,20 @@
 const TEAM_DECK_COUNT = 5;
 const TEAM_DECKS_KEY = "teamDecks";
 
+function savedTeamKey() {
+  const player = localStorage.getItem('playerId');
+  return player ? 'teams:' + player : TEAM_DECKS_KEY;
+}
+
 function defaultDeckName(i) {
-  return `เด็ค${i + 1}`;
+  return `ทีม ${i + 1}`;
 }
 
 // โหลดเด็คทั้งหมด (คืนค่าเสมอ TEAM_DECK_COUNT ชุด) — ถ้ายังไม่เคยมีข้อมูลเด็คหลายชุด
 // จะ migrate จากระบบเก่า (selectedIndexes เดี่ยว) มาเป็นเด็ค 1 ให้อัตโนมัติ
 function loadTeamDecks() {
   let teamDecks;
-  try { teamDecks = JSON.parse(localStorage.getItem(TEAM_DECKS_KEY)); }
+  try { teamDecks = JSON.parse(localStorage.getItem(TEAM_DECKS_KEY) || localStorage.getItem(savedTeamKey())); }
   catch (e) { teamDecks = null; }
 
   if (!Array.isArray(teamDecks)) {
@@ -46,18 +51,21 @@ function loadTeamDecks() {
 }
 
 function saveTeamDecks(teamDecks) {
-  localStorage.setItem(TEAM_DECKS_KEY, JSON.stringify(teamDecks));
+  const value = JSON.stringify(teamDecks);
+  localStorage.setItem(TEAM_DECKS_KEY, value);
+  localStorage.setItem(savedTeamKey(), value);
 }
 
 // แต่ละหน้าต่อสู้จำไว้เองว่าเลือกใช้เด็คไหนล่าสุด (pageKey เช่น "normal"/"inf"/"boss")
 function getActiveDeckSlot(pageKey) {
-  const raw = localStorage.getItem("activeDeckSlot:" + pageKey);
+  const raw = localStorage.getItem("activeDeckSlot:" + pageKey) ?? localStorage.getItem(savedTeamKey() + ":" + pageKey);
   const n = parseInt(raw, 10);
   return Number.isInteger(n) && n >= 0 && n < TEAM_DECK_COUNT ? n : 0;
 }
 
 function setActiveDeckSlot(pageKey, slot) {
   localStorage.setItem("activeDeckSlot:" + pageKey, String(slot));
+  localStorage.setItem(savedTeamKey() + ":" + pageKey, String(slot));
 }
 
 // โหลด "ทีมที่เลือกไว้" ของเด็คที่หน้านี้ (pageKey) กำลังใช้งานอยู่ — ใช้ตอนเริ่ม

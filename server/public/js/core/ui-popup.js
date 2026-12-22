@@ -165,13 +165,16 @@
    * uiPrompt(message, defaultValue) -> Promise<string|null>
    * กล่องกรอกข้อความ คืนค่า null ถ้ากดยกเลิก
    */
-  function uiPrompt(message, defaultValue) {
+  function uiPrompt(message, defaultValue, secret = false) {
     return enqueue(() => new Promise((resolve) => {
       ensureDom();
       box.className = "ui-popup-box ui-popup-prompt";
       iconEl.style.display = "none";
       msgEl.textContent = message == null ? "" : String(message);
       inputEl.style.display = "block";
+      inputEl.type = secret ? "password" : "text";
+      inputEl.inputMode = secret ? "numeric" : "text";
+      inputEl.autocomplete = secret ? "new-password" : "off";
       inputEl.value = defaultValue == null ? "" : String(defaultValue);
       overlay.dataset.dismissable = "1";
       overlay.dataset.backdropClose = "0";

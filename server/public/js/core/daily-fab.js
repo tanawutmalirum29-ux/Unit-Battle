@@ -518,6 +518,7 @@
         const result = await GameAPI.dailyClaimLogin();
         if (result?.ok) {
           await refreshStatus();
+          window.dispatchEvent(new Event("inventory-changed"));
           if (typeof renderAccountPage === "function") renderAccountPage();
         } else {
           const errMsg = result?.error || "รับรางวัลไม่สำเร็จ ลองใหม่อีกครั้ง";
@@ -536,6 +537,7 @@
         const result = await GameAPI[fnName](btn.dataset.key);
         if (result?.ok) {
           await refreshStatus();
+          window.dispatchEvent(new Event("inventory-changed"));
           if (typeof renderAccountPage === "function") renderAccountPage();
         } else {
           const errMsg = result?.error || "รับรางวัลไม่สำเร็จ ลองใหม่อีกครั้ง";
@@ -555,6 +557,7 @@
         const result = await GameAPI[fnName]();
         if (result?.ok) {
           await refreshStatus();
+          window.dispatchEvent(new Event("inventory-changed"));
           if (typeof renderAccountPage === "function") renderAccountPage();
         } else {
           const errMsg = result?.error || "รับโบนัสไม่สำเร็จ ลองใหม่อีกครั้ง";
@@ -656,6 +659,7 @@
     ball.addEventListener("pointercancel", onPointerCancel);
   }
 
+  window.openDaily = openModal;
   function init() {
     if (document.getElementById("dailyFabBall")) return; // กันโหลดซ้ำ
     if (!window.GameAPI) return; // ต้องมี api.js ก่อน

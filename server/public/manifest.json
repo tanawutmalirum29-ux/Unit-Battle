@@ -5,9 +5,9 @@
   "start_url": "/pages/game.html",
   "scope": "/",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#05060c",
-  "theme_color": "#090b15",
+  "orientation": "any",
+  "background_color": "#0b1024",
+  "theme_color": "#101730",
   "lang": "th",
   "dir": "ltr",
   "icons": [

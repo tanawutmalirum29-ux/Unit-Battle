@@ -1,7 +1,9 @@
 <!-- File: server/README.md -->
 # UnitBattle — Server (anti-cheat leaderboard)
 
-## ภาพรวมโปรเจกต์ (อัปเดตล่าสุด)
+> บันทึกด้านล่างอธิบายระบบเซิร์ฟเวอร์และหน้าจอรุ่นก่อนการปรับ UI ดู [วิธีติดตั้งและคู่มือเกมปัจจุบัน](../README.md) สำหรับหน้าใหม่ใน `public/js/ui` การรันด้วย `npm run dev` และการตั้งค่า `ADMIN_CODE`
+
+## ภาพรวมโปรเจกต์เดิม
 เกมการ์ดต่อสู้ (card battle) แบบ web-based — Node.js/Express + PostgreSQL ฝั่งเซิฟ,
 vanilla JavaScript ฝั่ง client (ไม่มี build step/framework) แนวคิดหลักคือ
 **server-authoritative**: ทุกอย่างที่มีผลต่อเงิน/ไอเทม/สเตตัส/ผลการต่อสู้ เซิฟเวอร์เป็นคนคำนวณ/ตัดสินเองเสมอ

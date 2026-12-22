@@ -3,10 +3,10 @@
 <html lang="th">
 <head>
   <meta charset="utf-8" />
-  <title><span class=gicon-shield></span> กิลด์</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>Unit Battle • กิลด์</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <link rel="manifest" href="/manifest.json" />
-  <meta name="theme-color" content="#090b15" />
+  <meta name="theme-color" content="#101730" />
   <link rel="apple-touch-icon" href="/icons/icon-192.png" />
   <script src="../js/core/net-guard.js"></script>
   <script src="../js/core/ui-scale.js"></script>
@@ -106,9 +106,11 @@
 
     #guildLoggedOutMsg{ color:var(--muted); font-size:14px; }
   </style>
-  <link rel="stylesheet" href="../css/guild-theme.css" />
+  <link rel="stylesheet" href="/css/realm.css">
+  <script src="/js/data/portraits.js"></script>
 </head>
-<body>
+<body class="social-page" data-page="guild">
+<main id="social">
 <header class="topbar">
   <h1><span class=gicon-shield></span> กิลด์</h1>
   <div class="right-group">
@@ -317,6 +319,7 @@
   </div>
 </div>
 
+</main>
 <script src="../js/core/api.js"></script>
 <script src="../js/core/auth-ui.js"></script>
 <script src="../js/core/money.js"></script>
@@ -1041,7 +1044,9 @@
   });
   setInterval(() => Presence.refreshMounts(), 30000);
 </script>
-<script src="../js/core/nav-fab.js"></script>
+<script src="/js/core/daily-fab.js"></script>
+<script src="/js/core/mail-fab.js"></script>
+<script type="module" src="/js/ui/social.js"></script>
 
 <script src="../js/core/account-panel.js"></script>
 <script src="../js/core/profile-peek.js"></script>
