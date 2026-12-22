@@ -1548,3 +1548,28 @@ html :is(.mail-fab-detail, #social .chat-msg, #shade td, .acctblock-line) { over
   .memories > div { font-size: clamp(9px, 2.75vw, 11px); }
   #shade .inventory > div { font-size: 12px; }
 }
+
+/* Shop: keep the banner and bag fixed, scroll only the product cards. */
+#app:has(.bazaar) { grid-template-rows: clamp(64px, 15dvh, 125px) minmax(0, 1fr); }
+#app .scene.bazaar { background-position: center 35%; touch-action: none; }
+#app .bazaar .scene-title { padding-block: 5px; gap: 3px; }
+#app .bazaar h1, #app > .box:has(.shelf) > p,
+#app > .box:has(.shelf) > .line > h2 { display: none; }
+#app > .box:has(.shelf) > .line { justify-content: flex-end; flex: none; }
+#app .collection.shelf {
+  min-height: 0;
+  overflow: hidden auto;
+  grid-auto-rows: max-content;
+  align-content: start;
+  overscroll-behavior: none;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: #617fad #111d38;
+  padding-bottom: 8px;
+}
+#app .shelf * { touch-action: pan-y; }
+#app .shelf .unit { max-height: none; }
+#app .shelf .unit .image { flex: none; aspect-ratio: 1; }
+#app .shelf::-webkit-scrollbar { width: 5px; }
+#app .shelf::-webkit-scrollbar-thumb { background: #617fad; border-radius: 4px; }
