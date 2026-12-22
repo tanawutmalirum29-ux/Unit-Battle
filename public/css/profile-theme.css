@@ -1,0 +1,136 @@
+/* File: public/css/profile-theme.css */
+/* ============================================================
+   เฟส 9 — โปรไฟล์ ("บัตรประจำตัว/ห้องเกียรติยศ") — สัญญาณสีทอง
+   ------------------------------------------------------------
+   หน้าเต็มหน้าเดิม (pages/account.html) เลิกใช้แล้ว — "บัญชีของฉัน" ตอนนี้เป็น
+   ป๊อปอัปที่ js/core/account-panel.js สร้างขึ้นเอง (ฝัง <style> ของตัวเองใน
+   <head> ทุกหน้าที่โหลดสคริปต์นี้) ไฟล์นี้จึงไม่ใช่ธีมของ "หน้า" แบบเฟสอื่นๆ
+   แต่เป็นธีมของ "ป๊อปอัป" — สโคปทุกซีเลกเตอร์ไว้ใต้ #acctpOverlay เท่านั้น
+   ตั้งใจไม่แตะ #globalProfileBar (แถบบนสุดที่ลอยอยู่ทุกหน้าเกม) เลย เพราะแถบนั้น
+   ต้องเข้ากับทุกหน้า ไม่ใช่แค่หน้าโปรไฟล์ — สีทองเฉพาะจุดนี้เป็น "จุดหมายปลายทาง"
+   ตอนกดเข้าไปดูตัวเองเท่านั้น
+
+   ลิงก์ไฟล์นี้เข้าไปผ่าน JS เอง (ดู injectThemeLink() ใน account-panel.js)
+   แทนการเพิ่ม <link> ในไฟล์ HTML ทีละหน้า เพราะป๊อปอัปนี้โหลดมาจากสคริปต์กลาง
+   ตัวเดียวที่ใช้ร่วมกันทุกหน้าอยู่แล้ว ไม่มี "หน้า" ให้ไปแก้ <head> ตรงๆ
+   ============================================================ */
+
+#acctpOverlay .acctp-sheet{
+  background:
+    radial-gradient(500px 160px at 100% 0%, rgba(255,201,77,.10), transparent 70%),
+    var(--panel-bg,#0e1526);
+  border-color:rgba(255,201,77,.28);
+  position:relative;
+  overflow:hidden;
+}
+/* เส้นทองบางๆ ขอบบนของแผ่น — แทนเส้นพลังงาน .topbar::after ของหน้าอื่น
+   (ป๊อปอัปนี้ไม่มี .topbar) ให้ยังรู้สึกเป็นภาษาภาพเดียวกันทั้งเกม */
+#acctpOverlay .acctp-sheet::before{
+  content:"";
+  position:absolute; left:0; right:0; top:0; height:2px; z-index:1;
+  background:linear-gradient(90deg, transparent, var(--gold), #ffe28f, var(--gold), transparent);
+  background-size:200% 100%;
+  animation:profileGoldSeam 6s linear infinite;
+  opacity:.85;
+}
+@media (prefers-reduced-motion:reduce){
+  #acctpOverlay .acctp-sheet::before{ animation:none; background-position:50% 0; }
+}
+@keyframes profileGoldSeam{
+  0%{ background-position:200% 0; }
+  100%{ background-position:-200% 0; }
+}
+
+#acctpOverlay .acctp-header h3{ color:var(--gold); text-shadow:0 0 12px rgba(255,201,77,.35); }
+#acctpOverlay .acctp-icon-btn:hover{ border-color:rgba(255,201,77,.4); }
+
+/* ---- บัตรประจำตัว (จุดเด่นหลัก) ----
+   #acctProfileCard เดิมเป็นแถวเรียบๆ (avatar + ข้อความ) ตอนนี้ห่อเป็น "บัตรสมาชิก"
+   ตัดมุมเหลี่ยม (ใช้ .panel-notched utility จากเฟส 0) พื้นผิวลายการ์ดนูนจางๆ
+   + มีแสงพาดเฉียง (foil sheen) วิ่งผ่านตอนโฮเวอร์/แตะ เหมือนบัตรจริงต้องแสง —
+   ทำผ่าน CSS ล้วน ไม่ต้องแก้ JS/HTML ของป๊อปอัปเลยแม้แต่บรรทัดเดียว */
+#acctProfileCard{
+  --notch:12px;
+  position:relative;
+  margin:4px 2px 18px;
+  padding:16px 18px 16px 16px;
+  border:1px solid rgba(255,201,77,.3);
+  background:
+    linear-gradient(155deg, rgba(255,201,77,.09), transparent 55%),
+    linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,0) 40%),
+    var(--panel);
+  box-shadow:0 10px 26px rgba(2,3,8,.5), inset 0 1px 0 rgba(255,255,255,.06);
+  isolation:isolate;
+}
+#acctProfileCard::after{
+  /* แสงพาดเฉียง (foil sheen) — เคลื่อนที่ช้าๆ ตลอดเวลา ให้บัตรดูมี "ผิวสะท้อนแสง"
+     แบบบัตรสมาชิก/บัตรเกียรติยศจริง ไม่ใช่การ์ดแบนราบเฉยๆ */
+  content:"";
+  position:absolute; inset:0; z-index:-1;
+  background:linear-gradient(115deg, transparent 30%, rgba(255,255,255,.14) 47%, rgba(255,201,77,.22) 52%, transparent 68%);
+  background-size:260% 260%;
+  background-position:120% 0%;
+  animation:profileFoilSheen 5.5s ease-in-out infinite;
+  pointer-events:none;
+}
+@media (prefers-reduced-motion:reduce){
+  #acctProfileCard::after{ animation:none; background-position:0% 0%; opacity:.5; }
+}
+@keyframes profileFoilSheen{
+  0%, 15%{ background-position:120% 0%; }
+  55%, 100%{ background-position:-40% 60%; }
+}
+
+#acctpOverlay #acctAvatarRing{
+  border-color:var(--gold);
+  box-shadow:0 0 20px rgba(255,201,77,.45), inset 0 1px 0 rgba(255,255,255,.12);
+}
+#acctpOverlay #acctUsername{ color:var(--gold); text-shadow:0 0 10px rgba(255,201,77,.3); }
+
+/* Public ID สไตล์ "เลขบัตรสมาชิก" — ทำให้อ่านออกชัดว่านี่คือหมายเลขประจำตัว
+   ไม่ใช่ข้อความรองทั่วไป */
+#acctpOverlay #acctPublicIdWrap{
+  display:inline-flex; align-items:center; gap:6px; margin-top:8px;
+  padding:3px 10px; border-radius:6px;
+  border:1px dashed rgba(255,201,77,.4);
+  background:rgba(255,201,77,.06);
+  font-size:11.5px; letter-spacing:.5px;
+}
+#acctpOverlay #acctPublicId{ color:var(--gold); font-weight:700; }
+
+/* ---- แถวเหรียญที่ติดโชว์ — จำลองเป็น "ริบบิ้นเหรียญ" ห้อยแทนป้ายแคปซูลเฉยๆ
+   (ปลายล่างตัดเป็นรูปตัว V ด้วย clip-path) ให้ความรู้สึก "ห้องเกียรติยศ" ตาม
+   คอนเซปต์ของเฟสนี้ ยังใช้ element/คลาสเดิม (.acct-badge-tag) ที่ JS render ไว้
+   ทั้งหมด ไม่ต้องแก้ renderEquippedBadgeTags() เลย */
+#acctpOverlay .acct-badge-tag{
+  position:relative;
+  border-radius:4px 4px 0 0;
+  padding:5px 10px 9px;
+  border-color:rgba(255,201,77,.35);
+  background:linear-gradient(180deg, rgba(255,201,77,.14), rgba(255,201,77,.04));
+  clip-path:polygon(0 0, 100% 0, 100% 78%, 50% 100%, 0 78%);
+}
+
+/* ---- ส่วนทรัพยากร/ทีม: หัวข้อ section เปลี่ยนเป็นทอง + เส้นคั่นบางๆ ให้รู้สึก
+   เหมือนหัวข้อบนใบประกาศ/ใบสรุปสถิติ แทนหัวข้อ uppercase ธรรมดาสีฟ้าอมเขียว */
+#acctpOverlay .acctp-section h4{
+  color:var(--gold);
+  display:flex; align-items:center; gap:6px;
+  padding-bottom:6px; border-bottom:1px solid rgba(255,201,77,.18);
+}
+#acctpOverlay .acct-row .value{ color:var(--gold); }
+#acctpOverlay .acct-team-chip{ border-color:rgba(255,201,77,.22); }
+#acctpOverlay .acct-team-chip .order{ color:var(--gold); }
+
+/* แท็บ/ปุ่มหลักภายในป๊อปอัปย่อย (เลือกปก/กรอบปก) พลอยได้สัมผัสทองไปด้วย เพราะยัง
+   อยู่ในเส้นทาง "โปรไฟล์" เดียวกัน — ไม่กระทบปุ่มหน้าอื่นเพราะสโคปด้วย #acctCosmeticsOverlay */
+#acctCosmeticsOverlay .acctp-tab.active,
+#acctBadgeOverlay .acctp-header h3,
+#acctSettingsOverlay .acctp-header h3{
+  background:var(--gold);
+  color:#241a04;
+}
+#acctBadgeOverlay .acctp-header h3,
+#acctSettingsOverlay .acctp-header h3{
+  background:none; color:var(--gold); text-shadow:0 0 10px rgba(255,201,77,.3);
+}

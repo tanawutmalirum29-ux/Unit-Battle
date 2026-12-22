@@ -21,29 +21,49 @@
 
 ## รันบนเครื่อง
 
-แนะนำ Node.js 22 หรือ 24 และ npm ใช้บัญชีระบบปฏิบัติการทั่วไป เพราะ PostgreSQL ไม่อนุญาตให้รันเป็น root
+ใช้ Node.js 24 และ npm เปิดเทอร์มินัลด้วยบัญชีผู้ใช้ทั่วไป เพราะ PostgreSQL ไม่อนุญาตให้รันเป็น root คำสั่งทั้งหมดเริ่มจากรากของ repo
 
 ```sh
 git clone https://github.com/tanawutmalirum29-ux/Unit-Battle.git
-cd Unit-Battle/server
+cd Unit-Battle
 npm ci
-npm run dev
+npm run dev:cf
 ```
 
-เปิด [localhost พอร์ต 3000](http://localhost:3000/) ปิดด้วย Ctrl+C ระบบพัฒนาจะเตรียม PostgreSQL ให้ใน `server/.local/` อัตโนมัติ ใช้พอร์ตฐานข้อมูล `55432` เปลี่ยนได้ด้วย `LOCAL_PG_PORT` ส่วนพอร์ตเกมเปลี่ยนด้วย `PORT` คำสั่งนี้ใช้ฐานข้อมูลท้องถิ่นแยกจาก `DATABASE_URL`
+เปิด [เกมบน Workers ในเครื่อง](http://127.0.0.1:8787/) คำสั่งนี้ใช้ Wrangler และ PostgreSQL ในเครื่องได้โดยไม่ต้องมีบัญชี Cloudflare หยุดด้วย Ctrl+C ถ้าต้องการทดลองผ่าน Node.js ใช้ `npm run dev` แล้วเปิด [localhost พอร์ต 3000](http://localhost:3000/)
 
-## ใช้กับ PostgreSQL ที่เตรียมไว้หรือ Railway
+ทั้งสองคำสั่งสร้างฐานข้อมูลสำหรับพัฒนาใน `.local/` อัตโนมัติและใช้ข้อมูลชุดเดียวกัน ให้เปิดทีละคำสั่ง เปลี่ยนพอร์ตเกมด้วย `PORT` และพอร์ต PostgreSQL ด้วย `LOCAL_PG_PORT` (ค่าเริ่มต้น 55432) ทั้งสองคำสั่งจะใช้ฐานข้อมูลในเครื่องเสมอ
 
-ตั้งโฟลเดอร์ของบริการเป็น `server` และตั้งค่าตัวแปรในระบบโฮสต์หรือไฟล์ `server/.env` ตาม [.env.example](server/.env.example) เก็บรหัสผ่านและค่าจริงไว้นอก Git
+## Deploy บน Cloudflare Workers
+
+[worker.mjs](worker.mjs) ให้บริการเกมจาก [public/](public/) และรัน [Express API](api.js) บนโดเมนเดียวกัน ตั้งค่าที่ [wrangler.jsonc](wrangler.jsonc) เลือก **Workers** เพื่อให้ระบบบัญชี การต่อสู้ และการบันทึกข้อมูลทำงานด้วย ดู [คู่มือ Cloudflare ฉบับเต็ม](docs/cloudflare.md) สำหรับการตั้งค่า PostgreSQL, Hyperdrive, Secrets และตรวจหลัง deploy
+
+1. เตรียม PostgreSQL ที่เข้าถึงได้จาก Cloudflare สำรองฐานข้อมูลเดิมก่อนอัปเกรด ตั้ง `DATABASE_URL` ในไฟล์ `.env` ตาม [.env.example](.env.example) แล้วรัน `npm ci` และ `npm run migrate` ที่เครื่องของคุณ
+2. ใน Cloudflare เปิด **Workers & Pages** เลือกสร้าง Worker จาก GitHub แล้วเชื่อม repo `tanawutmalirum29-ux/Unit-Battle`
+3. ตั้งค่าตามตาราง แล้วใส่ `DATABASE_URL` เป็น **Secret ของ Worker** ที่ Settings → Variables and Secrets หรือผูก Hyperdrive ตามคู่มือ
+4. เปิด `/health` เพื่อตรวจ Worker และ `/api/leaderboard/normal` เพื่อตรวจการอ่านข้อมูล จากนั้นเปิด `/` เพื่อเข้าเกม
+
+| การตั้งค่า Workers Builds | ค่า |
+| --- | --- |
+| Worker name | `unit-battle` |
+| Production branch | `main` |
+| Root directory | `/` (ราก repo) |
+| Node.js | `24` ตาม [.node-version](.node-version) |
+| Build command | `npm run build` |
+| Deploy command | `npx wrangler deploy` |
+
+## ใช้ Node.js กับ PostgreSQL ที่เตรียมไว้หรือ Railway
+
+ตั้ง root directory ของบริการเป็น `/` แล้วกำหนดตัวแปรของโฮสต์หรือสร้างไฟล์ `.env` ที่รากตาม [.env.example](.env.example) เก็บรหัสผ่านและค่าจริงไว้นอก Git
 
 | ตัวแปร | การใช้งาน |
 | --- | --- |
 | `DATABASE_URL` | สตริงเชื่อมต่อ PostgreSQL สำหรับ `npm run migrate` และ `npm start` |
-| `PORT` | พอร์ต HTTP ค่าเริ่มต้น 3000 |
-| `ADMIN_CODE` | รหัสลับสำหรับผู้ดูแล ใช้ค่าสุ่มที่ยาวและไม่ซ้ำ ถ้าเว้นว่างระบบจะปิดการเข้าสู่ระบบผู้ดูแล |
+| `PORT` | พอร์ต HTTP ของ Node.js ค่าเริ่มต้น 3000 |
+| `ADMIN_CODE` | รหัสลับผู้ดูแล ใช้ค่าสุ่มยาวและไม่ซ้ำ ถ้าเว้นว่างระบบจะปิดการเข้าสู่ระบบผู้ดูแล |
 | `GOOGLE_CLIENT_ID` | ตั้งเมื่อเปิด Google Sign-In และอนุญาตโดเมนของเกมใน Google Cloud แล้ว |
 
-ภายใน `server` ให้ใช้คำสั่งต่อไปนี้ บัญชีฐานข้อมูลที่ใช้สร้างตารางต้องติดตั้งส่วนขยาย `pgcrypto` ได้ สำรองข้อมูลก่อนรัน migration กับฐานข้อมูลเดิม
+ใช้บัญชีฐานข้อมูลที่ติดตั้งส่วนขยาย `pgcrypto` ได้ สำรองข้อมูลก่อนรัน migration กับฐานข้อมูลเดิม
 
 ```sh
 npm ci --omit=dev
@@ -51,25 +71,27 @@ npm run migrate
 npm start
 ```
 
-ตรวจเซิร์ฟเวอร์ที่ `/health` และเปิดเกมที่ `/` เมื่อใช้งานจริงควรให้บริการผ่าน HTTPS เพื่อให้ติดตั้งเป็น PWA ได้ ระบบต้องเชื่อมต่อเซิร์ฟเวอร์ระหว่างเล่น รวมถึงเมื่อติดตั้งเป็นแอปแล้ว
+เปิดเกมที่ `/` ใช้ HTTPS ในระบบจริงเพื่อให้ติดตั้งเป็น PWA ได้ เกมยังต้องเชื่อมต่อเซิร์ฟเวอร์ระหว่างเล่น
 
 ## ตรวจสอบ
 
-รันจาก `server` หลังติดตั้งด้วย `npm ci` แบบมี dev dependencies
+ติดตั้งด้วย `npm ci` รวม dev dependencies ก่อน แล้วเลือกคำสั่งจากตาราง
 
-```sh
-npm test
-npm run test:api
-```
+| คำสั่ง | สิ่งที่ตรวจสอบ |
+| --- | --- |
+| `npm test` | ภาพ ข้อมูลเกม การย้ายทีมเดิม และการจำลองต่อสู้ |
+| `npm run test:api` | ทดสอบผ่าน HTTP บน Node.js กับ PostgreSQL ชั่วคราว |
+| `npm run test:cf` | ทดสอบชุดเดียวกันใน Workers ผ่าน Wrangler กับ PostgreSQL ชั่วคราว |
+| `npm run build` | ทดลองแพ็กไฟล์เกมและ Worker โดยไม่เผยแพร่ |
 
-คำสั่งแรกตรวจภาพและข้อมูลเกม การย้ายทีมเดิม และจำลองการต่อสู้ คำสั่งที่สองสร้าง PostgreSQL ชั่วคราวบนเครื่องและทดสอบการผูกบัญชี การเปิดและเปลี่ยนซีซัน PvP พร้อมกัน การเปลี่ยนรอบร้านค้า การสุ่ม การอัปเกรด รางวัลรายวัน และการต่อสู้จริงผ่าน HTTP
+ชุดทดสอบ HTTP ครอบคลุมหน้าหลัก ลิงก์เดิม ไฟล์ภาพ เซสชันผู้ดูแล การผูกบัญชี การเปิดและเปลี่ยนซีซัน PvP พร้อมกัน การเปลี่ยนรอบร้านค้า การสุ่ม อัปเกรด รางวัล และการต่อสู้จริง
 
 ## จุดแก้ไขหลัก
 
-- [หน้าต่างเกม](server/public/pages/game.html) ใช้ [โมดูลหน้าจอ](server/public/js/ui) และ [สไตล์หลัก](server/public/css/realm.css) ร่วมกัน URL เดิมของหน้าทีม อุปกรณ์ ร้านค้า และสุ่มยังเปิดได้
-- [ภาพตัวละคร](server/public/js/data/portraits.js) และ [ภาพอุปกรณ์](server/public/js/data/equipment-art.js) จับคู่ตามชื่อในฐานข้อมูล รูป WebP อยู่ใน [public/img](server/public/img)
-- [ทีมเริ่มต้น](server/public/js/shared/starter.js) และ [สูตรค่าสถานะ](server/public/js/shared/battle-math.js) ใช้ร่วมกันทั้งหน้าเกมและเซิร์ฟเวอร์
-- [ระบบต่อสู้](server/battle) และ [API](server/routes) ทำงานกับ [สคีมาฐานข้อมูล](server/db/schema.sql)
-- เกมโหลดฟอนต์ Kanit จากโปรเจกต์โดยตรง ดู [สัญญาอนุญาตฟอนต์](server/public/fonts/Kanit-LICENSE.txt)
+- [หน้าต่างเกม](public/pages/game.html) ใช้ [โมดูลหน้าจอ](public/js/ui) และ [สไตล์หลัก](public/css/realm.css) ร่วมกัน URL เดิมของหน้าทีม อุปกรณ์ ร้านค้า และสุ่มยังเปิดได้
+- [ภาพตัวละคร](public/js/data/portraits.js) และ [ภาพอุปกรณ์](public/js/data/equipment-art.js) จับคู่ตามชื่อในฐานข้อมูล รูป WebP อยู่ใน [public/img](public/img)
+- [ทีมเริ่มต้น](public/js/shared/starter.js) และ [สูตรค่าสถานะ](public/js/shared/battle-math.js) ใช้ร่วมกันทั้งหน้าเกมและเซิร์ฟเวอร์
+- [ระบบต่อสู้](battle) และ [API](routes) ทำงานกับ [สคีมาฐานข้อมูล](db/schema.sql)
+- เกมโหลดฟอนต์ Kanit จากโปรเจกต์โดยตรง ดู [สัญญาอนุญาตฟอนต์](public/fonts/Kanit-LICENSE.txt)
 
 ![สมุดภาพตัวละคร](docs/codex.jpg)

@@ -7,3 +7,10 @@ node_modules/
 .DS_Store
 playwright-report/
 test-results/
+
+# Local Cloudflare configuration, secrets, and dry-run output
+.wrangler/
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+dist/

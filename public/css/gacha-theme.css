@@ -1,0 +1,225 @@
+/* File: public/css/gacha-theme.css */
+/* ============================================================
+   RIFT GATE — visual identity for the summoning pages
+   (GACHA.html = character gate, GACHAE.html = equipment gate)
+   ------------------------------------------------------------
+   Direction: this is the emotional peak of the game, so it gets
+   the most "special" treatment — a violet-magenta portal instead
+   of a generic card grid. The one signature move (per roadmap
+   Phase 2): the featured-card slot becomes a circular energy
+   ring ("summoning circle") instead of a plain square box, and
+   the roll buttons read as ritual trigger points. The rate/pity
+   popup gets a calmer, easier-to-scan "gate manifest" treatment.
+
+   Scope: loaded ONLY on GACHA.html / GACHAE.html (linked last in
+   <head>, after theme.css + icons.css + any inline <style>, so it
+   safely wins the cascade on shared selectors). Only re-skins
+   existing classes/ids already rendered by gacha-data.js /
+   equip-gacha.js — no markup or JS behaviour is assumed beyond
+   what those pages already produce.
+   ============================================================ */
+
+:root{
+  --gate-accent:   #c34dff;
+  --gate-accent-2: #6a1fb8;
+}
+
+/* ---------------- AMBIENT BACKDROP — drifting rift behind everything ---------------- */
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  background:
+    radial-gradient(760px 520px at 50% -6%, color-mix(in srgb, var(--gate-accent) 20%, transparent), transparent 62%),
+    radial-gradient(600px 420px at 50% 110%, color-mix(in srgb, var(--gate-accent-2) 22%, transparent), transparent 60%);
+  opacity:.85;
+  animation:riftBreathe 7s ease-in-out infinite;
+}
+@keyframes riftBreathe{
+  0%,100%{ opacity:.7; }
+  50%{ opacity:1; }
+}
+@media (prefers-reduced-motion:reduce){ body::before{ animation:none; } }
+
+/* ---------------- GATE BAR (topbar) ---------------- */
+header.topbar{
+  border-color:color-mix(in srgb, var(--gate-accent) 40%, var(--border)) !important;
+}
+header.topbar::after{
+  background:linear-gradient(90deg, transparent, var(--gate-accent), var(--gate-accent-2), transparent) !important;
+}
+.topbar h1::before{
+  content:"";
+  width:8px; height:8px;
+  flex:0 0 auto;
+  border-radius:50%;
+  background:var(--gate-accent);
+  box-shadow:0 0 0 3px color-mix(in srgb, var(--gate-accent) 24%, transparent), 0 0 12px var(--gate-accent);
+  animation:gatePulse 2.2s ease-in-out infinite;
+}
+@keyframes gatePulse{
+  0%,100%{ opacity:1; transform:scale(1); }
+  50%{ opacity:.5; transform:scale(.8); }
+}
+@media (prefers-reduced-motion:reduce){ .topbar h1::before{ animation:none; } }
+.topbar h1{ text-shadow:0 0 14px color-mix(in srgb, var(--gate-accent) 55%, transparent) !important; }
+
+/* ---------------- GATE PANELS — each banner reads as a portal frame ---------------- */
+.gacha-box{
+  position:relative;
+  clip-path:polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.035), transparent 45%),
+    radial-gradient(140% 90% at 50% -20%, color-mix(in srgb, var(--gate-accent) 14%, transparent), transparent 65%),
+    var(--panel) !important;
+  border-color:color-mix(in srgb, var(--gate-accent) 30%, var(--border)) !important;
+}
+.gacha-box:hover{
+  border-color:color-mix(in srgb, var(--gate-accent) 55%, var(--border)) !important;
+  box-shadow:var(--shadow-lift), 0 0 26px color-mix(in srgb, var(--gate-accent) 25%, transparent) !important;
+}
+.gacha-header{
+  color:var(--gate-accent);
+  font-family:var(--font-display);
+  letter-spacing:.3px;
+}
+.gacha-header button{
+  background:linear-gradient(135deg, var(--gate-accent), var(--gate-accent-2)) !important;
+  box-shadow:0 0 10px color-mix(in srgb, var(--gate-accent) 45%, transparent);
+}
+
+/*  PHASE 2 SIGNATURE — "summoning circle": the featured-card slot sits inside a
+   rotating energy ring instead of a plain box. Pure CSS pseudo-elements behind
+   the existing .card, so no markup changes are needed at all. */
+.gacha-featured{
+  position:relative;
+  padding:14px 0 4px;
+}
+.gacha-featured::before{
+  content:"";
+  position:absolute;
+  top:50%; left:50%;
+  width:calc(var(--card-w) + 46px);
+  height:calc(var(--card-w) + 46px);
+  transform:translate(-50%,-50%);
+  border-radius:50%;
+  background:
+    conic-gradient(from 0deg,
+      transparent 0deg, color-mix(in srgb, var(--gate-accent) 70%, transparent) 60deg,
+      transparent 130deg, transparent 180deg,
+      color-mix(in srgb, var(--gate-accent-2) 70%, transparent) 240deg, transparent 300deg, transparent 360deg);
+  -webkit-mask:radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 3px) calc(100% - 1px), transparent 100%);
+  mask:radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 3px) calc(100% - 1px), transparent 100%);
+  animation:gateSpin 7s linear infinite;
+  z-index:0;
+  opacity:.9;
+}
+.gacha-featured::after{
+  content:"";
+  position:absolute;
+  top:50%; left:50%;
+  width:calc(var(--card-w) + 14px);
+  height:calc(var(--card-w) + 14px);
+  transform:translate(-50%,-50%);
+  border-radius:50%;
+  border:1px dashed color-mix(in srgb, var(--gate-accent) 45%, transparent);
+  z-index:0;
+  opacity:.7;
+}
+@keyframes gateSpin{ to{ transform:translate(-50%,-50%) rotate(360deg); } }
+@media (prefers-reduced-motion:reduce){ .gacha-featured::before{ animation:none; } }
+.gacha-featured .card{ position:relative; z-index:1; }
+.gacha-featured .card.rarity-Cosmic{
+  box-shadow:0 0 22px color-mix(in srgb, var(--c-cosmic) 55%, transparent), var(--shadow-soft) !important;
+}
+
+/* ---------------- RITUAL TRIGGER — roll buttons ---------------- */
+.gacha-actions button{
+  position:relative;
+  overflow:hidden;
+  background:linear-gradient(135deg, var(--panel-soft), var(--panel)) !important;
+  border:1px solid color-mix(in srgb, var(--gate-accent) 35%, var(--border)) !important;
+  color:var(--text) !important;
+}
+.gacha-actions button::before{
+  content:"";
+  position:absolute; inset:0;
+  background:linear-gradient(135deg, var(--gate-accent), var(--gate-accent-2));
+  opacity:0;
+  transition:opacity .18s ease;
+}
+.gacha-actions button:hover:not(:disabled)::before,
+.gacha-actions button:active:not(:disabled)::before{ opacity:1; }
+.gacha-actions button > *{ position:relative; z-index:1; }
+.gacha-actions button:hover:not(:disabled){
+  color:#fff !important;
+  box-shadow:0 4px 16px color-mix(in srgb, var(--gate-accent) 45%, transparent);
+  transform:translateY(-1px);
+}
+.gacha-actions button:disabled{ opacity:.4; }
+
+/* ---------------- GATE MANIFEST — rate/pity popup, easier to scan ---------------- */
+#ratePopup .popup-content{
+  position:relative;
+  border-color:color-mix(in srgb, var(--gate-accent) 35%, var(--border)) !important;
+  clip-path:polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+}
+#ratePopup h3{
+  color:var(--gate-accent) !important;
+}
+#ratePopup h3::before{
+  background:linear-gradient(180deg, var(--gate-accent), var(--gate-accent-2)) !important;
+}
+#ratePopup button{
+  background:linear-gradient(135deg, var(--gate-accent), var(--gate-accent-2)) !important;
+  border:none !important;
+  color:#fff !important;
+  border-radius:999px !important;
+  padding:9px 20px !important;
+  margin-top:12px;
+  font-weight:700;
+  cursor:pointer;
+  display:block;
+  margin-left:auto; margin-right:auto;
+}
+.rate-row{
+  border-left:3px solid transparent;
+  padding-left:10px !important;
+}
+.rate-row.Common{ border-left-color:var(--c-common); }
+.rate-row.Rare{ border-left-color:var(--c-rare); }
+.rate-row.Epic{ border-left-color:var(--c-epic); }
+.rate-row.Legendary{ border-left-color:var(--c-legend); }
+.rate-row.Mythical{ border-left-color:var(--c-mythical); }
+.rate-row.Cosmic{ border-left-color:var(--c-cosmic); }
+
+/* ---------------- SUMMON OVERLAY — portal vortex behind pulled cards ---------------- */
+#gachaOverlay{
+  background:
+    radial-gradient(900px 620px at 50% 20%, color-mix(in srgb, var(--gate-accent-2) 30%, transparent), transparent 65%),
+    rgba(4,6,12,.86) !important;
+}
+.gacha-fly-card, .gacha-static-card{
+  border-color:color-mix(in srgb, var(--gate-accent) 25%, var(--border));
+}
+.gacha-fly-card{
+  position:relative;
+  overflow:visible;
+}
+.gacha-fly-card::before{
+  content:"";
+  position:absolute;
+  inset:-14px;
+  z-index:-1;
+  border-radius:50%;
+  background:radial-gradient(closest-side, color-mix(in srgb, var(--gate-accent) 30%, transparent), transparent 70%);
+  opacity:0;
+  animation:gateFlash .6s ease-out;
+}
+@keyframes gateFlash{
+  0%{ opacity:.9; transform:scale(.4); }
+  100%{ opacity:0; transform:scale(1.3); }
+}
+@media (prefers-reduced-motion:reduce){ .gacha-fly-card::before{ animation:none; opacity:0; } }

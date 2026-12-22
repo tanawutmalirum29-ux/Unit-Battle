@@ -1,0 +1,32 @@
+/* File: public/css/game.css */
+/* ============================================================
+   game.css — LEGACY SUPPLEMENT
+   theme.css is now the single source of truth for layout, colors,
+   buttons, cards, rarities, panels, #moneyWindow, #cancelBattleBtn.
+   This file only keeps the small handful of rules that are NOT
+   covered by theme.css (HP-bar fill colors, glow animation,
+   boss list grid) so nothing fights with the unified theme and
+   nothing ends up fixed/floating over the page by accident.
+   ============================================================ */
+
+.hp-fill.green{
+  background:linear-gradient(90deg,#76ff03,#c6ff00);
+  z-index:2;
+}
+.hp-fill.red{
+  background:#ff4444;
+  z-index:1;
+  transition:width 1s ease;
+}
+
+/* .boss-list ย้ายไปอยู่ใน battle-hub.css แล้ว (ไฟล์นั้นโหลดทีหลังไฟล์นี้ ชนะอยู่แล้ว
+   การมีนิยามซ้ำสองที่ทำให้แก้ทีต้องจำแก้สองไฟล์ เก็บไว้ที่เดียวชัดเจนกว่า) */
+
+.enemy-box{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  align-items:flex-start;
+  justify-content:center;
+  padding:8px;
+}

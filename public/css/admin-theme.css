@@ -1,0 +1,140 @@
+/* File: public/css/admin-theme.css */
+/* ============================================================
+   เฟส 10 (พิเศษ นอกโรดแมป 10 เฟสหลัก) — Admin Console
+   ------------------------------------------------------------
+   คอนเซปต์: "ห้องควบคุม/คอนโซลระบบ" (Ops Console) — ต่างจากหน้าอื่นทั้งหมด
+   ตรงที่นี่ไม่ใช่หน้าที่ผู้เล่นเห็น ไม่ต้องขายอารมณ์/บรรยากาศแฟนตาซีเหมือนหน้าเกม
+   เน้นอ่านข้อมูลไว-แม่นยำ-ไม่สับสนแทน ("ห้องคุมของแอดมิน" ไม่ใช่ "ฉากในเกม")
+   สัญญาณสีอิงจากความหมายสถานะที่มีอยู่แล้วในระบบ (เขียว=ปกติ/ทอง=เตือน/แดง=อันตราย)
+   แทนการคิดสีใหม่ทั้งชุด — เข้ากับภาษาภาพเดิมของ .adm-badge ที่มีอยู่แล้วโดยธรรมชาติ
+   ตัวหลักคือเขียวสถานะ (var(--good)) + กราไฟต์เข้ม ไม่ใช้สีเรืองแสงจัดจ้านแบบหน้าเกม
+
+   ไฟล์นี้ต่อท้าย <style> ฝังในตัวของ admin-251029.html (ซึ่งฝังท้าย game.css/theme.css
+   อยู่แล้ว) — แต่งทับเท่านั้น ไม่ได้เขียนทับ ระบบเดิม (.adm-*, #adminOverlay ฯลฯ)
+   ยังใช้ชื่อคลาส/id เดิมทั้งหมดที่ inline <script> ท้ายไฟล์อ้างอิงอยู่
+   ============================================================ */
+
+body{
+  background:
+    linear-gradient(rgba(32,216,136,.025) 1px, transparent 1px) 0 0/100% 26px,
+    var(--bg-0);
+}
+
+/* ---- gate screen: จากฟอร์มรหัสผ่านเฉยๆ ให้ความรู้สึกเป็น "เทอร์มินัลนิรภัย" ---- */
+#gateScreen{
+  padding:26px 22px 24px;
+  border:1px solid rgba(32,216,136,.25);
+  border-radius:var(--radius);
+  background:linear-gradient(180deg, rgba(32,216,136,.06), rgba(15,21,31,.9));
+  box-shadow:var(--shadow);
+  position:relative;
+  overflow:hidden;
+}
+#gateScreen::before{
+  content:"ACCESS RESTRICTED";
+  position:absolute; top:10px; left:50%; transform:translateX(-50%);
+  font-family:monospace; font-size:9.5px; letter-spacing:2.5px;
+  color:var(--good); opacity:.55;
+}
+#gateScreen h2{
+  color:var(--good); text-shadow:0 0 12px rgba(32,216,136,.35);
+  margin-top:8px;
+}
+#gateScreen input{ font-family:monospace; border-color:rgba(32,216,136,.3); }
+#gateScreen input:focus-visible{ outline-color:var(--good); }
+#gateScreen button[type="submit"]{
+  background:linear-gradient(135deg,var(--good),#0ea86a);
+  border:none; color:#04150f; font-weight:800;
+}
+
+/* ---- header ---- */
+#consoleScreen .topbar h1{ color:var(--good); text-shadow:0 0 12px rgba(32,216,136,.3); }
+#consoleScreen .topbar::after{
+  background:linear-gradient(90deg, transparent, var(--good), var(--accent-2), transparent);
+}
+
+/* ---- จุดเด่นหลัก: แถบสารบัญลอยติดขอบบน (quick-jump) ----
+   หน้านี้ยาว 1,700+ บรรทัด/หลายพาเนล เดิมต้องเลื่อนหาเองอย่างเดียว จึงเพิ่ม
+   #admQuickNav เป็นแถบลิงก์ anchor สั้นๆ (เพิ่มใน HTML แค่ส่วนเดียว ไม่แตะ
+   โครงสร้างพาเนลเดิมเลย) sticky ติดขอบบนตอนเลื่อนผ่าน — กดแล้วกระโดดไปยัง
+   พาเนลนั้นทันทีด้วย native anchor scroll ไม่ต้องพึ่ง JS เพิ่ม */
+#admQuickNav{
+  position:sticky; top:0; z-index:40;
+  display:flex; gap:6px; flex-wrap:wrap;
+  padding:8px 10px; margin:0 0 14px;
+  background:rgba(9,11,21,.92);
+  backdrop-filter:blur(6px);
+  border:1px solid var(--border);
+  border-radius:var(--radius-sm);
+  box-shadow:var(--shadow-soft);
+}
+#admQuickNav a{
+  font-size:11.5px; font-weight:700; padding:6px 11px;
+  border-radius:999px; color:var(--muted);
+  background:rgba(255,255,255,.03); border:1px solid var(--border);
+  text-decoration:none; white-space:nowrap;
+  transition:color .15s, border-color .15s, background .15s;
+}
+#admQuickNav a:hover{ color:var(--good); border-color:rgba(32,216,136,.35); background:rgba(32,216,136,.08); }
+html{ scroll-padding-top:56px; } /* กันแถบ sticky บังหัวพาเนลตอนกระโดดไปด้วย anchor */
+
+/* ---- stat cards: เพิ่มสัญลักษณ์สถานะเล็กๆ มุมบน ให้รู้สึกเป็น "การ์ดวัดค่าระบบ"
+   มากกว่าป้ายตัวเลขเฉยๆ ---- */
+.adm-stat-card{
+  position:relative;
+  border-top:2px solid var(--border);
+}
+.adm-stat-card::before{
+  content:""; position:absolute; top:-2px; left:0; right:0; height:2px; border-radius:2px 2px 0 0;
+  background:var(--muted); opacity:.6;
+}
+.adm-stat-card.gold::before{ background:var(--gold); }
+.adm-stat-card.warn::before{ background:var(--bad); }
+.adm-stat-card.good::before{ background:var(--good); }
+.adm-stat-value{ font-variant-numeric:tabular-nums; }
+
+/* ---- panel section headers: แถบสีข้างซ้าย + ไอคอนเป็น chip แทนตัวหนังสือลอยๆ
+   ให้กวาดตาแยกแต่ละโซนของคอนโซลได้เร็วขึ้นเวลาเลื่อนหน้ายาวๆ ---- */
+#pvpSeasonPanel, #guildManagementPanel, #reportsPanel, #playerTablePanel{
+  position:relative;
+  border-left:2px solid rgba(32,216,136,.35);
+  scroll-margin-top:56px; /* กันแถบ sticky บังหัวพาเนลตอนกระโดดมาด้วย anchor */
+}
+#pvpSeasonPanel .adm-modal-header > strong,
+#reportsPanel .adm-modal-header > strong{
+  display:inline-flex; align-items:center; gap:7px;
+  font-size:13.5px; letter-spacing:.2px;
+}
+
+/* ---- ตาราง: ทำให้ตัวเลข/ID อ่านง่ายขึ้นแบบข้อมูลระบบจริง ---- */
+.adm-table{ font-variant-numeric:tabular-nums; }
+.adm-table th{
+  font-family:monospace; letter-spacing:1px; font-size:10.5px; text-transform:uppercase;
+}
+.adm-id{ background:rgba(255,255,255,.03); padding:2px 6px; border-radius:4px; }
+.adm-money{ font-family:monospace; }
+.adm-table tbody tr:hover{ background:rgba(32,216,136,.06); }
+
+/* ---- สถานะ (adm-badge): เพิ่มจุดสัญญาณเล็กๆ นำหน้า แทนป้ายสีเฉยๆ สื่อว่านี่คือ
+   "สถานะระบบ" ของบัญชีนั้น ไม่ใช่แค่ label ทั่วไป ---- */
+.adm-badge{ display:inline-flex; align-items:center; gap:5px; }
+.adm-badge::before{ content:""; width:5px; height:5px; border-radius:50%; background:currentColor; flex:0 0 auto; }
+
+/* ---- แท็บใน modal (adm-tab / adm-gtab): active เปลี่ยนจากเส้นใต้ฟ้าอมม่วงทั่วไป
+   เป็นเขียวสถานะให้เข้าธีมคอนโซล ---- */
+.adm-tab.active, .adm-gtab.active{ border-bottom-color:var(--good); color:var(--good); }
+
+/* ---- modal overlay: กรอบบางๆ เขียวจางๆ รอบ .adm-modal ให้รู้สึกเป็น "หน้าต่างระบบ"
+   ที่ลอยขึ้นมาเหนือคอนโซลหลัก ---- */
+.adm-modal{ border:1px solid rgba(32,216,136,.18); border-radius:var(--radius); }
+
+/* ---- กล่องเตือน reclaim: คงโทนทองเดิม (สื่อความหมายเตือนตามระบบ) แค่เสริมกรอบซ้าย
+   ให้เด่นขึ้นเวลาสายตากวาดผ่านฟอร์มยาวๆ ---- */
+.adm-warn-box{ border-left:3px solid var(--gold); }
+
+/* ---- timeline (ประวัติ/reclaim log): เส้นเชื่อมจุดแบบ log จริง แทนการ์ดลอยแยกกัน ---- */
+.adm-timeline-item{ position:relative; }
+.adm-timeline-item + .adm-timeline-item::before{
+  content:""; position:absolute; left:18px; top:-6px; width:1px; height:6px;
+  background:var(--border);
+}
