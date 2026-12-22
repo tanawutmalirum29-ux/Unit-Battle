@@ -847,7 +847,9 @@ body.fighting { --foot: 0px; }
 @media (max-width: 930px) {
   :root { --foot: clamp(50px, 8dvh, 70px); --head: clamp(46px, 7.2dvh, 65px); }
   #navigation { height: calc(var(--foot) + var(--safe-y)); }
-  #navigation > * { height: var(--foot); gap: 2px; padding-block: 2px; }
+  #navigation > * { height: var(--foot); min-width: 0; gap: 2px; padding-block: 2px; }
+  /* The bottom bar is flush with the viewport; pressed feedback must not move a link below it. */
+  #navigation > :is(a,button):active:not(:disabled) { transform: none; filter: brightness(1.2); }
   #navigation .pix { width: min(4.1dvh, 29px); height: min(4.1dvh, 29px); }
   #app .modes > .on:before, #app .modes > .on:after { display: none; }
 }
@@ -1221,6 +1223,7 @@ html [data-off-page], html .pager[hidden] { display: none !important; }
   scrollbar-width: thin;
   scrollbar-color: #617fad #111d38;
 }
+html :is(#rankings,.adventure-map .stages) { overflow-anchor: none; scroll-behavior: auto; }
 html :is(.daily-fab-body,.popup-scroll):focus-visible { outline: 2px solid #94b7ed; outline-offset: -2px; }
 #app .codex-list {
   grid-auto-rows: max-content;
