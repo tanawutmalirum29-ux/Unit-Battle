@@ -453,7 +453,10 @@ test('player screens fit, reject scroll and pinch, and page through long lists',
       await page.locator(`[data-do=catalog][data-id="${category}"]`).tap();
       await list.locator('.unit').first().waitFor();
       await frame(page, [944, 545]);
-      assert.equal(await page.locator('#app .pager, #collection [data-off-page]').count(), 0);
+      assert.equal(await page.locator('#app > .tabs:first-child [data-do=catalog]').count(), 3);
+      assert.equal(await page.locator('#app .heading, #app .pager, #collection [data-off-page]').count(), 0);
+      assert.ok(await page.locator('#app').evaluate(app =>
+        Math.abs(app.firstElementChild.getBoundingClientRect().top - app.getBoundingClientRect().top) < 2));
       assert.equal(await list.evaluate(el => el.scrollTop === 0 && el.scrollWidth === el.clientWidth), true);
       const filters = await page.locator('.filters').boundingBox();
       const area = await list.boundingBox();

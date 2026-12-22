@@ -344,12 +344,6 @@
     padding: 0 5px !important;
     font-size: 13px !important;
   }
-  #app .heading h1 {
-    font-size: 24px;
-  }
-  .heading {
-    font-size: 14px;
-  }
   .stage-row {
     flex-wrap: wrap;
     gap: 5px;
@@ -815,7 +809,7 @@ body.fighting { --foot: 0px; }
 #app > *, #social, .preparation > *, .manage > * { min-height: 0; min-width: 0; }
 #app:has(> .tabs) { grid-template-rows: auto minmax(0, 1fr); }
 #app:has(> .modes) { grid-template-rows: auto minmax(0, 1fr) auto; }
-#app:has(> .heading), #app:has(> .manage) { grid-template-rows: auto auto minmax(0, 1fr); }
+#app:has(> .manage) { grid-template-rows: auto auto minmax(0, 1fr); }
 :is(#app,#social) :is(.tabs,.modes) > * {
   min-height: clamp(38px, 7.6dvh, 57px);
   min-width: 0;
@@ -1133,7 +1127,6 @@ html [data-off-page], html .pager[hidden] { display: none !important; }
   #app .manage .squad .unit .image, #app .manage .squad .vacant { max-height: 12dvh; }
   #app .manage .squad .role, #app .quick p, #app .quick h2 { display: none; }
   #app .manage .shift button:nth-child(2) { font-size: 12px; }
-  #app .heading h1 { font-size: 22px; }
   #app .scene.bazaar .scene-title { height: auto; padding-block: 6px; }
   #app .countdown { margin-top: 5px; padding-block: 4px; }
 }
@@ -1166,7 +1159,6 @@ html [data-off-page], html .pager[hidden] { display: none !important; }
   #app .filters > input { height: 32px; }
   #app .filters > .game-choice { height: 30px; }
   #app .tabs [data-do='catalog'] { min-height: 36px; }
-  #app .heading { margin: 0; }
   #app .shelf .unit .amount { font-size: 12px; }
 }
 @media (max-width: 720px) and (max-height: 690px) {
@@ -1202,8 +1194,6 @@ html [data-off-page], html .pager[hidden] { display: none !important; }
   #app .manage + .box .filters { display: grid; grid-template-columns: 1.3fr repeat(3,1fr); gap: 3px; }
   #app .manage + .box .filters > * { grid-column: auto; min-width: 0; height: 27px; }
   #app .manage + .box .filters .game-choice { font-size: 11px !important; padding-inline: 0 !important; }
-  #app .heading { display: none; }
-  #app:has(.heading) { grid-template-rows: auto minmax(0,1fr); }
   #app:has(.bazaar) { grid-template-rows: auto minmax(0, 1fr); }
   #app .scene.bazaar .scene-title { flex-direction: row; gap: 16px; align-items: center; }
   #app .bazaar .ribbon { display: none; }
