@@ -144,8 +144,8 @@ function map(zoneNo = chapter(s.stage), center = true) {
     'แผนที่ผจญภัย',
     `<div class="line"><p>ผ่านแล้ว ${s.best} / ${lastStage} ด่าน</p>
     <button class="btn" data-do="stage" data-id="${Math.min(s.best + 1, lastStage)}">ไปด่านล่าสุด</button></div>
-    <div class="chapters">${[1, 2, 3, 4, 5].map((i) => `<button class="btn ${zoneNo === i ? 'gold' : ''}" data-do="chapter" data-id="${i}">บท ${i}</button>`).join('')}</div>
-    <div class="stages popup-scroll" tabindex="0" aria-label="รายการด่าน">${Array.from({ length: 20 }, (_, i) => {
+    <div class="chapters">${[1, 2, 3, 4, 5].map((i) => `<button class="btn ${zoneNo === i ? 'gold' : ''}" aria-pressed="${zoneNo === i}" data-do="chapter" data-id="${i}">บท ${i}</button>`).join('')}</div>
+    <div class="stages popup-scroll" data-entry="chapter-${zoneNo}" tabindex="0" aria-label="รายการด่าน">${Array.from({ length: 20 }, (_, i) => {
       const n = start + i * 5;
       return `<div class="stage-row ${s.stage >= n && s.stage < n + 5 ? 'here' : ''}">${portrait(STAGES[n + 4][0])}
         <span>${zone(n)}</span><div>${Array.from({ length: 5 }, (_, j) => `<button class="btn ${s.stage === n + j ? 'gold' : ''}" data-do="stage" data-id="${n + j}" ${s.best + 1 < n + j ? 'disabled' : ''}>${localStage(n + j)}</button>`).join('')}</div></div>`;
