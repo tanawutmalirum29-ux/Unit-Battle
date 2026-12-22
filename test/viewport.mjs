@@ -214,6 +214,80 @@ test('player screens fit, reject scroll and pinch, and page through long lists',
     assert.equal(await page.evaluate(() => localStorage.username), 'ViewportTest');
   });
 
+  await t.test('shop handles clock skew and stops retrying mismatched cycles', async () => {
+    // A full shelf makes the swipe and wheel checks independent of random stock.
+    await page.evaluate(() => {
+      const cards = Object.keys(CHARACTER_DB).filter(name => CHARACTER_DB[name].rarity !== 'Common')
+        .slice(0, 20).map((name, slotIndex) => buildCard({ name, slotIndex, price: 1800 }));
+      const serverNow = Date.now() - 3600000;
+      window.shopLoads = 0;
+      GameAPI.shopGetCurrent = async () => {
+        if (++window.shopLoads > 3) return null;
+        return { cycle: window.shopLoads < 3 ? 1 : 2, cards, serverNow, nextRefreshAt: serverNow + 180000 };
+      };
+      GameAPI.shopMyStatus = async () => ({ cycle: 2, lockedRarities: [] });
+    });
+    await page.locator('#navigation [data-nav=shop]').tap();
+    const retry = page.locator('[data-do=refresh]');
+    await retry.waitFor();
+    assert.equal(await page.evaluate(() => window.shopLoads), 2);
+    await retry.tap();
+    await page.locator('#app .shelf').waitFor();
+    assert.equal(await page.evaluate(() => window.shopLoads), 3);
+    assert.match(await page.locator('#clock').textContent(), /^(3:00|2:5[0-9])$/);
+  });
+
+  await t.test('shop scrolls by touch and wheel without moving the frame or losing the last offer', async (sub) => {
+    sub.after(async () => {
+      await page.goto(worker.root);
+      await page.waitForSelector('.preparation');
+    });
+    const shelf = page.locator('#app .shelf');
+    const offers = shelf.locator('[data-do=offer]');
+    assert.equal(await offers.count(), 20);
+    assert.equal(await page.locator('#app .bazaar h1, #app .box:has(.shelf) h2, #app .box:has(.shelf) > p').count(), 0);
+    const fixed = () => Promise.all([shelf, page.locator('#app .bazaar'),
+      page.locator('#app [data-do=inventory]'), page.locator('#mast')].map(el => el.boundingBox()));
+    const cdp = await page.context().newCDPSession(page);
+    for (const size of [...sizes, [768, 1024], [1024, 768]]) {
+      await frame(page, size);
+      assert.equal(await page.locator('#app .pager, #app .shelf [data-off-page]').count(), 0);
+      assert.ok(await shelf.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+      await shelf.evaluate(el => { el.scrollTop = 0; });
+      const initial = await fixed();
+      const area = initial[0];
+      if (size[0] === 320 || size[0] === 667) {
+        await swipeUp(cdp, area.x + area.width / 2, area.y + area.height * .85);
+        await page.waitForFunction(() => document.querySelector('#app .shelf').scrollTop > 0);
+        await settleScroll(shelf);
+        assert.equal(await page.locator('#shade').count(), 0);
+        assert.deepEqual(await fixed(), initial);
+        await shelf.evaluate(el => { el.scrollTop = 0; });
+      }
+      if (await shelf.evaluate(el => el.scrollHeight > el.clientHeight + 1)) {
+        await page.mouse.move(area.x + area.width / 2, area.y + area.height / 2);
+        await page.mouse.wheel(0, 20000);
+        await page.waitForFunction(() => {
+          const el = document.querySelector('#app .shelf');
+          return el.scrollTop > 0 && el.scrollHeight - el.clientHeight - el.scrollTop <= 1;
+        });
+        const last = await offers.last().boundingBox();
+        assert.ok(last.y + last.height <= area.y + area.height + 1 && last.y + last.height >= area.y);
+      }
+      assert.deepEqual(await fixed(), initial);
+      await checkScreen(page);
+      if (size[0] === 320 || size[0] === 667) {
+        await settleScroll(shelf);
+        const position = await shelf.evaluate(el => el.scrollTop);
+        const last = offers.last();
+        await last.tap();
+        assert.equal(await page.locator('#shade h3').textContent(), await last.locator('strong').textContent());
+        await page.locator('#shade [data-close]').tap();
+        assert.equal(await shelf.evaluate(el => el.scrollTop), position);
+      }
+    }
+  });
+
   await t.test('backdrops cover the whole game even when the visual viewport is shorter', async () => {
     await frame(page, [1280, 740]);
     const visibleArea = (top, height) => page.evaluate(([top, height]) => {
@@ -420,6 +494,7 @@ test('player screens fit, reject scroll and pinch, and page through long lists',
       await visit('GACHA', '.banners');
       await visit('GACHAE', '.banners');
       await visit('shop', '.bazaar');
+      await page.locator('#app .shelf').waitFor();
       await page.locator('[data-do=social]').tap();
       await visit('friends', '#friendsList');
       await visit('guild', '#guildNoneView');

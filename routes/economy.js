@@ -150,7 +150,10 @@ async function getLockedRaritiesThisCycle(dbClient, playerId, cycle, cards) {
 // GET /api/economy/shop/current — public (no auth), just shows the shared lineup + real prices
 router.get('/shop/current', asyncHandler(async (req, res) => {
   const { cycle, cards } = await ensureShopCycle();
-  res.json({ cycle, cards, refreshMs: SHOP_REFRESH_INTERVAL_MS, nextRefreshAt: (cycle + 1) * SHOP_REFRESH_INTERVAL_MS });
+  res.json({
+    cycle, cards, serverNow: Date.now(),
+    refreshMs: SHOP_REFRESH_INTERVAL_MS, nextRefreshAt: (cycle + 1) * SHOP_REFRESH_INTERVAL_MS,
+  });
 }));
 
 // GET /api/economy/shop/my-status — this player's purchased slots + locked rarities

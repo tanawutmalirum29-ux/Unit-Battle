@@ -144,7 +144,7 @@ function flowPages(panel) {
 }
 
 const panels = '#shade .scroll, #social, .result, #combat-log';
-const grids = '#app .collection:not(.codex-list), #app .banners';
+const grids = '#app .collection:not(.codex-list):not(.shelf), #app .banners';
 // Effects, balance changes and activity in one sheet must never re-page
 // another sheet or collection behind it.
 const containers = grids + ',' + panels;

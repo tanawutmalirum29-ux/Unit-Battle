@@ -1094,11 +1094,6 @@ html [data-off-page], html .pager[hidden] { display: none !important; }
 #app .banners small { font-size: 13px; }
 #app .banners b { font-size: 15px; }
 #app:has(.summon) { grid-template-rows: auto minmax(0, 1fr) minmax(0, 1.15fr); }
-#app:has(.bazaar) { grid-template-rows: minmax(0, 1fr) minmax(0, 2.2fr); }
-#app .scene.bazaar { min-height: 0; }
-#app .bazaar .scene-title { gap: 0; }
-#app .shelf { --min-row: 155; }
-#app .shelf .unit { max-width: none; }
 #app .manage .box { padding: min(1.7dvh, 14px); }
 #app .manage .squad .unit .image, #app .manage .squad .vacant { max-height: min(15dvh, 125px); }
 #app .quick { gap: 6px; }
@@ -1200,7 +1195,6 @@ html [data-off-page], html .pager[hidden] { display: none !important; }
   #app .manage + .box .filters { display: grid; grid-template-columns: 1.3fr repeat(3,1fr); gap: 3px; }
   #app .manage + .box .filters > * { grid-column: auto; min-width: 0; height: 27px; }
   #app .manage + .box .filters .game-choice { font-size: 11px !important; padding-inline: 0 !important; }
-  #app:has(.bazaar) { grid-template-rows: auto minmax(0, 1fr); }
   #app .scene.bazaar .scene-title { flex-direction: row; gap: 16px; align-items: center; }
   #app .bazaar .ribbon { display: none; }
   #app .countdown { margin: 0; }
@@ -1557,3 +1551,33 @@ html :is(.mail-fab-detail, #social .chat-msg, #shade td, .acctblock-line) { over
   .memories > div { font-size: clamp(9px, 2.75vw, 11px); }
   #shade .inventory > div { font-size: 12px; }
 }
+
+/* Shop: keep the banner and bag fixed, scroll only the product cards. */
+#app:has(.bazaar) { grid-template-rows: clamp(64px, 15dvh, 125px) minmax(0, 1fr); }
+#app .scene.bazaar { min-height: 0; background-position: center 35%; background-size: cover; touch-action: none; }
+#app .bazaar .scene-title { padding-block: 5px; gap: 3px; }
+#app > .box:has(.shelf) > .line { margin-bottom: clamp(4px, 1dvh, 10px); }
+#app > .box:has(.shelf) > .line small { color: var(--muted); font-size: clamp(12px, 3vw, 15px); }
+#app .collection.shelf {
+  min-height: 0;
+  overflow: hidden auto;
+  grid-auto-rows: max-content;
+  align-content: start;
+  overscroll-behavior: none;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: #617fad #111d38;
+  padding-bottom: 8px;
+}
+#app .shelf * { touch-action: pan-y; }
+#app .shelf .unit { max-width: none; max-height: none; }
+#app .shelf .unit .image { flex: none; aspect-ratio: 1.45; }
+@media (max-width: 650px) {
+  #app .shelf .unit .image { aspect-ratio: 1.1; }
+}
+@media (max-height: 450px) and (min-width: 540px) {
+  #app .shelf .unit .image { max-height: min(85px, 24dvh); }
+}
+#app .shelf::-webkit-scrollbar { width: 5px; }
+#app .shelf::-webkit-scrollbar-thumb { background: #617fad; border-radius: 4px; }

@@ -160,26 +160,31 @@ async function pull(n) {
 let shopData,
   timestamp,
   fetching = false;
-export async function loadShop() {
+export async function loadShop(retry = true) {
   if (fetching) return;
   fetching = true;
   const [shelf, status] = await Promise.all([
     GameAPI.shopGetCurrent(), logged() ? GameAPI.shopMyStatus() : null,
   ]);
   fetching = false;
-  if (!shelf?.cards || (logged() && !status?.lockedRarities)) {
+  // A phone with a fast clock would otherwise keep reloading a valid shelf.
+  const now = Date.now();
+  const remaining = shelf?.nextRefreshAt - (shelf?.serverNow ?? now);
+  const stale = shelf && (!(remaining > 0) || (status && shelf.cycle !== status.cycle));
+  // The two requests can straddle a refresh. Retry once, then let the player retry.
+  if (stale && retry && s.page === 'shop') return loadShop(false);
+  if (!shelf?.cards || stale || (logged() && !status?.lockedRarities)) {
     if (s.page === 'shop')
       app.innerHTML =
         '<div class="box empty">เปิดร้านไม่ได้ <button class="btn" data-do="refresh">ลองอีกครั้ง</button></div>';
     return;
   }
-  if (status && shelf.cycle !== status.cycle) return loadShop();
-  shopData = { ...shelf, ...status };
+  shopData = { ...shelf, ...status, expiresAt: now + remaining };
   if (s.page === 'shop') shop();
 }
 function tick() {
   if (s.page !== 'shop' || !$('#clock')) return clearInterval(timestamp);
-  const left = Math.max(0, Math.ceil((shopData.nextRefreshAt - Date.now()) / 1000));
+  const left = Math.max(0, Math.ceil((shopData.expiresAt - Date.now()) / 1000));
   $('#clock').textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
   if (!left && !s.pending) {
     clearInterval(timestamp);
@@ -188,16 +193,16 @@ function tick() {
   }
 }
 export function shop() {
-  if (!shopData || shopData.nextRefreshAt <= Date.now()) {
+  if (!shopData || shopData.expiresAt <= Date.now()) {
     app.innerHTML = '<div class="waiting">กำลังเปิดร้าน…</div>';
     return loadShop();
   }
   app.innerHTML = `<section class="scene bazaar"><div class="scene-title">
-    <span class="ribbon">ตลาดนักผจญภัย</span><h1>ร้านค้า</h1>
+    <span class="ribbon">ตลาดนักผจญภัย</span>
     <div class="countdown">${icon('shop')} เปลี่ยนสินค้าใน <b id="clock"></b></div></div></section>
-    <section class="box"><div class="line"><h2>ฮีโร่ประจำรอบ</h2><button class="btn" data-do="inventory">${icon('bag')} กระเป๋า</button></div>
-    <p>ซื้อได้ระดับละ 1 ใบต่อรอบ ใช้เหรียญหรือความทรงจำระดับเดียวกัน 50 ชิ้น</p>
-    <div class="collection shelf">${
+    <section class="box"><div class="line"><small>ซื้อได้ระดับละ 1 ใบต่อรอบ</small>
+    <button class="btn" data-do="inventory">${icon('bag')} กระเป๋า</button></div>
+    <div class="collection shelf popup-scroll" tabindex="0" aria-label="รายการสินค้า">${
       shopData.cards
         .map((c) => {
           const locked = shopData.lockedRarities?.includes(c.rarity);
@@ -246,7 +251,7 @@ export async function marketAction(cmd, id) {
     case 'exchange': {
       if (!guard()) return;
       const cycle = shopData.cycle;
-      if (shopData.nextRefreshAt <= Date.now()) {
+      if (shopData.expiresAt <= Date.now()) {
         closeModal();
         return loadShop();
       }
