@@ -291,7 +291,13 @@ async function showRankings(mode = 'normal') {
     </div><div class="popup-scroll" id="rankings" data-entry="${mode}" tabindex="0" aria-live="polite">กำลังโหลด…</div>`,
     { layout: 'standings' },
   );
-  const mount = $('#rankings');
+  // Every request owns a new scroll region, including repeated requests for the same mode.
+  // An earlier response may update its detached region but never the current tab.
+  const previous = $('#rankings');
+  const mount = previous.cloneNode(false);
+  mount.textContent = 'กำลังโหลด…';
+  previous.replaceWith(mount);
+  mount.scrollTop = 0;
   const entries = await GameAPI.rankings(mode);
   if (!mount.isConnected) return;
   if (!entries?.length) {
