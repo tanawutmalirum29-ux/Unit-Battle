@@ -250,6 +250,31 @@ test('player screens fit, reject scroll and pinch, and page through long lists',
     }
   });
 
+  await t.test('the map centers the selected row after the opening animation', async (sub) => {
+    const player = await browser.newPage({
+      isMobile: true, hasTouch: true, serviceWorkers: 'block', storageState: await page.context().storageState(),
+    });
+    sub.after(() => player.close());
+    await player.route('**/api/progress/normal/*', route => route.fulfill({ json: { maxStage: 253 } }));
+    await player.goto(worker.root);
+    await player.waitForSelector('.trail .current[data-id="254"]');
+    const dialog = player.locator('#shade .adventure-map');
+    for (const size of [[320, 510], [667, 320], [1024, 768]]) {
+      await frame(player, size);
+      await player.locator('[data-do=map]').tap();
+      await dialog.evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)));
+      const list = dialog.locator('.stages');
+      const selected = list.locator('.here .gold');
+      assert.equal(await selected.getAttribute('data-id'), '254');
+      const area = await list.boundingBox();
+      const row = await list.locator('.here').boundingBox();
+      const delta = row.y + row.height / 2 - (area.y + area.height / 2);
+      assert.ok(Math.abs(delta) <= 2, size.join('x') + ' row offset: ' + delta);
+      await selected.tap();
+      await dialog.waitFor({ state: 'detached' });
+    }
+  });
+
   await t.test('the bag shows each memory tier using the shared artwork', async () => {
     await frame(page, [944, 545]);
     await page.locator('[data-do="inventory"]').tap();

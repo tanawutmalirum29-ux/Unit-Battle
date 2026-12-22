@@ -160,13 +160,9 @@ function map(zoneNo = chapter(s.stage), center = true) {
     fresh.scrollTop = 0;
     return;
   }
-  list.scrollTop = 0;
-  const row = center && list.querySelector('.here');
-  if (row) {
-    const area = list.getBoundingClientRect();
-    const item = row.getBoundingClientRect();
-    list.scrollTop = item.top - area.top - (list.clientHeight - item.height) / 2;
-  }
+  // Measure in the list's layout coordinates, unaffected by the dialog's opening scale.
+  const row = list.querySelector('.here');
+  list.scrollTop = row ? row.offsetTop - (list.clientHeight - row.offsetHeight) / 2 : 0;
 }
 export function adventureAction(cmd, id) {
   switch (cmd) {
