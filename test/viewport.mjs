@@ -343,6 +343,75 @@ test('player screens fit, reject scroll and pinch, and page through long lists',
     }
   });
 
+  await t.test('every summon pool scrolls within the dialog and persists crossed-out items', async () => {
+    const cdp = await page.context().newCDPSession(page);
+    const open = page.locator('.samples .text-link[data-do=rates]');
+    const dialog = page.locator('#shade .rates');
+    const list = dialog.locator('.rate-list');
+    const save = dialog.locator('[data-do=filters]');
+    const fixed = () => Promise.all([dialog, dialog.locator('[data-close]'), list, save].map(el => el.boundingBox()));
+    for (const mode of ['GACHA', 'GACHAE']) {
+      await frame(page, sizes[0]);
+      await page.goto(worker.root + '/pages/' + mode + '.html');
+      await open.waitFor();
+      // Exercise every pool, including banners on subsequent pages of the picker.
+      const pools = await page.evaluate(() => {
+        const banners = document.querySelectorAll('.banners [data-do=banner]');
+        const pools = Object.values(location.pathname.includes('GACHAE') ? EQUIP_GACHA_POOLS : GACHA_POOLS);
+        if (banners.length !== pools.length) return false;
+        const matches = pools.every(({ pool }, i) => {
+          banners[i].click();
+          document.querySelector('.samples .text-link').click();
+          const list = document.querySelector('#shade .rate-list');
+          list.scrollTop = list.scrollHeight;
+          const valid = !document.querySelector('#shade .pager, #shade [data-off-page]') &&
+            list.children.length === pool.length && list.scrollWidth === list.clientWidth &&
+            list.lastElementChild.querySelector('input').value === pool.at(-1).name &&
+            list.lastElementChild.getBoundingClientRect().bottom <= list.getBoundingClientRect().bottom + 1;
+          document.querySelector('#shade [data-close]').click();
+          return valid;
+        });
+        // Reloading returns to the first banner. Save and verify the same pool.
+        banners[0].click();
+        return matches;
+      });
+      assert.equal(pools, true);
+      await page.locator('.btn[data-do=rates]').tap();
+      await dialog.evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)));
+      for (const size of [[1180, 680], [320, 510], [667, 320]]) {
+        await frame(page, size);
+        await checkScreen(page);
+        const initial = await fixed();
+        const area = initial[2];
+        assert.ok(initial[3].y >= area.y + area.height - 1);
+        await swipeUp(cdp, area.x + 80, area.y + area.height * .85);
+        await page.waitForFunction(() => document.querySelector('.rate-list').scrollTop > 0);
+        assert.deepEqual(await fixed(), initial);
+        await list.evaluate(el => { el.scrollTop = 0; });
+      }
+      await list.evaluate(el => { el.scrollTop = el.scrollHeight; });
+      const last = list.locator('label').last();
+      const name = await last.locator('input').inputValue();
+      await last.tap();
+      assert.equal(await dialog.locator('output').textContent(), '1');
+      assert.ok(await last.evaluate(row => {
+        const input = row.querySelector('input');
+        return input.checked && getComputedStyle(row.querySelector('.rarity')).textDecorationLine === 'line-through' &&
+          getComputedStyle(input, '::before').transform !== getComputedStyle(input, '::after').transform;
+      }));
+      await save.tap();
+      await dialog.waitFor({ state: 'detached' });
+      await page.reload();
+      await open.tap();
+      assert.deepEqual(await list.locator('input:checked').evaluateAll(nodes => nodes.map(n => n.value)), [name]);
+      await last.locator('input').tap();
+      assert.equal(await dialog.locator('output').textContent(), '0');
+      assert.equal(await last.locator('.rarity').evaluate(el => getComputedStyle(el).textDecorationLine), 'none');
+      await save.tap();
+      await dialog.waitFor({ state: 'detached' });
+    }
+  });
+
   await t.test('all codex tabs scroll vertically while the page and filters stay fixed', async () => {
     await frame(page, [944, 545]);
     await page.goto(worker.root + '/pages/codex.html');

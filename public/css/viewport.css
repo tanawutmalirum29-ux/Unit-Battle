@@ -1317,7 +1317,7 @@ html .dialog > header { flex: none; }
   overflow: clip;
 }
 html .mail-fab-list > * { flex: none; }
-#shade :is(.stages,.rate-list), #social :is(.battle-log,.chat-box) {
+#shade .stages, #social :is(.battle-log,.chat-box) {
   height: auto;
   max-height: none;
   overflow: visible;

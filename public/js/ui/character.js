@@ -153,6 +153,6 @@ export function showCharacter(c, tab) {
       <div class="popup-scroll" data-entry="${tab}" id="character-panel" tabindex="0"
         role="region" aria-label="${label}">${render(c)}</div>
     </div>`,
-    { tabs: 'character' },
+    { layout: 'character' },
   );
 }
