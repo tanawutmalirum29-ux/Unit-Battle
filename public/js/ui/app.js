@@ -34,7 +34,7 @@ const actions = {
   'account quests mail inventory social ranking': headerAction,
   'map stage chapter enemy auto tiers boss': adventureAction,
   'fight retreat speed next lobby stop-auto': combatAction,
-  'banner rates filters pull refresh offer buy exchange': marketAction,
+  'banner rates pull refresh offer buy exchange': marketAction,
 };
 let dispose;
 function paint() {

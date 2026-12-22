@@ -343,17 +343,25 @@ test('player screens fit, reject scroll and pinch, and page through long lists',
     }
   });
 
-  await t.test('every summon pool scrolls within the dialog and persists crossed-out items', async () => {
+  await t.test('summon filters scroll, update locally and write once on close only when changed', async () => {
     const cdp = await page.context().newCDPSession(page);
     const open = page.locator('.samples .text-link[data-do=rates]');
     const dialog = page.locator('#shade .rates');
     const list = dialog.locator('.rate-list');
-    const save = dialog.locator('[data-do=filters]');
-    const fixed = () => Promise.all([dialog, dialog.locator('[data-close]'), list, save].map(el => el.boundingBox()));
+    const close = dialog.locator('[data-close]');
+    const fixed = () => Promise.all([dialog, close, list, dialog.locator('footer')].map(el => el.boundingBox()));
     for (const mode of ['GACHA', 'GACHAE']) {
       await frame(page, sizes[0]);
       await page.goto(worker.root + '/pages/' + mode + '.html');
       await open.waitFor();
+      const endpoint = '/api/economy/' + (mode === 'GACHAE' ? 'equip-gacha' : 'gacha') + '/blacklist';
+      const requests = [];
+      const record = req => {
+        if (/\/economy\/(state|(?:equip-)?gacha\/blacklist)$/.test(req.url())) {
+          requests.push([req.method(), new URL(req.url()).pathname, req.postDataJSON()?.blacklist]);
+        }
+      };
+      page.on('request', record);
       // Exercise every pool, including banners on subsequent pages of the picker.
       const pools = await page.evaluate(() => {
         const banners = document.querySelectorAll('.banners [data-do=banner]');
@@ -376,6 +384,15 @@ test('player screens fit, reject scroll and pinch, and page through long lists',
         return matches;
       });
       assert.equal(pools, true);
+      await open.tap();
+      assert.equal(await dialog.locator('[data-do=filters]').count(), 0);
+      const first = list.locator('label').first();
+      await first.tap();
+      assert.equal(await page.locator('#filter-total').textContent(), '1');
+      await first.tap();
+      await page.keyboard.press('Escape');
+      await dialog.waitFor({ state: 'detached' });
+      assert.deepEqual(requests, []);
       await page.locator('.btn[data-do=rates]').tap();
       await dialog.evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)));
       for (const size of [[1180, 680], [320, 510], [667, 320]]) {
@@ -399,16 +416,31 @@ test('player screens fit, reject scroll and pinch, and page through long lists',
         return input.checked && getComputedStyle(row.querySelector('.rarity')).textDecorationLine === 'line-through' &&
           getComputedStyle(input, '::before').transform !== getComputedStyle(input, '::after').transform;
       }));
-      await save.tap();
+      // Multiple edits are local until the final selection is committed.
+      await last.tap();
+      await last.tap();
+      assert.deepEqual(requests, []);
+      const [saved] = await Promise.all([page.waitForResponse(r => r.url().endsWith(endpoint)), close.tap()]);
+      assert.ok(saved.ok());
       await dialog.waitFor({ state: 'detached' });
+      assert.deepEqual(requests, [['POST', endpoint, [name]]]);
+      page.off('request', record);
       await page.reload();
       await open.tap();
+      requests.length = 0;
+      page.on('request', record);
       assert.deepEqual(await list.locator('input:checked').evaluateAll(nodes => nodes.map(n => n.value)), [name]);
       await last.locator('input').tap();
       assert.equal(await dialog.locator('output').textContent(), '0');
       assert.equal(await last.locator('.rarity').evaluate(el => getComputedStyle(el).textDecorationLine), 'none');
-      await save.tap();
+      assert.deepEqual(requests, []);
+      const [cleared] = await Promise.all([
+        page.waitForResponse(r => r.url().endsWith(endpoint)), page.mouse.click(2, 2),
+      ]);
+      assert.ok(cleared.ok());
       await dialog.waitFor({ state: 'detached' });
+      assert.deepEqual(requests, [['POST', endpoint, []]]);
+      page.off('request', record);
     }
   });
 

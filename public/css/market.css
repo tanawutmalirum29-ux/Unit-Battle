@@ -62,7 +62,7 @@
 .gear-row b {
   font-weight: 500;
 }
-/* Keep the instructions and save action visible while the pool scrolls. */
+/* Keep the instructions and selection count visible while the pool scrolls. */
 #shade .dialog.rates {
   width: min(100%, 560px);
   height: min(100%, 690px);
@@ -79,7 +79,7 @@
 }
 .rates footer {
   flex: none;
-  padding: 13px var(--rate-pad) 16px;
+  padding: 10px var(--rate-pad);
   border-top: 1px solid var(--border);
   background: #121d38;
   color: var(--muted);
@@ -89,9 +89,6 @@
 .rates output {
   color: #ff8998;
   font-weight: 600;
-}
-.rates footer .btn {
-  width: 52%;
 }
 .rate-list {
   padding: 2px var(--rate-pad) 10px;
@@ -189,13 +186,8 @@
     line-height: 1.35;
   }
   .rates footer {
-    padding-block: 8px 10px;
+    padding-block: 6px;
     gap: 4px;
-  }
-  .rates footer .btn {
-    min-height: 36px;
-    padding: 5px;
-    font-size: 14px;
   }
 }
 

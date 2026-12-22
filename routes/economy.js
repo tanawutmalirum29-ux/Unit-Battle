@@ -42,23 +42,24 @@ router.get('/state', requireAuth, asyncHandler(async (req, res) => {
   res.json({ ...rows[0], money: Number(rows[0].money) });
 }));
 
-// ---------------------------------------------------------------------------
-// POST /api/economy/equip-gacha/blacklist { blacklist: string[] }
-// Persists the "auto-discard on roll" list server-side (see equip_blacklist
-// column note in schema.sql) so it's consistent across devices/browsers instead
-// of living only in one browser's localStorage.
-// ---------------------------------------------------------------------------
-router.post('/equip-gacha/blacklist', requireAuth, asyncHandler(async (req, res) => {
-  const blacklist = Array.isArray(req.body?.blacklist)
-    ? [...new Set(req.body.blacklist.filter(n => typeof n === 'string'))].slice(0, 500)
-    : [];
-  await pool.query(`INSERT INTO player_economy (player_id) VALUES ($1) ON CONFLICT DO NOTHING`, [req.playerId]);
-  await pool.query(
-    `UPDATE player_economy SET equip_blacklist = $2, updated_at = now() WHERE player_id = $1`,
-    [req.playerId, JSON.stringify(blacklist)]
-  );
-  res.json({ ok: true, equipBlacklist: blacklist });
-}));
+// One statement per changed list, including the player's first save.
+// Column names come only from the two route registrations below.
+function saveSummonFilter(column, responseKey) {
+  const query = `INSERT INTO player_economy (player_id, ${column}) VALUES ($1, $2)
+    ON CONFLICT (player_id) DO UPDATE SET ${column} = excluded.${column}, updated_at = now()
+    WHERE player_economy.${column} IS DISTINCT FROM excluded.${column}`;
+  return asyncHandler(async (req, res) => {
+    const names = req.body?.blacklist;
+    const blacklist = Array.isArray(names)
+      ? [...new Set(names.filter(name => typeof name === 'string'))].slice(0, 500)
+      : [];
+    await pool.query(query, [req.playerId, JSON.stringify(blacklist)]);
+    res.json({ ok: true, [responseKey]: blacklist });
+  });
+}
+
+router.post('/gacha/blacklist', requireAuth, saveSummonFilter('gacha_blacklist', 'gachaBlacklist'));
+router.post('/equip-gacha/blacklist', requireAuth, saveSummonFilter('equip_blacklist', 'equipBlacklist'));
 
 // ---------------------------------------------------------------------------
 // POST /api/economy/claim/normal { stage }
@@ -407,21 +408,6 @@ router.post('/gacha/roll', requireAuth, asyncHandler(async (req, res) => {
   } finally {
     client.release();
   }
-}));
-
-// POST /api/economy/gacha/blacklist { blacklist: string[] }
-// Persists the character-gacha "auto-discard" list server-side (see gacha_blacklist
-// column note in schema.sql), same pattern as equip-gacha/blacklist.
-router.post('/gacha/blacklist', requireAuth, asyncHandler(async (req, res) => {
-  const blacklist = Array.isArray(req.body?.blacklist)
-    ? [...new Set(req.body.blacklist.filter(n => typeof n === 'string'))].slice(0, 500)
-    : [];
-  await pool.query(`INSERT INTO player_economy (player_id) VALUES ($1) ON CONFLICT DO NOTHING`, [req.playerId]);
-  await pool.query(
-    `UPDATE player_economy SET gacha_blacklist = $2, updated_at = now() WHERE player_id = $1`,
-    [req.playerId, JSON.stringify(blacklist)]
-  );
-  res.json({ ok: true, gachaBlacklist: blacklist });
 }));
 
 // ---------------------------------------------------------------------------
