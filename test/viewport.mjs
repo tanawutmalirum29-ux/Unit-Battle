@@ -137,12 +137,40 @@ test('player screens fit, reject scroll and pinch, and page through long lists',
       await checkScreen(page);
     }
     await page.locator('[data-do="map"]').tap();
-    await page.waitForSelector('#shade .pager:visible');
-    await checkScreen(page);
-    const stages = page.locator('#shade .stage-row:visible');
-    const first = await stages.first().innerText();
-    await page.locator('#shade .pager button:last-child').tap();
-    assert.notEqual(await stages.first().innerText(), first);
+    const dialog = page.locator('#shade .adventure-map');
+    const list = dialog.locator('.stages');
+    const cdp = await page.context().newCDPSession(page);
+    await dialog.evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)));
+    for (const size of [...sizes, [768, 1024], [1024, 768], [1280, 740]]) {
+      await frame(page, size);
+      const fixed = () => Promise.all([dialog.locator('header'), dialog.locator('.dialog-body > .line'),
+        dialog.locator('.chapters'), list].map(el => el.boundingBox()));
+      const initial = await fixed();
+      for (let chapter = 1; chapter <= 5; chapter++) {
+        await dialog.locator('[data-do=chapter][data-id="' + chapter + '"]').tap();
+        assert.equal(await dialog.locator('.pager, [data-off-page]').count(), 0);
+        assert.equal(await list.locator('[data-do=stage]').count(), 100);
+        assert.equal(await list.evaluate(el => el.scrollTop), 0);
+        const area = await list.boundingBox();
+        await page.mouse.move(area.x + area.width / 2, area.y + area.height / 2);
+        await page.mouse.wheel(0, 20000);
+        await page.waitForFunction(() => {
+          const el = document.querySelector('#shade .stages');
+          return el.scrollTop > 0 && el.scrollHeight - el.clientHeight - el.scrollTop <= 1;
+        });
+        const last = list.locator('[data-do=stage]').last();
+        assert.equal(await last.getAttribute('data-id'), String(chapter * 100));
+        const rect = await last.boundingBox();
+        assert.ok(rect.y >= area.y && rect.y + rect.height <= area.y + area.height + 1);
+        assert.deepEqual(await fixed(), initial);
+        await checkScreen(page);
+      }
+      await dialog.locator('[data-do=chapter][data-id="1"]').tap();
+      const area = await list.boundingBox();
+      await swipeUp(cdp, area.x + area.width / 2, area.y + area.height * .85);
+      await page.waitForFunction(() => document.querySelector('#shade .stages').scrollTop > 0);
+      assert.equal(await dialog.count(), 1);
+    }
     await page.locator('#shade [data-close]').tap();
     await page.locator('[data-do="account"]').tap();
     await page.locator('#authui-submit').tap();
