@@ -193,11 +193,10 @@ export function shop() {
     return loadShop();
   }
   app.innerHTML = `<section class="scene bazaar"><div class="scene-title">
-    <span class="ribbon">ตลาดนักผจญภัย</span><h1>ร้านค้า</h1>
+    <span class="ribbon">ตลาดนักผจญภัย</span>
     <div class="countdown">${icon('shop')} เปลี่ยนสินค้าใน <b id="clock"></b></div></div></section>
-    <section class="box"><div class="line"><h2>ฮีโร่ประจำรอบ</h2><button class="btn" data-do="inventory">${icon('bag')} กระเป๋า</button></div>
-    <p>ซื้อได้ระดับละ 1 ใบต่อรอบ ใช้เหรียญหรือความทรงจำระดับเดียวกัน 50 ชิ้น</p>
-    <div class="collection shelf">${
+    <section class="box"><div class="line"><button class="btn" data-do="inventory">${icon('bag')} กระเป๋า</button></div>
+    <div class="collection shelf popup-scroll" tabindex="0" aria-label="รายการสินค้า">${
       shopData.cards
         .map((c) => {
           const locked = shopData.lockedRarities?.includes(c.rarity);
