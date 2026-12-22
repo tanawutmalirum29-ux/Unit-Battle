@@ -121,3 +121,25 @@ test('All 158 equipment names and featured items link to distinct icons', () => 
   }
   assert.equal(paths.size, items.size);
 });
+
+test('battle feedback uses damage after shields, real recovery and poison ticks', async () => {
+  const { applyDamage, applyHeal, applyStatusEffects, addStatusEffect } = require('../battle/engine');
+  const attacker = { name: 'A', instanceId: 'A' };
+  const target = { name: 'B', instanceId: 'B', hp: 100, maxHp: 100 };
+  const effects = [];
+  const ctx = {
+    actor: attacker, log() {},
+    effect: (type, source, unit, value) => effects.push([type, value, unit.hp]),
+  };
+  addStatusEffect(target, { type: 'Shield', turns: 2, value: 15 }, ctx);
+  await applyDamage(attacker, target, 10, ctx);
+  await applyDamage(attacker, target, 24, ctx);
+  applyHeal(target, 80, ctx, target);
+  applyHeal(target, 5, ctx, target);
+  addStatusEffect(target, { type: 'Poison', turns: 3, damage: 7 }, ctx);
+  applyStatusEffects(target, ctx);
+  assert.deepEqual(effects, [
+    ['buff', 0, 100], ['absorb', 0, 100], ['hit', 19, 81],
+    ['heal', 19, 100], ['debuff', 0, 100], ['poison', 7, 93],
+  ]);
+});

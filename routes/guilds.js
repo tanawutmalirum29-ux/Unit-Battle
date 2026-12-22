@@ -1081,7 +1081,7 @@ router.post('/donate', requireAuth, asyncHandler(async (req, res) => {
 
     await client.query('COMMIT');
     res.json({
-      ok: true, contribution, donationsLeftToday: DONATION_DAILY_LIMIT - stats.n - 1,
+      ok: true, money: Number(econ.rows[0].money) - amount, contribution, donationsLeftToday: DONATION_DAILY_LIMIT - stats.n - 1,
       moneyDonatedToday: moneyDonatedToday + amount, moneyCapToday: DONATION_DAILY_MONEY_CAP,
       contributionEarnedToday: Number(stats.contribution_sum) + contribution, contributionCapToday: DONATION_DAILY_CONTRIBUTION_CAP,
       guildExpEarnedToday: Number(stats.exp_sum) + expAwarded, guildExpCapToday: DONATION_DAILY_GUILD_EXP_CAP,

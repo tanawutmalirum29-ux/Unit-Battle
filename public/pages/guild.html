@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="../css/skills.css" />
   <link rel="stylesheet" href="../css/theme.css" />
   <link rel="stylesheet" href="../css/icons.css" />
+  <script src="/js/core/updates.js"></script>
   <script src="../js/core/ui-popup.js"></script>
   <style>
     .guild-tabs{ display:flex; gap:6px; overflow-x:auto; padding-bottom:2px; margin-bottom:12px; }
@@ -65,7 +66,6 @@
     .perm-check-list{ display:flex; flex-direction:column; gap:6px; }
     .perm-check-list label{ display:flex; align-items:flex-start; gap:8px; font-size:12.5px; }
     .perm-check-list input{ width:auto; margin-top:2px; }
-    .rank-assign-select{ font-size:12px; padding:4px 6px; }
 
     .accept-btn{ background:linear-gradient(135deg,#1f7a3d,#124d26); border:1px solid rgba(74,222,128,.4); color:#d7ffe4; }
     .accept-btn:hover{ background:linear-gradient(135deg,#249149,#155c2d); }
@@ -107,6 +107,7 @@
   </style>
   <link rel="stylesheet" href="/css/realm.css">
  <link rel="stylesheet" href="/css/viewport.css" />
+ <link rel="stylesheet" href="/css/interactions.css" />
   <script src="/js/data/portraits.js"></script>
 </head>
 <body class="social-page" data-page="guild">
@@ -593,8 +594,8 @@
   }
 
   document.getElementById("expandCapacityBtn").addEventListener("click", async (e) => {
-    if (!(await uiConfirm(`ยืนยันใช้เงินคลังกิลด์ ${fmtNum(GUILD_CAPACITY_EXPANSION_COST)} เพื่อขยายจำนวนสมาชิกสูงสุด?`))) return;
     const btn = e.currentTarget;
+    if (!(await uiConfirm(`ยืนยันใช้เงินคลังกิลด์ ${fmtNum(GUILD_CAPACITY_EXPANSION_COST)} เพื่อขยายจำนวนสมาชิกสูงสุด?`))) return;
     btn.disabled = true;
     const r = await GameAPI.guildExpandCapacity();
     if (r?.error) { btn.disabled = false; return alert(r.error); }
@@ -610,12 +611,12 @@
     const r = await GameAPI.guildDonate(amount);
     if (r?.error) { btn.disabled = false; return alert(r.error); }
     document.getElementById("donateAmountInput").value = "";
-    await syncMoneyFromServer();
+    if (r?.money != null) window.dispatchEvent(new CustomEvent("inventory-changed", { detail: r }));
     await refreshGuildData();
     btn.disabled = false;
     let msg = `บริจาคสำเร็จ ได้รับ ${r.contribution} แต้มบริจาค`;
     if (r.contributionCapped) msg += `\n(ได้แต้ม/EXP กิลด์ครบโควตาวันนี้แล้ว เงินที่เกินเข้าคลังกิลด์ตามปกติ)`;
-    if (r.leveledUp) msg += `\n<span class=gicon-party></span> กิลด์เลื่อนเป็นเลเวล ${r.guildLevel}!`;
+    if (r.leveledUp) msg += `\nกิลด์เลื่อนเป็นเลเวล ${r.guildLevel}!`;
     alert(msg);
   });
 
@@ -644,7 +645,7 @@
   let _rankCacheForMembers = []; // ยศทั้งหมดในกิลด์ ใช้ทำ dropdown มอบยศในแท็บสมาชิก
   async function renderMembers() {
     const mount = document.getElementById("membersListMount");
-    mount.innerHTML = '<p class="empty-hint">กำลังโหลด…</p>';
+    if (!mount.children.length) mount.innerHTML = '<p class="empty-hint">กำลังโหลด…</p>';
     const [members, ranksData] = await Promise.all([GameAPI.guildMembers(), GameAPI.guildRanks()]);
     document.getElementById("memberCountLabel").textContent = members.length;
     document.getElementById("memberMaxLabel").textContent = myGuildState.guild.maxMembers;
@@ -657,9 +658,9 @@
     const myRankPoints = myGuildState.myRankPoints || 0;
     // เลือกได้เฉพาะยศที่มีแต้มไม่เกินแต้มยศของตัวเอง (server บังคับอยู่แล้ว นี่แค่กรองไว้ก่อนกันสับสน)
     const assignableRanks = _rankCacheForMembers.filter((r) => r.rankPoints <= myRankPoints);
-    const rankOptions = assignableRanks.map((r) => `<option value="${r.id}">${escapeHtml(r.name)} (${r.rankPoints})</option>`).join("");
+    const rankOptions = assignableRanks.map((r) => [r.id, r.name, String(r.rankPoints)]);
 
-    mount.innerHTML = members.map((m) => {
+    GameUpdates.patch(mount, members.map((m) => {
       let actions = "";
       const isMe = m.playerId === myGuildState.myPlayerId;
       if (!isMe) {
@@ -676,14 +677,11 @@
       }
       const rankControl = (!isMe && m.role !== 'leader' && canManageRanks && assignableRanks.length > 0)
         ? `
-          <select class="rank-assign-select" onchange="if(this.value) assignRankToMember('${m.playerId}', this.value); this.value='';">
-            <option value="">${m.rankName ? "เปลี่ยนยศ..." : "มอบยศ..."}</option>
-            ${rankOptions}
-          </select>
+          ${gameChoice("", m.rankName ? "เปลี่ยนยศ" : "มอบยศ", rankOptions, m.rankId || "", m.playerId)}
           ${m.rankName ? `<button onclick="unassignRankFromMember('${m.playerId}')">ถอดยศ</button>` : ""}`
         : "";
       return `
-        <div class="row">
+        <div class="row" data-entry="${m.playerId}">
           <div>
             <div class="row-name-line">
               <span class="row-name">${escapeHtml(m.username)}</span> ${roleLabel(m.role)} ${rankLabel(m.rankName)}
@@ -694,7 +692,7 @@
           <div class="row-actions"><button onclick="ProfilePeek.open('${m.playerId}')"><span class=gicon-user></span> โปรไฟล์</button>${actions}${rankControl}</div>
         </div>
       `;
-    }).join("") || '<p class="empty-hint">ไม่มีสมาชิก</p>';
+    }).join("") || '<p class="empty-hint">ไม่มีสมาชิก</p>');
     Presence.refreshMounts(mount);
   }
   async function assignRankToMember(playerId, rankId) {
@@ -911,7 +909,7 @@
   async function buyShopItem(key) {
     const r = await GameAPI.guildShopBuy(key);
     if (r?.error) return alert(r.error);
-    await syncMoneyFromServer();
+    if (r?.money != null) window.dispatchEvent(new CustomEvent("inventory-changed", { detail: r }));
     await refreshGuildData();
 
     // ดึงยอดแต้ม/โควตาล่าสุดจากเซิร์ฟเวอร์ (source of truth) แต่ไม่รื้อทั้งกริดร้านค้าใหม่ —
@@ -927,7 +925,8 @@
         const card = grid.querySelector(`.shop-item[data-key="${item.key}"]`);
         if (!card) return;
         if (item.key === key) {
-          card.outerHTML = shopItemCardHTML(item, data.myBalance);
+          GameUpdates.patch(card, shopItemCardHTML(item, data.myBalance), true);
+          GameUpdates.pulse(card);
         } else {
           const btn = card.querySelector("button");
           if (btn) btn.disabled = item.owned || item.locked || item.remaining <= 0 || data.myBalance < item.cost;

@@ -273,8 +273,18 @@ router.post('/:battleId/turn', requireAuth, asyncHandler(async (req, res) => {
       return damageStats[unit.instanceId];
     }
     const hitEvents = [];
+    // Capture the exact HP at each impact, before any counter, heal or rebirth.
+    // This replay is response-only. It never goes into the saved battle state.
+    const actions = [];
     const ctx = {
       log: (msg, side) => logEntries.push({ msg, side }),
+      effect(type, source, target, value = 0, status) {
+        actions.push({
+          type, attackerId: source?.instanceId, targetId: target.instanceId,
+          hp: Math.max(0, target.hp), value, status, logIndex: logEntries.length,
+          skill: ctx.casting && source === ctx.actor ? source.skill : undefined,
+        });
+      },
       trackDamage: (attacker, target, dmg) => {
         if (!Number.isFinite(dmg) || dmg <= 0) return;
         const a = ensureStatEntry(attacker);
@@ -345,7 +355,7 @@ router.post('/:battleId/turn', requireAuth, asyncHandler(async (req, res) => {
     await client.query('COMMIT');
     res.json({
       battleId, round: newRound, finished, win,
-      log: logEntries, events: hitEvents, rewards, bossDamageDealt: state.bossDamageDealt || 0,
+      log: logEntries, events: hitEvents, actions, rewards, bossDamageDealt: state.bossDamageDealt || 0,
       damageStats: state.damageStats, ...snapshot(state),
     });
   } catch (err) {

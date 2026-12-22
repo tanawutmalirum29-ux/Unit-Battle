@@ -102,7 +102,7 @@ function infinity() {
     subtitle: '<p>สู้ต่อเนื่องถึงชั้นที่ 1,000 เปิดจุดพักทุก 25 ชั้น</p>',
     extra: `<button class="btn map" aria-pressed="${s.auto}" data-do="auto">วนอัตโนมัติ ${s.auto ? 'เปิด' : 'ปิด'}</button>`,
     panel: `<h2>${icon('tower')} จุดเริ่มต้น</h2>
-      <select id="checkpoint" aria-label="เลือกชั้น">${[1, ...steps].map((n) => `<option value="${n}" ${s.checkpoint === n ? 'selected' : ''}>ชั้นที่ ${n}</option>`).join('')}</select>
+      ${gameChoice('checkpoint', 'เลือกชั้น', [1, ...steps].map(n => [n, 'ชั้น ' + n]), s.checkpoint)}
       <p>สุ่มศัตรูใหม่ทุกชั้น ใช้เฉพาะตัวละครของคุณ เมื่อเปิดวนอัตโนมัติ ทีมจะเริ่มใหม่หลังจบรอบ</p>`,
   };
 }
@@ -125,7 +125,7 @@ function guild() {
 }
 export function adventure() {
   const config = { normal, boss: bosses, inf: infinity, guildboss: guild }[s.mode]();
-  app.innerHTML = `${modeBar()}
+  const html = `${modeBar()}
     <section class="scene ${config.bg}">
       <div class="scene-title">
         <span class="ribbon">${config.label}</span>
@@ -135,6 +135,8 @@ export function adventure() {
       </div>
     </section>
     <div class="preparation">${party()}<section class="box scout">${config.panel}</section></div>`;
+  if (app.querySelector('.modes')) GameUpdates.patch(app, html);
+  else app.innerHTML = html;
 }
 function map(zoneNo = chapter(s.stage)) {
   const start = (zoneNo - 1) * 100 + 1;

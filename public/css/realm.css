@@ -255,7 +255,7 @@ body.social-page:before {
 :is(#app, #mast, #navigation, #shade) :where(a, button, input, select),
 button,
 input,
-select {
+:is(select,.game-choice) {
   font: inherit;
   color: inherit;
 }
@@ -288,7 +288,7 @@ button:disabled {
   cursor: default !important;
   opacity: 0.52;
 }
-:is(#app, #shade) :is(input:not([type='checkbox']), select) {
+:is(#app, #shade) :is(input:not([type='checkbox']), select, .game-choice) {
   background: #101a33;
   border: 1px solid #44567e;
   height: 40px;
@@ -299,7 +299,7 @@ button:disabled {
   color: #e7edff;
   font-size: 15px;
 }
-:is(#app, #shade) select {
+:is(#app, #shade) :is(select,.game-choice) {
   cursor: pointer;
 }
 :is(#app, #shade) input[type='checkbox'] {
@@ -859,7 +859,7 @@ html:has(#mailFabDot.show) #mast .mail:after {
   font-size: 20px;
   line-height: 1;
 }
-#app .party select {
+#app .party :is(select,.game-choice) {
   height: 35px;
   font-size: 14px;
   min-width: 93px;
@@ -1111,7 +1111,7 @@ html:has(#mailFabDot.show) #mast .mail:after {
 .filters input::placeholder {
   color: #9daed0;
 }
-.filters select {
+.filters :is(select,.game-choice) {
   min-width: 128px;
 }
 .box > .filters:first-child {
@@ -1723,24 +1723,6 @@ html #authui-error:empty {
 #app .effect {
   color: var(--gold);
 }
-.damage {
-  pointer-events: none;
-  position: absolute;
-  top: 5%;
-  left: 40%;
-  font-size: 32px;
-  font-weight: 700;
-  color: #fff7b2;
-  text-shadow: 0 3px 2px #8c1c10;
-  animation: hit 0.55s ease-out both;
-  z-index: 3;
-}
-@keyframes hit {
-  to {
-    transform: translateY(-30px);
-    opacity: 0;
-  }
-}
 #combat-log {
   min-height: 80px;
   max-height: 145px;
@@ -2136,7 +2118,7 @@ html #authui-error:empty {
   #find {
     grid-column: 1/-1;
   }
-  .filters select {
+  .filters :is(select,.game-choice) {
     min-width: 0 !important;
     padding: 0 5px !important;
     font-size: 13px !important;
@@ -2337,7 +2319,7 @@ html #authui-error:empty {
     transform: scale(0.8) rotate(-45deg);
     margin: 0 4px 0 1px;
   }
-  #app .party select {
+  #app .party :is(select,.game-choice) {
     max-width: 85px;
     min-width: 70px;
     padding: 0 4px;
@@ -2669,7 +2651,7 @@ body.social-page {
   border-color: #ffdf7d;
 }
 #social input:not([type='radio']),
-#social select {
+#social :is(select,.game-choice) {
   border: 1px solid #435a84;
   border-radius: 8px;
   background: #0d1731;

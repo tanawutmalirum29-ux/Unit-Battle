@@ -24,13 +24,13 @@ document.addEventListener('click', (event) => {
   const el = event.target.closest('[data-do]');
   if (el) headerAction(el.dataset.do, el.dataset.id);
 });
-async function refresh() {
+async function refresh(event) {
   if (!logged()) return;
-  const data = await GameAPI.fetchEconomyState();
+  const data = event?.detail || await GameAPI.fetchEconomyState();
   if (data) {
     state.money = data.money;
-    state.bag = data.bag || {};
-    $('#balance').textContent = fmt(state.money);
+    if (data.bag) state.bag = data.bag;
+    GameUpdates.balance(fmt(state.money));
   }
 }
 window.addEventListener('inventory-changed', refresh);

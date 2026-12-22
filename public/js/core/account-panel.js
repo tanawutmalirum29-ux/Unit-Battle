@@ -767,7 +767,7 @@
       if (b) return `<span class="acct-badge-slot filled ${tierRarityClass(b.tier)}" title="${b.desc}">${b.icon} ${b.name}</span>`;
       return `<span class="acct-badge-slot">+ ตรา</span>`;
     });
-    mount.innerHTML = slots.join("");
+    GameUpdates.patch(mount, slots.join(""));
   }
 
   function renderBadgeCategories() {
@@ -823,7 +823,8 @@
     if (result?.error) { alert(result.error); return; }
     _badgeState.equipped = result.equipped;
     renderEquippedBadgeTags();
-    renderBadgeCategories();
+    document.getElementById("acctBadgeCount").textContent = result.equipped.length;
+    markEquipped("#acctBadgeCategories .acct-badge-card", result.equipped);
   }
 
   async function loadAndRenderCosmetics() {
@@ -873,13 +874,28 @@
     });
   }
 
+  function markEquipped(selector, equipped) {
+    for (const card of document.querySelectorAll(selector)) {
+      const active = equipped.includes(card.dataset.key);
+      if (card.classList.contains("equipped") === active) continue;
+      card.classList.toggle("equipped", active);
+      if (active) {
+        card.insertAdjacentHTML("afterbegin", '<div class="equipped-check"><span class=gicon-check></span></div>');
+        GameUpdates.pulse(card);
+      } else card.querySelector(".equipped-check")?.remove();
+    }
+  }
+
   async function toggleAvatar(key) {
     if (!_cosmeticsState || key === _cosmeticsState.avatar.current) return;
     const result = await GameAPI.setAvatar(key);
     if (!result || result.error) { uiAlert(result?.error || "เชื่อมต่อไม่ได้"); return; }
     _cosmeticsState.avatar.current = key;
     applyAvatarRing();
-    renderAvatarGrid();
+    for (const card of document.querySelectorAll("#acctAvatarGrid .acct-avatar-option")) {
+      card.classList.toggle("selected", card.dataset.key === key);
+      if (card.dataset.key === key) GameUpdates.pulse(card);
+    }
   }
 
   function renderFrameGrid() {
@@ -920,7 +936,7 @@
     if (result?.error) { alert(result.error); return; }
     _cosmeticsState.frames.equipped = result.equipped;
     applyAvatarRing();
-    renderFrameGrid();
+    markEquipped("#acctFrameGrid .acct-frame-card", [result.equipped]);
   }
 
   // ---------------------------------------------------------------- ผูกอีเวนต์ทั้งหมด

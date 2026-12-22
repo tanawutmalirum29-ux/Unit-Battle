@@ -164,6 +164,15 @@ export async function playerFlow(t, startServer) {
     let reply;
     for (let round = 0; round < 65; round++) {
       reply = await request('battle/' + start.battleId + '/turn', {});
+      const latest = new Map();
+      for (const action of reply.actions) {
+        assert.ok(action.logIndex <= reply.log.length);
+        assert.ok(action.hp >= 0);
+        latest.set(action.targetId, action.hp);
+      }
+      for (const unit of [...reply.playerTeam, ...reply.enemyTeam]) {
+        if (latest.has(unit.instanceId)) assert.equal(latest.get(unit.instanceId), Math.max(0, unit.hp));
+      }
       if (reply.finished) break;
     }
     assert.equal(reply.finished, true);

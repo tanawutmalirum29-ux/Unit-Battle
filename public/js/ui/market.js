@@ -21,7 +21,6 @@ import {
   logged,
   transact,
   toast,
-  redraw,
 } from './shared.js';
 
 const chosen = { GACHA: 0, GACHAE: 0 };
@@ -33,10 +32,21 @@ const cost = (n, price) => Math.floor(n * price * { 1: 1, 3: 0.9, 10: 0.8 }[n]);
 const itemImage = (c) => (gear() ? equipmentIcon(c) : portrait(c));
 const nameTag = (c) => `<div class="rarity">${esc(c.rarity)}</div><b>${esc(c.name)}</b>`;
 
-export function summon() {
+export function summon(changeBanner = false) {
   const [, pool] = current();
   const featured = pool.featuredCard;
   const sample = pool.pool.filter((c) => c.name !== featured.name).slice(0, 4);
+  const banner = `<section class="scene summon"><div class="scene-title"><span class="ribbon">${esc(featured.bannerName)}</span>
+    <h1>${esc(featured.name)}</h1>
+    <div class="samples">${[featured, ...sample].map((c) => `<button class="${c.rarity}" data-do="rates" aria-label="อัตราออก ${esc(c.name)}">${itemImage(c)}</button>`).join('')}
+      <button data-do="rates" class="text-link">อัตราออก ›</button></div>
+    <div class="row rolls">${[1, 3, 10].map((n) => `<button data-do="pull" data-id="${n}" class="btn ${n === 1 ? 'gold' : 'map'}"><b>สุ่ม ${n} ครั้ง</b>${coin(cost(n, pool.cost))}</button>`).join('')}</div></div></section>`;
+  if (changeBanner) {
+    GameUpdates.patch(app.querySelector('.scene.summon'), banner, true);
+    $$('[data-do="banner"]').forEach(el => el.classList.toggle('active', +el.dataset.id === chosen[s.page]));
+    GameUpdates.pulse($('.samples button'));
+    return;
+  }
   app.innerHTML = `${picker(
     'อัญเชิญ',
     [
@@ -45,11 +55,7 @@ export function summon() {
     ],
     s.page,
   )}
-    <section class="scene summon"><div class="scene-title"><span class="ribbon">${esc(featured.bannerName)}</span>
-    <h1>${esc(featured.name)}</h1>
-    <div class="samples">${[featured, ...sample].map((c) => `<button class="${c.rarity}" data-do="rates" aria-label="อัตราออก ${esc(c.name)}">${itemImage(c)}</button>`).join('')}
-      <button data-do="rates" class="text-link">อัตราออก ›</button></div>
-    <div class="row rolls">${[1, 3, 10].map((n) => `<button data-do="pull" data-id="${n}" class="btn ${n === 1 ? 'gold' : 'map'}"><b>สุ่ม ${n} ครั้ง</b>${coin(cost(n, pool.cost))}</button>`).join('')}</div></div></section>
+    ${banner}
     <div class="box"><div class="line"><h2>${icon('crystal')} เลือกตู้</h2><button class="btn" data-do="rates">${gear() ? 'ทิ้ง' : 'ขาย'}อัตโนมัติ · ${autoList().length}</button></div>
     <div class="banners">${pools()
       .map(
@@ -96,7 +102,6 @@ async function pull(n) {
     isGear ? GameAPI.equipGachaRoll(key, n, autoList()) : GameAPI.gachaRoll(key, n, autoList()),
   );
   if (!reply) return;
-  redraw();
   const show = () =>
     modal(
       'ผลการอัญเชิญ',
@@ -187,7 +192,7 @@ export async function marketAction(cmd, id) {
   switch (cmd) {
     case 'banner':
       chosen[s.page] = +id;
-      redraw();
+      summon(true);
       return;
     case 'rates':
       return rates();
@@ -199,7 +204,8 @@ export async function marketAction(cmd, id) {
       );
       if (reply) {
         closeModal();
-        redraw();
+        const filter = $('.btn[data-do="rates"]');
+        if (filter) filter.textContent = (gear() ? 'ทิ้ง' : 'ขาย') + 'อัตโนมัติ · ' + autoList().length;
         toast('บันทึกตัวกรองแล้ว');
       }
       return;
@@ -237,7 +243,15 @@ export async function marketAction(cmd, id) {
       if (reply) {
         closeModal();
         toast('ได้รับ ' + reply.card.name);
-        await loadShop();
+        const tier = reply.card.rarity;
+        shopData.lockedRarities.push(tier);
+        for (const card of $$('.shelf [data-do="offer"]')) {
+          if (!card.classList.contains(tier)) continue;
+          const sold = document.createElement('small');
+          sold.textContent = 'ซื้อครบแล้ว';
+          card.querySelector('.amount')?.replaceWith(sold);
+          if (card.dataset.id === id) GameUpdates.pulse(card);
+        }
       }
       return;
     }

@@ -188,12 +188,10 @@
 
     const guestBtn = overlay.querySelector("#authui-guest");
     guestBtn.addEventListener("click", async () => {
-      const proceed = window.uiConfirm
-        ? await uiConfirm(
-            "บัญชีชั่วคราว: ข้อมูล (เงิน/การ์ด/ความคืบหน้า) จะหายทันทีถ้าลบแอป/ล้างข้อมูลเบราว์เซอร์ กู้คืนไม่ได้ และจะ เข้ากิลด์ไม่ได้ กับ เพิ่มเพื่อนไม่ได้ ต้องการเล่นแบบนี้ต่อไหม?",
-            { icon: "<span class=gicon-warning></span>", okText: "เข้าใจแล้ว เล่นเลย", cancelText: "ยกเลิก" }
-          )
-        : window.confirm("บัญชีชั่วคราว: ข้อมูลจะหายถ้าลบแอป/ล้างข้อมูลเบราว์เซอร์ และเข้ากิลด์/เพิ่มเพื่อนไม่ได้ ยืนยันหรือไม่?");
+      const proceed = await uiConfirm(
+        "หากล้างข้อมูลเบราว์เซอร์หรือลบแอป บัญชีชั่วคราวจะกู้คืนไม่ได้ และยังเข้ากิลด์หรือเพิ่มเพื่อนไม่ได้จนกว่าจะผูกบัญชี",
+        { title: "เล่นด้วยบัญชีชั่วคราว", art: "helmet", okText: "เข้าใจแล้ว เล่นเลย" }
+      );
       if (!proceed) return;
 
       guestBtn.disabled = true;
@@ -231,9 +229,7 @@
   // อื่น (เกมรองรับแค่ 1 เซสชันต่อบัญชี ล็อกอินใหม่ = token เก่าใช้ไม่ได้ทันที)
   // GameAPI.js ตรวจจับ 401 ที่เกิดจากกรณีนี้แล้วเรียก handler นี้ผ่าน setSessionKickedHandler
   function showSessionKickedModal() {
-    const notify = window.uiAlert
-      ? uiAlert("มีการเข้าสู่ระบบบัญชีนี้จากอุปกรณ์หรือเบราว์เซอร์อื่น ระบบจึงออกจากระบบเครื่องนี้ให้อัตโนมัติ", { icon: "<span class=gicon-lock></span>" })
-      : Promise.resolve(window.alert("มีการเข้าสู่ระบบบัญชีนี้จากอุปกรณ์หรือเบราว์เซอร์อื่น ระบบจึงออกจากระบบเครื่องนี้ให้อัตโนมัติ"));
+    const notify = uiAlert("มีการเข้าสู่ระบบบัญชีนี้จากอุปกรณ์อื่น กรุณาเข้าสู่ระบบอีกครั้ง");
     notify.then(() => location.reload());
   }
   if (window.GameAPI && GameAPI.setSessionKickedHandler) {

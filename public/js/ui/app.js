@@ -11,7 +11,7 @@ import {
   toast,
 } from './shared.js';
 import { adventure, adventureAction } from './adventure.js';
-import { roster, rosterAction, resetFilters } from './roster.js';
+import { roster, rosterAction, resetFilters, refreshRoster } from './roster.js';
 import { shop, summon, marketAction } from './market.js';
 import { combatAction } from './combat.js';
 
@@ -46,6 +46,7 @@ let currentUrl = location.href;
 function route() {
   if (s.fight) {
     history.pushState(null, '', currentUrl);
+    if (!s.fight.paused) combatAction('retreat');
     return;
   }
   closeModal();
@@ -90,19 +91,25 @@ document.addEventListener('change', (e) => {
   if (e.target.id === 'teams') {
     s.slot = +e.target.value;
     if (logged()) setActiveDeckSlot(s.mode, s.slot);
-    paint();
+    refreshRoster();
   }
   if (e.target.id === 'checkpoint') {
     s.checkpoint = +e.target.value;
-    paint();
+    adventure();
   }
 });
 window.addEventListener('popstate', route);
 window.addEventListener('paint', paint);
-window.addEventListener('inventory-changed', async () => {
+window.addEventListener('inventory-changed', async (event) => {
   if (!logged()) return;
-  sync(await GameAPI.fetchEconomyState());
-  if (!$('.result')) paint();
+  const data = event.detail || await GameAPI.fetchEconomyState();
+  if (!data) return;
+  const gear = data.equip_bag || data.equipBag;
+  const changed = (data.deck && JSON.stringify(data.deck) !== JSON.stringify(s.deck)) ||
+    (gear && JSON.stringify(gear) !== JSON.stringify(s.equip_bag));
+  sync(data);
+  if (changed) refreshRoster();
+  if ($('#shade .inventory')) headerAction('inventory');
 });
 async function init() {
   mountHeader();

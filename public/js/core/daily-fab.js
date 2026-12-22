@@ -66,7 +66,7 @@
   const TAB_ORDER = ["login", "daily", "weekly", "monthly"];
 
   // เรียก GameAPI ตัวไหนตอน claim มิชชัน/โบนัส แยกตามหมวด (login ไม่มีในนี้
-  // เพราะปุ่มล็อกอินเป็นเคสพิเศษ ใช้ dailyClaimLogin() ตรงๆ ใน wireBodyEvents)
+  // เพราะปุ่มล็อกอินเป็นเคสพิเศษ ใช้ dailyClaimLogin() ตรงๆ ใน claim)
   const CLAIM_MISSION_FN = { daily: "dailyClaimMission", weekly: "weeklyClaimMission", monthly: "monthlyClaimMission" };
   const CLAIM_BONUS_FN = { daily: "dailyClaimBonus", weekly: "weeklyClaimBonus", monthly: "monthlyClaimBonus" };
 
@@ -373,6 +373,7 @@
       </div>
     `;
 
+    modal.querySelector("#dailyFabBody").addEventListener("click", claim);
     overlay.appendChild(modal);
     overlay.addEventListener("click", () => closeModal());
     modal.querySelector("#dailyFabCloseBtn").addEventListener("click", () => closeModal());
@@ -412,19 +413,15 @@
 
   function renderBody() {
     const body = document.getElementById("dailyFabBody");
-    const scope = activeTab;
-
-    if (scope === "login") {
-      if (!lastStatus.daily) { body.innerHTML = '<div class="daily-fab-empty">โหลดข้อมูลไม่สำเร็จ ลองใหม่อีกครั้ง</div>'; return; }
-      body.innerHTML = `<div class="daily-fab-countdown"><span class=gicon-clock></span> ${fmtCountdown(lastStatus.daily.resetAt)}</div>` +
-        renderLoginTab(lastStatus.daily);
-    } else {
-      const status = lastStatus[scope];
-      if (!status) { body.innerHTML = '<div class="daily-fab-empty">โหลดข้อมูลไม่สำเร็จ ลองใหม่อีกครั้ง</div>'; return; }
-      body.innerHTML = `<div class="daily-fab-countdown"><span class=gicon-clock></span> ${fmtCountdown(status.resetAt)}</div>` +
-        renderQuestSection(status, scope);
+    const login = activeTab === "login";
+    const status = lastStatus[login ? "daily" : activeTab];
+    if (!status) {
+      GameUpdates.patch(body, '<div class="daily-fab-empty">โหลดข้อมูลไม่สำเร็จ ลองใหม่อีกครั้ง</div>');
+      return;
     }
-    wireBodyEvents();
+    GameUpdates.patch(body,
+      `<div class="daily-fab-countdown"><span class=gicon-clock></span> ${fmtCountdown(status.resetAt)}</div>` +
+      (login ? renderLoginTab(status) : renderQuestSection(status, activeTab)));
   }
 
   function renderLoginTab(status) {
@@ -477,7 +474,7 @@
       else action = `<span class="daily-fab-mission-progress-text">ยังไม่ครบ</span>`;
 
       return `
-        <div class="daily-fab-mission${m.done ? " done" : ""}${m.claimed ? " claimed" : ""}" style="${accentVars}">
+        <div data-entry="${scope}-${escapeHtml(m.key)}" class="daily-fab-mission${m.done ? " done" : ""}${m.claimed ? " claimed" : ""}" style="${accentVars}">
           <div class="daily-fab-mission-icon"><span class="${missionTypeIcon(m.type)}"></span></div>
           <div class="daily-fab-mission-main">
             <div class="daily-fab-mission-top">
@@ -509,67 +506,52 @@
     `;
   }
 
-  function wireBodyEvents() {
-    const loginBtn = document.getElementById("dailyFabLoginClaimBtn");
-    if (loginBtn) {
-      loginBtn.addEventListener("click", async () => {
-        loginBtn.disabled = true;
-        loginBtn.textContent = "กำลังรับ…";
-        const result = await GameAPI.dailyClaimLogin();
-        if (result?.ok) {
-          await refreshStatus();
-          window.dispatchEvent(new Event("inventory-changed"));
-          if (typeof renderAccountPage === "function") renderAccountPage();
-        } else {
-          const errMsg = result?.error || "รับรางวัลไม่สำเร็จ ลองใหม่อีกครั้ง";
-          if (window.uiAlert) uiAlert(errMsg); else alert(errMsg);
-          loginBtn.disabled = false;
-          loginBtn.textContent = "รับรางวัลวันนี้";
-        }
-      });
-    }
-
-    document.querySelectorAll(".daily-fab-mission-claim[data-key]").forEach((btn) => {
-      btn.addEventListener("click", async () => {
-        btn.disabled = true;
-        btn.textContent = "กำลังรับ…";
-        const fnName = CLAIM_MISSION_FN[btn.dataset.scope];
-        const result = await GameAPI[fnName](btn.dataset.key);
-        if (result?.ok) {
-          await refreshStatus();
-          window.dispatchEvent(new Event("inventory-changed"));
-          if (typeof renderAccountPage === "function") renderAccountPage();
-        } else {
-          const errMsg = result?.error || "รับรางวัลไม่สำเร็จ ลองใหม่อีกครั้ง";
-          if (window.uiAlert) uiAlert(errMsg); else alert(errMsg);
-          btn.disabled = false;
-          btn.textContent = "รับรางวัล";
-        }
-      });
-    });
-
-    const bonusBtn = document.getElementById("dailyFabBonusClaimBtn");
-    if (bonusBtn) {
-      bonusBtn.addEventListener("click", async () => {
-        bonusBtn.disabled = true;
-        bonusBtn.textContent = "กำลังรับ…";
-        const fnName = CLAIM_BONUS_FN[bonusBtn.dataset.scope];
-        const result = await GameAPI[fnName]();
-        if (result?.ok) {
-          await refreshStatus();
-          window.dispatchEvent(new Event("inventory-changed"));
-          if (typeof renderAccountPage === "function") renderAccountPage();
-        } else {
-          const errMsg = result?.error || "รับโบนัสไม่สำเร็จ ลองใหม่อีกครั้ง";
-          if (window.uiAlert) uiAlert(errMsg); else alert(errMsg);
-          bonusBtn.disabled = false;
-          bonusBtn.textContent = "รับโบนัส";
-        }
-      });
+  let claiming = false;
+  let request = 0;
+  async function claim(event) {
+    const btn = event.target.closest("#dailyFabLoginClaimBtn,.daily-fab-mission-claim");
+    if (!btn || btn.disabled || claiming) return;
+    const { scope, key } = btn.dataset;
+    const status = lastStatus[scope || "daily"];
+    const entry = !scope ? status.login : key ? status.missions.find(m => m.key === key) : status.bonus;
+    const row = btn.closest(".daily-fab-mission,.daily-fab-login-box,.daily-fab-bonus");
+    const original = btn.textContent;
+    claiming = true;
+    request++; // Ignore an older status poll even if it resolves after this claim.
+    btn.disabled = true;
+    btn.textContent = "กำลังรับ…";
+    try {
+      const result = !scope ? await GameAPI.dailyClaimLogin()
+        : key ? await GameAPI[CLAIM_MISSION_FN[scope]](key)
+        : await GameAPI[CLAIM_BONUS_FN[scope]]();
+      if (!result?.ok) {
+        uiAlert(result?.error || "รับรางวัลไม่สำเร็จ ลองใหม่อีกครั้ง");
+        return;
+      }
+      if (!scope) {
+        entry.claimedToday = true;
+        entry.streak = result.streak;
+        entry.totalClaims = Number(entry.totalClaims || 0) + 1;
+        entry.nextReward = result.reward;
+      } else {
+        entry.claimed = true;
+        status.bonus.available = status.missions.every(m => m.claimed);
+      }
+      refreshBadgeFromStatus();
+      if (activeTab === (scope || "login")) renderBody();
+      GameUpdates.reward(result, result.reward || entry.reward, row.isConnected ? row.querySelector(".daily-fab-claimed-label") : null);
+    } finally {
+      claiming = false;
+      if (btn.isConnected) {
+        btn.disabled = false;
+        btn.textContent = original;
+      }
     }
   }
 
   async function refreshStatus() {
+    if (claiming) return;
+    const id = ++request;
     const ball = document.getElementById("dailyFabBall");
     if (!window.GameAPI || !GameAPI.isLoggedIn || !GameAPI.isLoggedIn()) {
       lastStatus = { daily: null, weekly: null, monthly: null };
@@ -584,6 +566,7 @@
       GameAPI.weeklyStatus(),
       GameAPI.monthlyStatus(),
     ]);
+    if (id !== request) return;
     lastStatus = { daily, weekly, monthly };
     refreshBadgeFromStatus();
     if (document.getElementById("dailyFabOverlay")?.classList.contains("open")) renderBody();

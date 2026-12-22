@@ -151,27 +151,42 @@ const panels = [
   '.result', '#combat-log',
 ].join(',');
 const grids = '#app .collection, #app .banners';
+// Effects, balance changes and activity in one sheet must never re-page
+// another sheet or collection behind it.
+const containers = grids + ',' + panels;
+const changed = new Set();
+let scheduled = false, all = false;
 function layout() {
   scheduled = false;
-  document.querySelectorAll(grids).forEach(gridPages);
-  document.querySelectorAll(panels).forEach((panel) => {
-    if (panel.offsetHeight) flowPages(panel);
+  for (const panel of all ? document.querySelectorAll(containers) : changed) {
+    if (!panel.isConnected) continue;
+    if (panel.matches(grids)) gridPages(panel);
+    else if (panel.offsetHeight) flowPages(panel);
     else if (pagers.has(panel)) pagers.get(panel).nav.hidden = true;
-  });
+  }
+  changed.clear();
+  all = false;
 }
-let scheduled = false;
-function schedule() {
+function schedule(full = true) {
+  all ||= full;
   if (scheduled) return;
   scheduled = true;
   requestAnimationFrame(layout);
 }
 new MutationObserver((changes) => {
-  for (const { target, type } of changes) {
-    if (target.closest('.pager, #clock, #round, #damage, #field, #notice')) continue;
-    if (type === 'attributes' && !target.matches('.acctp-overlay,.daily-fab-overlay,.mail-fab-overlay,.helper-picker-overlay,#social *,.mail-fab-list,.mail-fab-detail')) continue;
-    schedule();
-    return;
+  if (all) return;
+  for (const { target, type, addedNodes } of changes) {
+    if (target.closest('.pager, #clock, #round, #damage, #field, #notice, .ui-popup-overlay, .battle-fx, #balance')) continue;
+    if (type === 'attributes' && !target.matches('.acctp-overlay,.daily-fab-overlay,.mail-fab-overlay,.helper-picker-overlay,#social *, .mail-fab-list,.mail-fab-detail')) continue;
+    const panel = target.closest(containers);
+    if (panel) changed.add(panel);
+    for (const node of type === 'attributes' ? [target] : addedNodes) {
+      if (node.nodeType !== Node.ELEMENT_NODE) continue;
+      if (node.matches(containers)) changed.add(node);
+      node.querySelectorAll(containers).forEach(el => changed.add(el));
+    }
   }
+  if (changed.size) schedule(false);
 }).observe(document.documentElement, {
   childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'],
 });

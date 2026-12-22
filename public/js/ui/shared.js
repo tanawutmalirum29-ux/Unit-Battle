@@ -73,7 +73,7 @@ export const stats = (c) => {
     <span title="โจมตี">${icon('sword')}${fmt(s.atk)}</span><span title="ป้องกัน">${icon('shield')}${fmt(s.def)}</span></div>`;
 };
 export function card(c, action, id, tag = '', sub = '') {
-  return `<button class="unit ${c.rarity || 'monster'}" data-do="${action}" data-id="${esc(id)}">
+  return `<button data-entry="${esc(id)}" class="unit ${c.rarity || 'monster'}" data-do="${action}" data-id="${esc(id)}">
     <span class="image">${portrait(c)}${tag}
       ${c.level ? `<span class="level">Lv.${esc(c.level)}</span>${stars(c)}` : ''}
     </span><strong>${esc(c.name)}</strong>${sub}</button>`;
@@ -150,9 +150,11 @@ export function sync(data) {
     if (fresh) state.teamSets[0].indexes = state.deck.slice(0, 4).map((c) => c.id);
     saveTeamDecks(state.teamSets);
   }
-  localStorage.setItem('deckgame_money', String(state.money));
-  localStorage.setItem('equipBag', JSON.stringify(state.equip_bag));
-  if ($('#balance')) $('#balance').textContent = fmt(state.money);
+  if (data.money != null) {
+    localStorage.setItem('deckgame_money', String(state.money));
+    GameUpdates.balance(fmt(state.money));
+  }
+  if (data.equipBag || data.equip_bag) localStorage.setItem('equipBag', JSON.stringify(state.equip_bag));
 }
 export async function transact(task) {
   if (!guard() || state.pending) return;
@@ -194,6 +196,10 @@ export function closeModal() {
 }
 let formerFocus;
 export function modal(title, html, wide = false) {
+  if ($('#shade .dialog')?.getAttribute('aria-label') === title) {
+    GameUpdates.patch($('#shade .scroll'), html);
+    return;
+  }
   if (!$('#shade')) {
     formerFocus = document.activeElement;
     document.documentElement.insertAdjacentHTML('beforeend', '<div id="shade"></div>');
@@ -217,7 +223,7 @@ export function details(unit, extra = '') {
     ${stats(unit)}</div></div><div class="ability">${icon('wand')} ${esc(unit.skill || 'ไม่มีสกิล')}</div>${extra}`;
 }
 export function teamSelector() {
-  return `<select aria-label="เลือกทีม" id="teams">${state.teamSets.map((d, i) => `<option value="${i}" ${i === state.slot ? 'selected' : ''}>${esc(d.name)}</option>`).join('')}</select>`;
+  return gameChoice('teams', 'เลือกทีม', state.teamSets.map((d, i) => [i, d.name, d.indexes.length + '/4']), state.slot);
 }
 export function picker(title, rows, selected) {
   return `<div class="tabs" aria-label="${title}">${rows

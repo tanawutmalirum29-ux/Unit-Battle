@@ -268,7 +268,7 @@
     const msg = hasUnclaimedReward
       ? "จดหมายนี้ยังมีของรางวัลที่ยังไม่ได้รับ ลบทิ้งจะเสียของรางวัลนี้ไปถาวร ยืนยันลบหรือไม่?"
       : "ลบจดหมายฉบับนี้หรือไม่?";
-    const ok = window.uiConfirm ? await uiConfirm(msg) : window.confirm(msg);
+    const ok = await uiConfirm(msg);
     if (!ok) return;
 
     const result = await GameAPI.deleteMail(mail.id);
@@ -277,9 +277,11 @@
       refreshBadge();
     } else {
       const errMsg = result?.error || "ลบจดหมายไม่สำเร็จ ลองใหม่อีกครั้ง";
-      if (window.uiAlert) uiAlert(errMsg); else alert(errMsg);
+      uiAlert(errMsg);
     }
   }
+
+  const claimedActions = `<span class="mail-fab-claimed-label"><span class=gicon-check></span> รับแล้ว</span><button type="button" class="mail-fab-del" id="mailFabClaimedDelBtn" aria-label="ลบจดหมาย" title="ลบจดหมาย"><span class=gicon-trash></span></button>`;
 
   async function openDetail(mailId) {
     document.getElementById("mailFabListView").style.display = "none";
@@ -303,7 +305,7 @@
           <span>${parts.join(" · ")}</span>
           <div class="mail-fab-reward-actions">
             ${mail.claimed
-              ? `<span class="mail-fab-claimed-label"><span class=gicon-check></span> รับแล้ว</span><button type="button" class="mail-fab-del" id="mailFabClaimedDelBtn" aria-label="ลบจดหมาย" title="ลบจดหมาย"><span class=gicon-trash></span></button>`
+              ? claimedActions
               : `<button type="button" class="mail-fab-claim-btn" id="mailFabClaimBtn">รับไอเทม</button>`}
           </div>
         </div>`;
@@ -330,21 +332,25 @@
         claimBtn.textContent = "กำลังรับ…";
         const result = await GameAPI.claimMail(mailId);
         if (result?.ok) {
-          openDetail(mailId); // re-render with "รับแล้ว" + ปุ่มลบ
-          window.dispatchEvent(new Event("inventory-changed"));
-          if (typeof renderAccountPage === "function") renderAccountPage(); // อัปเดตเงิน/กระเป๋าบนหน้าบัญชีถ้ามี
+          const actions = claimBtn.parentElement;
+          if (claimBtn.isConnected) {
+            actions.innerHTML = claimedActions;
+            actions.querySelector("#mailFabClaimedDelBtn").onclick = deleteClaimed;
+          }
+          GameUpdates.reward(result, mail.reward, actions);
         } else {
           const errMsg = result?.error || "รับไอเทมไม่สำเร็จ ลองใหม่อีกครั้ง";
-          if (window.uiAlert) uiAlert(errMsg); else alert(errMsg);
+          uiAlert(errMsg);
           claimBtn.disabled = false;
           claimBtn.textContent = "รับไอเทม";
         }
       });
     }
 
+    const deleteClaimed = () => confirmAndDelete({ id: mailId, hasReward: true, claimed: true }, openList);
     const claimedDelBtn = document.getElementById("mailFabClaimedDelBtn");
     if (claimedDelBtn) {
-      claimedDelBtn.addEventListener("click", () => confirmAndDelete({ id: mailId, hasReward: true, claimed: true }, () => openList()));
+      claimedDelBtn.addEventListener("click", deleteClaimed);
     }
     const plainDelBtn = document.getElementById("mailFabPlainDelBtn");
     if (plainDelBtn) {

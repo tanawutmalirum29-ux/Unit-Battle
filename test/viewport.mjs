@@ -53,6 +53,10 @@ test('player screens fit, reject scroll and pinch, and page through long lists',
   const page = await browser.newPage({ isMobile: true, hasTouch: true, serviceWorkers: 'block' });
   page.setDefaultTimeout(10000);
   const errors = [];
+  page.on('dialog', async (dialog) => {
+    errors.push('native ' + dialog.type());
+    await dialog.dismiss();
+  });
   page.on('pageerror', e => errors.push(e.message));
   await page.goto(worker.root);
   await page.waitForSelector('.preparation');
@@ -140,11 +144,77 @@ test('player screens fit, reject scroll and pinch, and page through long lists',
     await checkScreen(page);
   });
 
+  await t.test('CSS choices, confirmation and prompt keep team controls mounted', async () => {
+    await page.goto(worker.root + '/pages/deck.html');
+    await page.waitForSelector('#teams');
+    assert.equal(await page.locator('select').count(), 0);
+    const team = await page.locator('#teams').elementHandle();
+    await team.tap();
+    await page.waitForSelector('.ui-popup-choice .choice-option[aria-pressed=true]');
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => document.querySelector('#teams').value === '1');
+    assert.equal(await team.evaluate(el => el.isConnected), true);
+    await team.tap();
+    await page.locator('.choice-option').first().tap();
+    await page.locator('#role').tap();
+    for (const size of sizes) {
+      await frame(page, size);
+      await checkScreen(page);
+    }
+    await page.keyboard.press('End');
+    await page.keyboard.press('Enter');
+    assert.equal(await page.locator('#role').getAttribute('value'), 'Summoner');
+    await page.locator('[data-do=clear]').tap();
+    await page.waitForSelector('.ui-popup-confirm');
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('.member').count(), 4);
+    await page.locator('[data-do=rename]').tap();
+    await page.locator('.ui-popup-input').fill('กองหน้า');
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => document.querySelector('#teams').textContent === 'กองหน้า');
+    assert.equal(await team.evaluate(el => el.isConnected), true);
+  });
+
+  await t.test('claim updates the label and balance without refetching or losing the catalog page', async () => {
+    await frame(page, [944, 545]);
+    await page.goto(worker.root + '/pages/codex.html');
+    await page.locator('#collection + .pager button:last-child').tap();
+    const first = await page.locator('#collection .unit:visible').first().elementHandle();
+    const balance = await page.locator('#balance').elementHandle();
+    const before = await balance.innerText();
+    await page.locator('[data-do=quests]').tap();
+    await page.waitForSelector('#dailyFabLoginClaimBtn');
+    const streak = await page.locator('.daily-fab-streak-row').elementHandle();
+    const loads = [];
+    const record = req => {
+      if (/\/api\/(economy|daily)\//.test(req.url())) loads.push(new URL(req.url()).pathname);
+    };
+    page.on('request', record);
+    const [res] = await Promise.all([
+      page.waitForResponse(r => r.url().endsWith('/daily/login/claim')),
+      page.locator('#dailyFabLoginClaimBtn').tap(),
+    ]);
+    const result = await res.json();
+    await page.waitForSelector('.daily-fab-claimed-label');
+    await frame(page, [944, 545]);
+    page.off('request', record);
+    assert.equal(await balance.innerText(), Number(result.money).toLocaleString('en-US'));
+    assert.notEqual(await balance.innerText(), before);
+    assert.deepEqual(loads, ['/api/daily/login/claim']);
+    assert.equal(await streak.evaluate(el => el.isConnected), true);
+    await page.locator('#dailyFabCloseBtn').tap();
+    assert.equal(await first.evaluate(el => el === document.querySelector('#collection .unit:not([data-off-page])')), true);
+    await checkScreen(page);
+  });
+
   await t.test('both teams and battle results', async () => {
     await page.goto(worker.root);
     await page.waitForSelector('.preparation');
+    const reply = page.waitForResponse(r => r.url().endsWith('/turn'));
     await page.locator('[data-do="fight"]').tap();
     await page.waitForSelector('#field .rival .combatant');
+    const firstBar = await page.locator('#field .health i').first().elementHandle();
     for (const size of sizes) {
       await frame(page, size);
       await checkScreen(page);
@@ -152,7 +222,15 @@ test('player screens fit, reject scroll and pinch, and page through long lists',
       const b = await page.locator('#field .rival').boundingBox();
       assert.ok(a.x + a.width <= b.x && Math.abs(a.width - b.width) < 2);
     }
-    await page.locator('[data-do=speed][data-id="4"]').tap();
+    const turn = await (await reply).json();
+    assert.ok(turn.actions.some(a => a.targetId && Number.isFinite(a.hp)));
+    await page.waitForSelector('.battle-fx .fx-number');
+    for (const speed of [2, 3, 4]) {
+      await page.locator(`[data-do=speed][data-id="${speed}"]`).tap();
+      assert.equal(await page.locator('.speed .gold').getAttribute('data-id'), String(speed));
+    }
+    await page.waitForFunction(() => document.getElementById('round')?.textContent === 'เทิร์น 2');
+    assert.equal(await firstBar.evaluate(el => el.isConnected), true);
     await page.waitForSelector('.result .end-actions', { timeout: 45000 });
     await checkScreen(page);
   });

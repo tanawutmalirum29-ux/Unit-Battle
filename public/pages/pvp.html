@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="../css/skills.css" />
   <link rel="stylesheet" href="../css/theme.css" />
   <link rel="stylesheet" href="../css/icons.css" />
+  <script src="/js/core/updates.js"></script>
   <script src="../js/core/ui-popup.js"></script>
   <style>
     .pvp-tabs{ display:flex; gap:6px; overflow-x:auto; padding-bottom:2px; margin-bottom:12px; }
@@ -113,6 +114,7 @@
   </style>
   <link rel="stylesheet" href="/css/realm.css">
  <link rel="stylesheet" href="/css/viewport.css" />
+ <link rel="stylesheet" href="/css/interactions.css" />
   <script src="/js/data/portraits.js"></script>
 </head>
 <body class="social-page" data-page="pvp">
@@ -336,20 +338,37 @@
     return economyDeck;
   }
 
-  function renderPickGrid(container, deck, selectedIds, onToggle) {
-    container.innerHTML = "";
-    deck.forEach((card) => {
-      const div = document.createElement("div");
-      const orderIdx = selectedIds.indexOf(card.id);
-      div.className = "pick-card " + rarityClass(card) + (orderIdx >= 0 ? " selected" : "");
-      div.innerHTML = `
-        ${unitThumbnail(card)}<div class="pick-card-name">${card.name}</div>
+  function renderPickGrid(container, deck, selectedIds) {
+    GameUpdates.patch(container, deck.map(card => `
+      <button type="button" class="pick-card ${rarityClass(card)}" data-entry="${escapeHtml(card.id)}">
+        ${unitThumbnail(card)}<div class="pick-card-name">${escapeHtml(card.name)}</div>
         <div class="pick-card-stars">${starsText(card.stars)} Lv.${card.level || 1}</div>
-        ${orderIdx >= 0 ? `<div class="pick-order-badge">${orderIdx + 1}</div>` : ""}
-      `;
-      div.addEventListener("click", () => onToggle(card.id));
-      container.appendChild(div);
-    });
+      </button>`).join(""));
+    function updateOrders() {
+      for (const el of container.children) {
+        const index = selectedIds.indexOf(el.dataset.entry);
+        const badge = el.querySelector(".pick-order-badge");
+        if (el.getAttribute("aria-pressed") !== String(index >= 0)) el.setAttribute("aria-pressed", String(index >= 0));
+        el.classList.toggle("selected", index >= 0);
+        if (index < 0) badge?.remove();
+        else if (badge) {
+          if (badge.textContent !== String(index + 1)) badge.textContent = index + 1;
+        }
+        else el.insertAdjacentHTML("beforeend", `<span class="pick-order-badge">${index + 1}</span>`);
+      }
+    }
+    updateOrders();
+    container.onclick = (event) => {
+      const card = event.target.closest(".pick-card");
+      if (!card) return;
+      const id = card.dataset.entry;
+      const i = selectedIds.indexOf(id);
+      if (i >= 0) selectedIds.splice(i, 1);
+      else if (selectedIds.length < 4) selectedIds.push(id);
+      else return;
+      updateOrders();
+      GameUpdates.pulse(card);
+    };
   }
 
   // ---------------------------------------------------------------- defense tab
@@ -357,16 +376,7 @@
     const deck = await ensureDeckLoaded();
     const current = await GameAPI.pvpGetDefense();
     selectedDefenseIds = Array.isArray(current?.cardIds) ? [...current.cardIds] : [];
-    renderDefenseGrid(deck);
-  }
-
-  function renderDefenseGrid(deck) {
-    renderPickGrid(document.getElementById("defenseDeckGrid"), deck, selectedDefenseIds, (cardId) => {
-      const idx = selectedDefenseIds.indexOf(cardId);
-      if (idx >= 0) selectedDefenseIds.splice(idx, 1);
-      else if (selectedDefenseIds.length < 4) selectedDefenseIds.push(cardId);
-      renderDefenseGrid(deck);
-    });
+    renderPickGrid(document.getElementById("defenseDeckGrid"), deck, selectedDefenseIds);
   }
 
   document.getElementById("saveDefenseBtn").addEventListener("click", async (e) => {
@@ -421,16 +431,7 @@
     const deck = await ensureDeckLoaded();
     document.getElementById("attackStep1").style.display = "none";
     document.getElementById("attackStep2").style.display = "";
-    renderAttackGrid(deck);
-  }
-
-  function renderAttackGrid(deck) {
-    renderPickGrid(document.getElementById("attackDeckGrid"), deck, selectedAttackIds, (cardId) => {
-      const idx = selectedAttackIds.indexOf(cardId);
-      if (idx >= 0) selectedAttackIds.splice(idx, 1);
-      else if (selectedAttackIds.length < 4) selectedAttackIds.push(cardId);
-      renderAttackGrid(deck);
-    });
+    renderPickGrid(document.getElementById("attackDeckGrid"), deck, selectedAttackIds);
   }
 
   document.getElementById("cancelAttackBtn").addEventListener("click", resetAttackFlow);
@@ -443,7 +444,9 @@
     const r = await GameAPI.pvpAttack(currentOpponent.playerId, selectedAttackIds);
     btn.disabled = false; btn.innerHTML = "<span class=gicon-battle></span> โจมตี!";
     if (r?.error) { alert(r.error); return; }
+    window.dispatchEvent(new CustomEvent("inventory-changed", { detail: r }));
     showAttackResult(r);
+    GameUpdates.pulse(document.querySelector("#attackResultCard .rank-icon"));
     loadStatus();
   });
 
@@ -466,7 +469,7 @@
     const logEl = document.getElementById("attackResultLog");
     logEl.innerHTML = r.log.map((rnd) => `
       <div class="r-hdr">รอบที่ ${rnd.round}</div>
-      ${rnd.entries.map((e) => `<div>${e.msg}</div>`).join("")}
+      ${rnd.entries.map((e) => `<div>${escapeHtml(e.msg.replace(/<[^>]+>/g, ""))}</div>`).join("")}
     `).join("");
   }
 

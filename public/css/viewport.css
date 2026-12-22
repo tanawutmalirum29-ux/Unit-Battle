@@ -71,7 +71,7 @@ body.fighting { --foot: 0px; }
 .payout .row { margin-top: clamp(4px, 1dvh, 10px); gap: 6px; }
 .payout .amount { padding: 3px 7px; }
 #app .scout p { margin-block: 0; }
-#app .scout select { width: 100%; }
+#app .scout .game-choice { width: 100%; }
 #app .modes, .tabs { gap: min(1.5vw, 12px); }
 #app .scene p { margin-block: 6px; }
 @media (max-width: 930px) {
@@ -123,7 +123,7 @@ body.fighting { --foot: 0px; }
   #app .btn.start .pix { width: 27px; height: 27px; }
   #app .box h2, #app .box h3 { font-size: 16px; gap: 5px; }
   #app .box h2 .pix, #app .box h3 .pix { width: 23px; height: 23px; }
-  #app .party .line .btn.edit, #app .party select { min-height: 30px; height: 30px; }
+  #app .party .line .btn.edit, #app .party .game-choice { min-height: 30px; height: 30px; }
   #app .squad .unit strong { margin-top: 4px; }
   #app .squad .unit .image, #app .squad .vacant { max-height: 16dvh; }
   #app .scout .enemies button { max-height: 10dvh; }
@@ -195,7 +195,7 @@ body.fighting { --foot: 0px; }
   .squad .unit strong { font-size: 12px; }
   #app .squad .role { font-size: 11px; }
   #app .squad :is(.level,.stars) { font-size: 11px; bottom: 2px; }
-  #app .party select { min-width: 62px; max-width: 96px; padding: 1px 4px; font-size: 12px; }
+  #app .party .game-choice { min-width: 62px; max-width: 96px; padding: 1px 4px; font-size: 12px; }
   #app .party .line .btn.edit { padding: 3px 8px; font-size: 12px; }
   #app .party .row, #app .party .line { gap: 4px; }
   #app .box h2, #app .box h3 { font-size: 14px; }
@@ -210,7 +210,7 @@ body.fighting { --foot: 0px; }
   .scout .stats, .scout p { grid-column: 1/-1; }
   #app .scout .stats, #app .scout p { font-size: 12px; line-height: 1.2; }
   #app .scout:has(.stats) .stats { grid-column: 2; flex-wrap: wrap; gap: 3px; }
-  #app .scout select { height: 26px; }
+  #app .scout .game-choice { height: 26px; }
   .tabs, #app .modes { gap: 4px; }
   #app .modes > * { flex-direction: column; min-height: 44px; font-size: clamp(10px, 1.4vw, 14px); gap: 1px; }
   #app .modes > .on:before, #app .modes > .on:after { display: none; }
@@ -341,7 +341,7 @@ html [data-off-page], html .pager[hidden] { display: none !important; }
   :is(#app,#shade,html) .pager button { height: 28px; }
   #app .box > p, #app .quick p { font-size: 12px; line-height: 1.3; }
   #app .filters { margin-block: 6px; gap: 5px; }
-  #app .filters :is(input, select) { height: 32px; padding-inline: 7px; }
+  #app .filters :is(input, .game-choice) { height: 32px; padding-inline: 7px; }
   #app .banners { --min-row: 52; margin-top: 6px; gap: 5px; }
   #app .banners button { padding-block: 3px; }
   #app .banners button div { gap: 0; }
@@ -388,7 +388,7 @@ html [data-off-page], html .pager[hidden] { display: none !important; }
   #app .banners { grid-template-columns: 1fr; }
   #app .filters { margin-block: 5px; }
   #app .filters > input { height: 32px; }
-  #app .filters > select { height: 30px; }
+  #app .filters > .game-choice { height: 30px; }
   #app .tabs [data-do='catalog'] { min-height: 36px; }
   #app .heading { margin: 0; }
   #app .shelf .unit .amount { font-size: 12px; }
@@ -405,7 +405,7 @@ html [data-off-page], html .pager[hidden] { display: none !important; }
   #app .scene.summon h1 { font-size: 19px; }
   #app .manage + .box .filters { grid-template-columns: 1.35fr repeat(3, 1fr); gap: 3px; }
   #app .manage + .box .filters > * { grid-column: auto; height: 28px; }
-  #app .manage + .box .filters select { font-size: 11px !important; padding-inline: 0 !important; }
+  #app .manage + .box .filters .game-choice { font-size: 11px !important; padding-inline: 0 !important; }
 }
 @media (min-width: 540px) and (max-height: 510px),
        (min-width: 721px) and (max-width: 930px) and (max-height: 585px) {
@@ -425,7 +425,7 @@ html [data-off-page], html .pager[hidden] { display: none !important; }
   #app .manage + .box p { display: none; }
   #app .manage + .box .filters { display: grid; grid-template-columns: 1.3fr repeat(3,1fr); gap: 3px; }
   #app .manage + .box .filters > * { grid-column: auto; min-width: 0; height: 27px; }
-  #app .manage + .box .filters select { font-size: 11px !important; padding-inline: 0 !important; }
+  #app .manage + .box .filters .game-choice { font-size: 11px !important; padding-inline: 0 !important; }
   #app .heading { display: none; }
   #app:has(.heading) { grid-template-rows: auto minmax(0,1fr); }
   #app:has(.bazaar) { grid-template-rows: auto minmax(0, 1fr); }
@@ -686,7 +686,7 @@ body.fighting #app {
   #app .manage .squad .unit .image, #app .manage .squad .vacant { max-height: 15dvh; }
   #app .manage .squad { margin-top: 3px; }
   #app .manage .shift button { min-height: 22px; height: 22px; }
-  #app .manage .party .line select { min-height: 24px; height: 24px; }
+  #app .manage .party .line .game-choice { min-height: 24px; height: 24px; }
   #app .manage { gap: 4px; }
   #app .manage .quick { grid-template-columns: 1fr 1fr 1.35fr 1.35fr; }
   #app .manage .quick .btn { font-size: clamp(10px,1.65vw,12px); white-space: nowrap; }

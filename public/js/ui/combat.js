@@ -17,25 +17,24 @@ import {
   toast,
 } from './shared.js';
 
-const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+import { delay, playAction, statuses } from './effects.js';
 let speed = Math.min(4, Math.max(1, Number(localStorage.getItem('speedMul')) || 1));
-const motion = matchMedia('(prefers-reduced-motion: reduce)');
 function squad(list) {
   return list
     .map((u) => {
       const hp = Math.max(0, u.hp);
-      const fx = (u.statusEffects || []).map((x) => esc(x.type)).join(' · ');
-      return `<div class="combatant ${hp === 0 ? 'out' : ''}" data-unit="${esc(u.instanceId)}">
+      const fx = (u.statusEffects || []).map((x) => esc(statuses[x.type] || x.type)).join(' · ');
+      return `<div class="combatant ${hp === 0 ? 'out' : ''}" data-unit="${esc(u.instanceId)}" data-entry="${esc(u.instanceId)}" data-role="${esc(u.class)}" data-max="${u.maxHp}">
       ${portrait(u)}<div><b>${esc(u.name)}</b><div class="health"><i style="width:${Math.min(100, (hp * 100) / u.maxHp)}%"></i></div>
-      <span>${fmt(hp)} / ${fmt(u.maxHp)}</span><small>${esc(u.skill)} ${u.cooldown > 0 ? ' · ' + u.cooldown : ''}</small>
+      <span class="hp">${fmt(hp)} / ${fmt(u.maxHp)}</span><small>${esc(u.skill)} ${u.cooldown > 0 ? ' · ' + u.cooldown : ''}</small>
       ${fx ? `<small class="effect">${fx}</small>` : ''}</div></div>`;
     })
     .join('');
 }
 function board(f, reply) {
   const area = $('#field');
-  area.innerHTML = `<div class="ally"><h2>${icon('shield')} ทีมของฉัน</h2>${squad(reply.playerTeam)}</div>
-    <strong class="vs">VS</strong><div class="rival"><h2>${icon('dragon')} ศัตรู</h2>${squad(reply.enemyTeam)}</div>`;
+  GameUpdates.patch(area, `<div class="ally"><h2>${icon('shield')} ทีมของฉัน</h2>${squad(reply.playerTeam)}</div>
+    <strong class="vs">VS</strong><div class="rival"><h2>${icon('dragon')} ศัตรู</h2>${squad(reply.enemyTeam)}</div>`);
   $('#round').textContent = `เทิร์น ${reply.round || 1}`;
   if (s.mode === 'boss' || s.mode === 'guildboss')
     $('#damage').textContent = 'ดาเมจ ' + fmt(reply.bossDamageDealt);
@@ -54,42 +53,49 @@ function arena(f, reply) {
     <div class="row speed">${[1, 2, 3, 4].map((n) => `<button class="btn ${n === speed ? 'gold' : ''}" data-do="speed" data-id="${n}">×${n}</button>`).join('')}</div>
     <button class="btn danger" data-do="retreat">ถอนตัว</button></div>
     <section class="field ${s.mode === 'normal' ? 'valley' : s.mode === 'inf' ? 'tower' : 'boss'}" id="field"></section>
-    <section class="box history"><h3>บันทึกการต่อสู้</h3><div id="combat-log" role="log"></div></section>`;
+    <div class="battle-fx" aria-hidden="true"></div>
+    <section class="box history"><h3>บันทึกการต่อสู้ <span id="battle-call"></span></h3><div id="combat-log" role="log"></div></section>`;
   board(f, reply);
 }
 async function replay(f, reply) {
   const log = $('#combat-log');
   const nodes = new Map($$('[data-unit]').map((n) => [n.dataset.unit, n]));
-  for (const item of reply.log || []) {
-    const line = document.createElement('div');
-    line.className = item.side === 'player' ? 'good' : item.side === 'enemy' ? 'bad' : '';
-    line.textContent = item.msg.replace(/<[^>]+>/g, '');
-    log.prepend(line);
+  const layer = $('.battle-fx');
+  const entries = reply.log || [];
+  let shown = 0;
+  function reveal(end) {
+    while (shown < end) {
+      const item = entries[shown++];
+      const line = document.createElement('div');
+      line.className = item.side === 'player' ? 'good' : item.side === 'enemy' ? 'bad' : '';
+      line.textContent = item.msg.replace(/<[^>]+>/g, '');
+      log.prepend(line);
+    }
+    while (log.children.length > 120) log.lastChild.remove();
   }
-  while (log.children.length > 120) log.lastChild.remove();
-  for (const event of reply.events || []) {
+  const actions = reply.actions || (reply.events || []).map(e => ({ ...e, type: 'hit', value: e.dmg }));
+  for (let i = 0; i < actions.length; i++) {
+    while (f.paused) await delay(60);
     if (s.fight !== f || f.stopping) return;
-    const a = nodes.get(event.attackerId),
-      b = nodes.get(event.targetId);
-    const duration = 345 / speed;
-    if (!motion.matches && a) {
-      const dx = event.attackerIsEnemy ? -14 : 14;
-      a.animate(
-        [{ transform: 'none' }, { transform: `translateX(${dx}px)` }, { transform: 'none' }],
-        duration,
-      );
+    const action = actions[i];
+    const group = [action];
+    // Area skills land together. Repeated hits on one target stay separate.
+    if (action.skill) {
+      while (i + 1 < actions.length) {
+        const next = actions[i + 1];
+        if (next.skill !== action.skill || next.attackerId !== action.attackerId ||
+            next.type !== action.type || group.some(e => e.targetId === next.targetId)) break;
+        group.push(next);
+        i++;
+      }
     }
-    if (b) {
-      if (!motion.matches) b.animate([{ filter: 'brightness(2)' }, { filter: 'none' }], duration);
-      const amount = document.createElement('strong');
-      amount.className = 'damage';
-      amount.textContent = '−' + fmt(event.dmg);
-      b.append(amount);
-      setTimeout(() => amount.remove(), 550);
-    }
-    await delay(duration);
+    const cursor = group.at(-1).logIndex;
+    await playAction(layer, nodes, group, speed, () => {
+      reveal(Math.min(entries.length, Math.max(shown + 1, cursor || 0)));
+    });
   }
-  await delay(360 / speed);
+  reveal(entries.length);
+  await delay(400 / speed);
 }
 function addRewards(f, r) {
   if (!r) return;
@@ -107,7 +113,7 @@ function finish(f, outcome) {
     next = won && s.mode === 'normal' && s.stage < Object.keys(STAGES).length;
   const caption = won ? 'ชัยชนะ!' : outcome === 'stop' ? 'ถอนตัวแล้ว' : 'พ่ายแพ้';
   const rows = Object.values(f.damage).sort((a, b) => b.dealt - a.dealt);
-  app.innerHTML = `<section class="box result">
+  app.innerHTML = `<section class="box result ${won ? 'won' : ''}">
     ${icon(won ? 'trophy' : 'helmet')}<small>${title(f)}</small><h1>${caption}</h1>
     <div class="row">${f.money ? coin(f.money) : ''}${drops(f.drops)}
       ${s.mode === 'guildboss' ? 'ดาเมจที่ทำได้ ' + fmt(f.guildDamage) + (f.guildLevel ? ' · กิลด์เลเวล ' + f.guildLevel : '') : ''}</div>
@@ -207,7 +213,7 @@ export async function combatAction(cmd, id) {
     speed = +id;
     localStorage.setItem('speedMul', String(speed));
     $$('.speed button').forEach((b) => b.classList.toggle('gold', b.dataset.id === id));
-  } else if (cmd === 'retreat' && s.fight) {
+  } else if (cmd === 'retreat' && s.fight && !s.fight.paused) {
     const f = s.fight;
     f.paused = true;
     f.stopping = await uiConfirm('ถอนตัวจากการต่อสู้? รางวัลที่รับมาแล้วจะยังอยู่', { okText: 'ถอนตัว' });
@@ -219,9 +225,3 @@ export async function combatAction(cmd, id) {
     redraw();
   }
 }
-window.addEventListener('beforeunload', (event) => {
-  if (s.fight) {
-    event.preventDefault();
-    event.returnValue = '';
-  }
-});

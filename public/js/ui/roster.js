@@ -78,25 +78,17 @@ function filtered(list) {
   if (sort === 'power') output.sort((a, b) => (hasGear ? b.base - a.base : power(b) - power(a)));
   return output;
 }
-function options(entries, current) {
-  return entries
-    .map(([v, label]) => `<option value="${v}" ${v === current ? 'selected' : ''}>${label}</option>`)
-    .join('');
-}
 function filters() {
   const items = source === 'gear';
   const typeText = items ? 'ประเภท' : 'อาชีพ';
   return `<div class="filters"><input type="search" id="find" value="${esc(search)}" aria-label="ค้นหา" placeholder="${items ? 'ค้นหาชื่อ ประเภท หรือค่าสถานะ' : 'ค้นหาชื่อ อาชีพ หรือสกิล'}">
-   ${source === 'foes' ? '' : `<select id="rarity" aria-label="ระดับ">${options([['', 'ทุกระดับ'], ...rarities.map((r) => [r, r])], rarity)}</select>`}
-   <select id="role" aria-label="${typeText}">${options([['', 'ทุก' + typeText], ...Object.entries(items ? itemTypes : roles)], role)}</select>
-   <select id="sort" aria-label="เรียงลำดับ">${options(
-     [
-       ['default', 'ลำดับเดิม'],
-       ['power', items ? 'โบนัสสูงสุด' : 'พลังสูงสุด'],
-       ['rarity', 'หายากที่สุด'],
-     ],
-     sort,
-   )}</select>
+   ${source === 'foes' ? '' : gameChoice('rarity', 'ระดับ', [['', 'ทุกระดับ'], ...rarities.map(r => [r, r])], rarity)}
+   ${gameChoice('role', typeText, [['', 'ทุก' + typeText], ...Object.entries(items ? itemTypes : roles)], role)}
+   ${gameChoice('sort', 'เรียงลำดับ', [
+     ['default', 'ลำดับเดิม'],
+     ['power', items ? 'โบนัสสูงสุด' : 'พลังสูงสุด'],
+     ['rarity', 'หายากที่สุด'],
+   ], sort)}
    </div><div id="collection" class="collection"></div>`;
 }
 function grid() {
@@ -104,11 +96,11 @@ function grid() {
     list = catalog ? library[source] : s.deck;
   const selected = team().map((c) => c.id);
   const gearNames = new Set([...s.equip_bag, ...s.deck.flatMap((c) => c.equips || [])].map((i) => i.name));
-  $('#collection').innerHTML =
+  GameUpdates.patch($('#collection'),
     filtered(list)
       .map((c) => {
         if (source === 'gear') {
-          return `<button class="unit item-card ${c.rarity}" data-do="catalog-item" data-id="${list.indexOf(c)}">
+          return `<button data-entry="item-${list.indexOf(c)}" class="unit item-card ${c.rarity}" data-do="catalog-item" data-id="${list.indexOf(c)}">
         <span class="image">${equipmentIcon(c)}${gearNames.has(c.name) ? '<em>✓</em>' : ''}</span>
         <strong>${esc(c.name)}</strong><span class="rarity">${c.rarity}</span><small>${bonus(c)}</small></button>`;
         }
@@ -133,7 +125,7 @@ function grid() {
         );
       })
       .join('') ||
-    `<div class="empty">${!list.length ? `ยังไม่มีตัวละคร ${link('GACHA', 'อัญเชิญตัวละคร')}` : 'ไม่พบรายการที่ตรงกัน'}</div>`;
+    `<div class="empty">${!list.length ? `ยังไม่มีตัวละคร ${link('GACHA', 'อัญเชิญตัวละคร')}` : 'ไม่พบรายการที่ตรงกัน'}</div>`);
 }
 export function resetFilters() {
   search = rarity = role = '';
@@ -187,10 +179,23 @@ export function roster() {
     grid();
   };
 }
+export function refreshRoster() {
+  GameUpdates.patch($('#app .party'), party(s.page === 'deck'), true);
+  if ($('#collection')) {
+    grid();
+    const count = $('#app > section.box > .line h2 small');
+    if (count && count.textContent !== s.deck.length + ' ใบ') count.textContent = s.deck.length + ' ใบ';
+    const codex = $('#app .heading small');
+    if (codex) codex.textContent = `ฮีโร่ในคลัง ${heroes.filter(c => owned(c.name)).length} / ${heroes.length}`;
+    const bag = $('[data-do="gear-bag"]');
+    if (bag && bag.lastChild.nodeValue !== ' กระเป๋า · ' + s.equip_bag.length)
+      bag.lastChild.nodeValue = ' กระเป๋า · ' + s.equip_bag.length;
+  }
+}
 function save(ids) {
   s.teamSets[s.slot].indexes = ids;
   if (logged()) saveTeamDecks(s.teamSets);
-  redraw();
+  refreshRoster();
 }
 function suggest() {
   const pool = s.deck.filter((c) => s.mode !== 'inf' || !c.borrowed).sort((a, b) => power(b) - power(a));
@@ -435,10 +440,16 @@ export async function rosterAction(cmd, id) {
     default:
       return;
   }
+  const dialog = $('#shade .dialog');
   const reply = await transact(task);
   if (!reply) return;
-  redraw();
-  if (done) closeModal();
-  else inspect(c.id, section);
+  refreshRoster();
+  if (dialog?.isConnected) {
+    if (done) closeModal();
+    else {
+      inspect(c.id, section);
+      if (reply.success !== false) GameUpdates.pulse($('#shade .bio .portrait'));
+    }
+  }
   toast(done || (reply.success === false ? 'อัปเกรดไม่สำเร็จ' : 'สำเร็จ'));
 }
