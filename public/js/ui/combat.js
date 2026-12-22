@@ -56,7 +56,6 @@ function arena(f, reply) {
     <section class="field ${s.mode === 'normal' ? 'valley' : s.mode === 'inf' ? 'tower' : 'boss'}" id="field"></section>
     <section class="box history"><h3>บันทึกการต่อสู้</h3><div id="combat-log" role="log"></div></section>`;
   board(f, reply);
-  scrollTo(0, 0);
 }
 async function replay(f, reply) {
   const log = $('#combat-log');
@@ -65,10 +64,9 @@ async function replay(f, reply) {
     const line = document.createElement('div');
     line.className = item.side === 'player' ? 'good' : item.side === 'enemy' ? 'bad' : '';
     line.textContent = item.msg.replace(/<[^>]+>/g, '');
-    log.append(line);
+    log.prepend(line);
   }
-  while (log.children.length > 120) log.firstChild.remove();
-  log.scrollTop = log.scrollHeight;
+  while (log.children.length > 120) log.lastChild.remove();
   for (const event of reply.events || []) {
     if (s.fight !== f || f.stopping) return;
     const a = nodes.get(event.attackerId),
@@ -118,7 +116,6 @@ function finish(f, outcome) {
     <table><thead><tr><th>ตัวละคร</th><th>ทำดาเมจ</th><th>ได้รับ</th></tr></thead>
       <tbody>${rows.map((u) => `<tr><td class="${u.isEnemy ? 'bad' : 'good'}">${portrait(u)} ${esc(u.name)}</td><td>${fmt(u.dealt)}</td><td>${fmt(u.taken)}</td></tr>`).join('')}</tbody></table>
   </section>`;
-  scrollTo(0, 0);
   if (next) s.stage++;
   if (s.mode === 'guildboss') GameAPI.guildBossStatus().then((b) => (s.guild = b));
   if (s.mode === 'inf' && s.auto && outcome !== 'stop') {

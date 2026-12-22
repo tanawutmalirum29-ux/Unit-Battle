@@ -117,7 +117,6 @@
         <button id="authui-guest"><span class=gicon-gear></span> เล่นด้วยบัญชีชั่วคราว</button>
       </div>
     `;
-    // แปะใต้ <html> ไม่ใช่ <body> กันโดน UI scale (zoom ที่ <body>) ดันตำแหน่งเพี้ยน
     document.documentElement.appendChild(overlay);
 
     function dismiss() {
@@ -139,7 +138,7 @@
 
     const prevUsername = localStorage.getItem("username");
     if (prevUsername) usernameInput.value = prevUsername;
-    usernameInput.focus();
+    if (!matchMedia("(pointer: coarse)").matches) usernameInput.focus({ preventScroll: true });
 
     function setMode(next) {
       mode = next;

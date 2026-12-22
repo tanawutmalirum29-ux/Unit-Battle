@@ -7,7 +7,7 @@
 // หน้าบัญชีแบบป๊อปอัปแทนการเปลี่ยนหน้าจริง — หน้าบัญชีแบบเต็มหน้าเดิมเลิกใช้แล้ว
 //
 // สคริปต์นี้พึ่งพา (ต้องโหลดก่อนหน้านี้ในหน้า HTML): api.js, auth-ui.js, ui-popup.js
-// ส่วน bag.js เป็น optional (มีก็ใช้ ไม่มีก็ข้ามแถวกระเป๋าไปเฉยๆ)
+// shared.js เตรียม BAG_DISPLAY_ITEMS กับ itemIconHTML สำหรับแสดงไอเทมในบัญชี
 
 (function () {
   "use strict";
@@ -327,14 +327,6 @@
   position:absolute; left:50%; top:50%; height:auto;
   pointer-events:none; z-index:4; user-select:none;
 }
-.acct-settings-row{ margin-top:16px; }
-.acct-settings-row label{ display:block; font-size:13px; color:var(--muted); margin-bottom:8px; }
-.acct-settings-scale-control{ display:flex; align-items:center; gap:10px; }
-.acct-settings-scale-control button{ width:32px; height:32px; padding:0; font-size:16px; font-weight:800; border-radius:8px; flex:0 0 auto; }
-.acct-settings-scale-control input[type="range"]{ flex:1 1 auto; accent-color:var(--accent); }
-.acct-settings-scale-value{ text-align:center; margin-top:6px; font-weight:800; font-size:14px; color:var(--accent-2); }
-.acct-settings-hint{ font-size:11.5px; color:var(--muted); margin:12px 0 0; line-height:1.4; }
-.acct-settings-reset{ width:100%; margin-top:14px; background:rgba(255,255,255,.05); border:1px solid var(--border); font-size:13px; }
 .acctp-overlay .acctp-tabs{ display:flex; margin:10px 0 0; border-radius:8px; overflow:hidden; border:1px solid var(--border); flex-shrink:0; }
 .acctp-tab{ flex:1; padding:8px 0; font-size:13px; font-weight:700; text-align:center; background:transparent; border:none; color:var(--muted); cursor:pointer; transition:background .15s, color .15s; }
 .acctp-tab.active{ background:var(--accent); color:#fff; }
@@ -404,8 +396,6 @@
 
     const stack = document.createElement("div");
     stack.id = "gpbUtilityStack";
-    // แปะใต้ <html> ไม่ใช่ <body> เหตุผลเดียวกับ navFabBall เดิม — กัน ui-scale.js
-    // (zoom ที่ <body>) ดันตำแหน่งเพี้ยนไปจากที่ตาเห็นจริงบนจอ
     document.documentElement.appendChild(stack);
 
     const mailBall = document.getElementById("mailFabBall");
@@ -455,7 +445,6 @@
         <div class="acctp-header">
           <h3><span class=gicon-user></span> บัญชีของฉัน</h3>
           <div class="acctp-header-actions">
-            <button class="acctp-icon-btn" id="acctSettingsBtn" title="ตั้งค่า"><span class=gicon-gear></span></button>
             <button class="acctp-icon-btn" id="acctpCloseBtn" title="ปิด"><span class=gicon-close></span></button>
           </div>
         </div>
@@ -556,35 +545,7 @@
     `;
     document.body.appendChild(badgeOverlay);
 
-    // ══ POPUP ย่อย: ตั้งค่า (ขนาด UI) ══
-    const settingsOverlay = document.createElement("div");
-    settingsOverlay.id = "acctSettingsOverlay";
-    settingsOverlay.className = "acctp-overlay";
-    settingsOverlay.setAttribute("role", "dialog");
-    settingsOverlay.setAttribute("aria-modal", "true");
-    settingsOverlay.innerHTML = `
-      <div class="acctp-sheet">
-        <div class="acctp-handle"></div>
-        <div class="acctp-header">
-          <h3><span class=gicon-gear></span> ตั้งค่า</h3>
-          <button class="acctp-icon-btn" id="acctSettingsCloseBtn"><span class=gicon-close></span></button>
-        </div>
-        <div class="acctp-body">
-          <div class="acct-settings-row">
-            <label for="acctUiScaleRange">ขนาด UI ทั้งเกม (ฟอนต์ กริด ปุ่ม ฯลฯ)</label>
-            <div class="acct-settings-scale-control">
-              <button id="acctUiScaleDownBtn" type="button">−</button>
-              <input type="range" id="acctUiScaleRange" min="0.7" max="1.3" step="0.05" value="1" />
-              <button id="acctUiScaleUpBtn" type="button">+</button>
-            </div>
-            <div class="acct-settings-scale-value"><span id="acctUiScaleValue">100%</span></div>
-          </div>
-          <p class="acct-settings-hint">ปรับแล้วมีผลทันทีทุกหน้าในเกม — ตั้งไว้ที่เครื่อง/เบราว์เซอร์นี้เท่านั้น ไม่เกี่ยวกับข้อมูลบัญชี</p>
-          <button id="acctUiScaleResetBtn" class="acct-settings-reset" type="button">รีเซ็ตเป็นค่าเริ่มต้น (100%)</button>
-        </div>
-      </div>
-    `;
-    document.body.appendChild(settingsOverlay);
+
   }
 
   // ---------------------------------------------------------------- helpers เปิด/ปิดป๊อปอัป
@@ -962,51 +923,11 @@
     renderFrameGrid();
   }
 
-  // ---------------------------------------------------------------- ตั้งค่า (ขนาด UI)
-  function syncUiScaleControls() {
-    const scale = window.UIScale ? UIScale.get() : 1;
-    document.getElementById("acctUiScaleRange").value = scale;
-    document.getElementById("acctUiScaleValue").textContent = Math.round(scale * 100) + "%";
-  }
-  function applyUiScale(newScale) {
-    if (!window.UIScale) return;
-    const clamped = UIScale.set(newScale);
-    syncUiScaleControls();
-    return clamped;
-  }
-
   // ---------------------------------------------------------------- ผูกอีเวนต์ทั้งหมด
   function wireEvents() {
     document.getElementById("acctpCloseBtn").addEventListener("click", closeAccountPopup);
     document.getElementById("acctpOverlay").addEventListener("click", (e) => {
       if (e.target === e.currentTarget) closeAccountPopup();
-    });
-
-    document.getElementById("acctSettingsBtn").addEventListener("click", () => {
-      syncUiScaleControls();
-      openOverlay(document.getElementById("acctSettingsOverlay"));
-    });
-    document.getElementById("acctSettingsCloseBtn").addEventListener("click", () => {
-      closeOverlay(document.getElementById("acctSettingsOverlay"));
-    });
-    document.getElementById("acctSettingsOverlay").addEventListener("click", (e) => {
-      if (e.target === e.currentTarget) closeOverlay(e.currentTarget);
-    });
-    document.getElementById("acctUiScaleRange").addEventListener("input", (e) => {
-      applyUiScale(parseFloat(e.target.value));
-    });
-    document.getElementById("acctUiScaleDownBtn").addEventListener("click", () => {
-      if (!window.UIScale) return;
-      applyUiScale(UIScale.get() - UIScale.STEP);
-    });
-    document.getElementById("acctUiScaleUpBtn").addEventListener("click", () => {
-      if (!window.UIScale) return;
-      applyUiScale(UIScale.get() + UIScale.STEP);
-    });
-    document.getElementById("acctUiScaleResetBtn").addEventListener("click", () => {
-      if (!window.UIScale) return;
-      UIScale.reset();
-      syncUiScaleControls();
     });
 
     document.getElementById("acctPublicId").addEventListener("click", async () => {

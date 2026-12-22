@@ -150,7 +150,6 @@ function map(zoneNo = chapter(s.stage)) {
     }).join('')}</div>`,
     true,
   );
-  $('.stage-row.here')?.scrollIntoView({ block: 'nearest' });
 }
 export function adventureAction(cmd, id) {
   switch (cmd) {

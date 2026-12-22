@@ -4,13 +4,12 @@
 <head>
   <meta charset="utf-8" />
   <title>Unit Battle • สมรภูมิ PvP</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-visual" />
   <link rel="manifest" href="/manifest.json" />
   <meta name="theme-color" content="#101730" />
   <link rel="apple-touch-icon" href="/icons/icon-192.png" />
   <script src="../js/core/net-guard.js"></script>
-  <script src="../js/core/ui-scale.js"></script>
-<script src="../js/core/scroll-lock.js"></script>
+  <script src="/js/core/viewport.js"></script>
   <script src="../js/core/pwa-register.js" defer></script>
   <link rel="stylesheet" href="../css/game.css" />
   <link rel="stylesheet" href="../css/skills.css" />
@@ -113,6 +112,7 @@
     .ss-newseason{ margin-top:10px; font-size:12.5px; color:var(--accent-2); }
   </style>
   <link rel="stylesheet" href="/css/realm.css">
+ <link rel="stylesheet" href="/css/viewport.css" />
   <script src="/js/data/portraits.js"></script>
 </head>
 <body class="social-page" data-page="pvp">
@@ -393,6 +393,7 @@
     const list = document.getElementById("opponentsList");
     list.innerHTML = "กำลังค้นหา...";
     const data = await GameAPI.pvpOpponents();
+    if (!data) { list.textContent = "โหลดข้อมูลไม่สำเร็จ กรุณาลองอีกครั้ง"; return; }
     if (!data.seasonActive) { list.innerHTML = `<div class="empty-hint">ยังไม่มีซีซั่นที่เปิดใช้งาน</div>`; return; }
     if (data.frozen) { list.innerHTML = `<div class="empty-hint"><span class=gicon-warning></span> สมรภูมิปิดรับการโจมตีชั่วคราว กำลังเตรียมสรุปผลซีซั่น</div>`; return; }
     if (!data.opponents.length) { list.innerHTML = `<div class="empty-hint">ยังไม่พบคู่ต่อสู้ — ลองใหม่อีกครั้ง</div>`; return; }
@@ -476,6 +477,7 @@
     const list = document.getElementById("leaderboardList");
     list.innerHTML = "กำลังโหลด...";
     const data = await GameAPI.pvpLeaderboard(100);
+    if (!data) { list.textContent = "โหลดข้อมูลไม่สำเร็จ กรุณาลองอีกครั้ง"; return; }
     if (!data.seasonActive || !data.entries.length) { list.innerHTML = `<div class="empty-hint">ยังไม่มีข้อมูลลีดเดอร์บอร์ด</div>`; return; }
     list.innerHTML = "";
     data.entries.forEach((e) => {

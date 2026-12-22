@@ -3,10 +3,10 @@
 // แคชเฉพาะไฟล์หน้าตา (html/css/js/icons) เพื่อให้เปิดแอปได้เร็ว/ออฟไลน์ได้บางส่วน
 // ส่วน /api/* ปล่อยผ่านเน็ตเวิร์กเสมอ ห้ามแคชเด็ดขาด เพราะเป็นข้อมูลเกมสด (เงิน, กระเป๋า, ผลสุ่ม ฯลฯ)
 
-const CACHE_VERSION = "ub-shell-v7";
+const CACHE_VERSION = "ub-shell-v8";
 const APP_SHELL = [
-  "/pages/game.html", "/css/realm.css", "/js/ui/app.js", "/js/ui/shared.js",
-  "/img/art/valley.webp", "/manifest.json", "/icons/icon-192.png", "/icons/icon-512.png"
+  "/pages/game.html", "/css/realm.css", "/css/viewport.css", "/js/core/viewport.js", "/js/ui/pages.js", "/js/ui/app.js", "/js/ui/shared.js",
+  "/img/art/valley.webp", "/img/ui/memory.webp", "/manifest.json", "/icons/icon-192.png", "/icons/icon-512.png"
 ];
 
 self.addEventListener("install", (event) => {

@@ -4,13 +4,12 @@
 <head>
   <meta charset="utf-8" />
   <title>Unit Battle • กิลด์</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-visual" />
   <link rel="manifest" href="/manifest.json" />
   <meta name="theme-color" content="#101730" />
   <link rel="apple-touch-icon" href="/icons/icon-192.png" />
   <script src="../js/core/net-guard.js"></script>
-  <script src="../js/core/ui-scale.js"></script>
-<script src="../js/core/scroll-lock.js"></script>
+  <script src="/js/core/viewport.js"></script>
   <script src="../js/core/pwa-register.js" defer></script>
   <link rel="stylesheet" href="../css/game.css" />
   <link rel="stylesheet" href="../css/skills.css" />
@@ -107,6 +106,7 @@
     #guildLoggedOutMsg{ color:var(--muted); font-size:14px; }
   </style>
   <link rel="stylesheet" href="/css/realm.css">
+ <link rel="stylesheet" href="/css/viewport.css" />
   <script src="/js/data/portraits.js"></script>
 </head>
 <body class="social-page" data-page="guild">
@@ -382,7 +382,7 @@
     if (tab === "members") renderMembers();
     else if (tab === "requests") renderIncomingRequests();
     else if (tab === "ranks") renderRanks();
-    else if (tab === "chat") { renderChat(true); chatPollTimer = setInterval(() => renderChat(false), 4000); }
+    else if (tab === "chat") { renderChat(); chatPollTimer = setInterval(renderChat, 4000); }
     else if (tab === "shop") renderShop();
     else if (tab === "boss") renderBoss();
     else if (tab === "ranking") renderRanking();
@@ -848,7 +848,7 @@
   }
 
   // ================= แชท =================
-  async function renderChat(scrollToBottom) {
+  async function renderChat() {
     const box = document.getElementById("chatBox");
     const msgs = await GameAPI.guildChatFetch(lastChatId > 0 ? lastChatId : undefined);
     if (msgs.length === 0 && lastChatId > 0) return;
@@ -858,9 +858,8 @@
       const div = document.createElement("div");
       div.className = "chat-msg";
       div.innerHTML = `<span class="who">${escapeHtml(m.username)}:</span> ${escapeHtml(m.message)} <span class="when">${fmtDate(m.createdAt)}</span>`;
-      box.appendChild(div);
+      box.prepend(div);
     });
-    if (scrollToBottom || msgs.length > 0) box.scrollTop = box.scrollHeight;
   }
   async function sendChat() {
     const input = document.getElementById("chatInput");
@@ -875,8 +874,7 @@
       const div = document.createElement("div");
       div.className = "chat-msg";
       div.innerHTML = `<span class="who">${escapeHtml(r.message.username)}:</span> ${escapeHtml(r.message.message)} <span class="when">${fmtDate(r.message.createdAt)}</span>`;
-      box.appendChild(div);
-      box.scrollTop = box.scrollHeight;
+      box.prepend(div);
     }
   }
   document.getElementById("chatSendBtn").addEventListener("click", sendChat);

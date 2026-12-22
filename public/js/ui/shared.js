@@ -1,3 +1,4 @@
+import './pages.js';
 // UI primitives shared by the adventure, roster, marketplace and social pages.
 export const $ = (selector, parent = document) => parent.querySelector(selector);
 export const $$ = (selector, parent = document) => [...parent.querySelectorAll(selector)];
@@ -25,6 +26,7 @@ export const roles = {
   CC: 'ควบคุม',
   Summoner: 'ผู้อัญเชิญ',
 };
+const memories = rarities.slice(1);
 export const materials = {
   shardGray: 'ชาร์ดสีเทา',
   shardBlue: 'ชาร์ดสีฟ้า',
@@ -33,10 +35,23 @@ export const materials = {
   shardRed: 'ชาร์ดสีแดง',
   shardSky: 'ชาร์ดสวรรค์',
   pvpMedal: 'เหรียญสมรภูมิ',
-  ...Object.fromEntries(rarities.slice(1).map((r) => ['memory' + r, 'ความทรงจำ ' + r])),
+  ...Object.fromEntries(memories.map((r) => ['memory' + r, 'ความทรงจำ ' + r])),
 };
+// Mail, daily missions and the account panel share the same icons as the shop.
+function materialIcon(key) {
+  if (!Object.hasOwn(materials, key)) return '';
+  if (key.startsWith('memory'))
+    return `<span aria-hidden="true" class="pix memory-piece ${key}"></span>`;
+  return icon(key === 'pvpMedal' ? 'trophy' : 'shard');
+}
+window.itemIconHTML = (key) => Object.hasOwn(materials, key)
+  ? `<span class="reward-icon ${key}">${materialIcon(key)}</span>` : '';
+window.BAG_DISPLAY_ITEMS = Object.entries(materials)
+  .filter(([id]) => id !== 'pvpMedal')
+  .map(([id, label]) => ({ id, label }));
+
 export function resource(key, n) {
-  return `<span class="amount ${esc(key)}" title="${esc(materials[key] || key)}">${icon(key === 'pvpMedal' ? 'trophy' : key.startsWith('memory') ? 'crystal' : 'shard')}${fmt(n)}</span>`;
+  return `<span class="amount ${esc(key)}" title="${esc(materials[key] || key)}">${materialIcon(key)}${fmt(n)}</span>`;
 }
 export const drops = (obj) =>
   Object.entries(obj || {})
@@ -242,7 +257,7 @@ export function mountHeader() {
     if (!$('#shade') || $('.ui-popup-overlay.open')) return;
     if (e.key === 'Escape') closeModal();
     if (e.key === 'Tab') {
-      const nodes = $$('#shade :is(a,button,input,select):not(:disabled)');
+      const nodes = $$('#shade :is(a,button,input,select):not(:disabled)').filter((el) => el.offsetWidth);
       const first = nodes[0],
         last = nodes.at(-1);
       if (e.shiftKey && document.activeElement === first) {
@@ -297,8 +312,13 @@ export function headerAction(action, id) {
   else if (action === 'inventory')
     modal(
       'กระเป๋าของฉัน',
-      `<div class="line"><h3>เหรียญ</h3>${coin(state.money)}</div>
+      `<div class="line"><h3>ชิ้นส่วนความทรงจำ</h3>${coin(state.money)}</div>
+    <div class="memories">${memories.map((tier) => {
+      const key = 'memory' + tier;
+      return `<div class="${tier}">${materialIcon(key)}<span>${tier}</span><b>${fmt(state.bag[key] || 0)}</b></div>`;
+    }).join('')}</div>
     <div class="inventory">${Object.entries(materials)
+      .filter(([key]) => !key.startsWith('memory'))
       .map(([key, label]) => `<div>${resource(key, state.bag[key] || 0)} ${label}</div>`)
       .join('')}</div>
     <div class="row">${link('equip', 'อุปกรณ์')}${link('shop', 'ไปร้านค้า', 'btn gold')}</div>`,

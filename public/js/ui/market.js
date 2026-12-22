@@ -105,7 +105,7 @@ async function pull(n) {
           (c, i) => `<div class="prize ${c.rarity}" style="--i:${i}">
     ${isGear ? equipmentIcon(c) : portrait(c)}${nameTag(c)}
     <small>${c._blacklisted ? (isGear ? 'ทิ้งแล้ว' : 'ขายแล้ว +' + fmt(c._autoSoldFor)) : isGear ? bonus(c) : c.skill}
-    ${c._memoryGained ? ' · ความทรงจำ +1' : ''}</small></div>`,
+    ${c._memoryGained ? ` · ความทรงจำ +${resource('memory' + c.rarity, c._memoryGained)}` : ''}</small></div>`,
         )
         .join('')}</div>
     <div class="actions">${link(isGear ? 'equip' : 'deck', isGear ? 'สวมอุปกรณ์' : 'จัดทีม', 'btn primary')}<button class="btn" data-close>ปิด</button></div>`,

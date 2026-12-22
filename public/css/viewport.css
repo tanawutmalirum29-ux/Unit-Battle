@@ -1,0 +1,744 @@
+/* The player surface tracks browser chrome, rotation and device cutouts. */
+html, body.realm, body.social-page {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  overflow: hidden;
+  overflow: clip;
+  overscroll-behavior: none;
+  touch-action: none;
+  -webkit-text-size-adjust: 100%;
+}
+:root {
+  --space: clamp(6px, 1.65dvh, 18px);
+  --edge: clamp(8px, min(2dvh, 2.6vw), 20px);
+  --head: clamp(48px, 9dvh, 78px);
+  --foot: 0px;
+  --safe-x: max(env(safe-area-inset-left), env(safe-area-inset-right));
+  --safe-y: env(safe-area-inset-bottom);
+  --visible-height: 100dvh;
+}
+body.realm, body.social-page {
+  position: fixed;
+  inset: 0;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: env(safe-area-inset-top) var(--safe-x) calc(var(--foot) + var(--safe-y));
+}
+body.fighting { --foot: 0px; }
+#mast { flex: none; }
+#mast .frame { height: var(--head); }
+#app, #social {
+  flex: 1;
+  min-height: 0;
+  gap: var(--space);
+  margin: var(--space) auto;
+}
+#app > *, #social, .preparation > *, .manage > * { min-height: 0; min-width: 0; }
+#app:has(> .tabs) { grid-template-rows: auto minmax(0, 1fr); }
+#app:has(> .modes) { grid-template-rows: auto minmax(0, 1fr) auto; }
+#app:has(> .heading), #app:has(> .manage) { grid-template-rows: auto auto minmax(0, 1fr); }
+:is(#app,#social) :is(.tabs,.modes) > * {
+  min-height: clamp(38px, 7.6dvh, 57px);
+  min-width: 0;
+}
+#app .scene {
+  min-height: 0;
+  background-size: cover;
+}
+#app .scene-title {
+  min-height: 0;
+  padding-block: clamp(8px, 2dvh, 26px);
+}
+#app .scene h1 { font-size: clamp(23px, min(3.75vw, 6.5dvh), 56px); }
+#app .scene .ctas { margin-top: clamp(12px, 3dvh, 30px); }
+#app .preparation, #app .manage { gap: var(--space); }
+#app .preparation .box { padding: var(--edge); }
+#app .squad { margin-top: clamp(6px, 1.5dvh, 15px); }
+#app .squad .unit .image, #app .squad .vacant {
+  aspect-ratio: 1.15;
+  min-height: 0;
+  height: auto;
+  max-height: 18dvh;
+}
+#app .squad .vacant { aspect-ratio: 0.9; max-height: 23dvh; }
+.scout { gap: clamp(5px, 1.2dvh, 12px); }
+#app .scout .enemies button { max-height: 11.5dvh; }
+.enemies .portrait { height: 100%; }
+.payout { padding-top: clamp(6px, 1.4dvh, 15px); }
+.payout .row { margin-top: clamp(4px, 1dvh, 10px); gap: 6px; }
+.payout .amount { padding: 3px 7px; }
+#app .scout p { margin-block: 0; }
+#app .scout select { width: 100%; }
+#app .modes, .tabs { gap: min(1.5vw, 12px); }
+#app .scene p { margin-block: 6px; }
+@media (max-width: 930px) {
+  :root { --foot: clamp(50px, 8dvh, 70px); --head: clamp(46px, 7.2dvh, 65px); }
+  #navigation { height: calc(var(--foot) + var(--safe-y)); }
+  #navigation > * { height: var(--foot); gap: 2px; padding-block: 2px; }
+  #navigation .pix { width: min(4.1dvh, 29px); height: min(4.1dvh, 29px); }
+  #app .modes > .on:before, #app .modes > .on:after { display: none; }
+}
+@media (max-width: 720px) {
+  :root { --space: clamp(6px, 1.25dvh, 13px); }
+  #app .modes > *, :is(#app,#social) .tabs > * {
+    min-height: clamp(46px, 7.5dvh, 65px);
+    gap: 2px;
+    font-size: clamp(11px, 3vw, 15px);
+  }
+  :is(.modes,.tabs) .pix { width: clamp(22px, 3.9dvh, 34px); height: clamp(22px, 3.9dvh, 34px); }
+  #app .scene-title {
+    width: 100%;
+    height: 100%;
+    padding: min(2.5dvh, 22px) min(4vw, 24px);
+    justify-content: flex-start;
+  }
+  #app .scene h1 { font-size: clamp(21px, min(6.7vw, 4.2dvh), 36px); }
+  #app .scene .ctas, #app .scene .rolls { margin-top: auto; }
+  #app .scene .ctas { width: 100%; flex-wrap: nowrap; }
+  #app .scene .ctas .btn { flex: 1; min-width: 0; white-space: nowrap; }
+  #app .scene .ctas .start { flex: 1.35; }
+  #app .squad .unit .image, #app .squad .vacant { aspect-ratio: 1; max-height: 12dvh; }
+  #app .scout .enemies button { max-height: 7dvh; }
+  #app .scout p { font-size: 13px; line-height: 1.35; }
+  .payout .row { margin-top: 0; gap: 4px; }
+  .payout .amount { font-size: 13px; gap: 3px; padding: 3px 5px; }
+  #app .scout .payout h3 { white-space: nowrap; font-size: clamp(12px, 3.7vw, 17px); }
+  #app .box h2 small { flex-shrink: 0; }
+}
+@media (max-height: 660px), (min-width: 721px) and (max-width: 930px) and (max-height: 760px) {
+  :root { --edge: clamp(6px, 1.55dvh, 10px); --space: clamp(5px, 1.4dvh, 10px); }
+  #mast .tools .tool { height: 36px; }
+  :is(#app,#social) :is(.modes,.tabs) > * { min-height: 38px; gap: 4px; font-size: 14px; }
+  .modes .pix, .tabs .pix { width: 27px; height: 27px; }
+  #app .scene-title { padding-block: 9px; }
+  #app .scene h1 { line-height: 1.2; margin: 3px 0; }
+  #app .scene p { font-size: 14px; }
+  .trail { margin: 6px 0 0; }
+  #app .trail button { width: 26px; height: 26px; font-size: 13px; }
+  #app .scene .ctas .btn { min-height: 39px; padding: 4px 12px; font-size: 15px; }
+  #app .scene .ctas .start { font-size: 17px; }
+  #app .btn.start .pix { width: 27px; height: 27px; }
+  #app .box h2, #app .box h3 { font-size: 16px; gap: 5px; }
+  #app .box h2 .pix, #app .box h3 .pix { width: 23px; height: 23px; }
+  #app .party .line .btn.edit, #app .party select { min-height: 30px; height: 30px; }
+  #app .squad .unit strong { margin-top: 4px; }
+  #app .squad .unit .image, #app .squad .vacant { max-height: 16dvh; }
+  #app .scout .enemies button { max-height: 10dvh; }
+  #app .scout { gap: 6px; }
+  .payout .amount { font-size: 14px; padding: 2px 6px; }
+  .payout .amount img { width: 18px; height: 18px; }
+}
+@media (max-width: 720px) and (max-height: 710px) {
+  #app .modes > *, :is(#app,#social) .tabs > * {
+    min-height: 44px;
+    font-size: clamp(10.5px, 3vw, 14px);
+    gap: 1px;
+  }
+  :is(.modes,.tabs) .pix { width: 23px; height: 23px; }
+  #app .scene .ctas .btn { padding-inline: 3px; font-size: 14px; gap: 4px; }
+  #app .scene .ctas .start { font-size: 16px; }
+  #app .squad .unit .image, #app .squad .vacant { max-height: 10dvh; }
+  #app .scout .enemies button { max-height: 6dvh; }
+  #app .scout, #app .party .line, #app .party .row { gap: 4px; }
+  #app .box h2, #app .box h3 { font-size: 14px; }
+  #app .scout .stats { font-size: 12px; }
+  #app .scout .payout .amount { font-size: 12px; padding: 2px 4px; }
+  #app .scout p { font-size: 11px; }
+}
+@media (max-height: 580px) and (max-width: 720px) {
+  :root { --space: 5px; --edge: 6px; --head: 41px; --foot: 44px; }
+  #app .squad .role { display: none; }
+  #app .scene .ctas .btn { min-height: 33px; font-size: 13px; }
+  #app .scene .ctas .start { font-size: 15px; }
+  #app .scene .ribbon { font-size: 12px; }
+  #app .scene p { font-size: 12px; margin: 2px 0; }
+  #app .scene .trail { gap: 12px; }
+}
+
+/* A short landscape display has room to put the party beside the map. */
+@media (min-width: 540px) and (max-height: 510px),
+       (min-width: 721px) and (max-width: 930px) and (max-height: 585px) {
+  :root { --foot: 0px; --head: clamp(38px, 11dvh, 53px); --space: 7px; --edge: 7px; --frame: 97%; }
+  #mast .frame { gap: 4px; }
+  #mast .brand img + img, #mast .identity span, #mast .balance span { display: none; }
+  #mast .brand .pix, #mast .identity #playerArt { width: 30px; height: 30px; }
+  #mast .tools { gap: 4px; }
+  #mast .tools .balance { font-size: 12px; gap: 2px; }
+  #mast .tools .tool { width: 26px; height: 32px; }
+  #mast .tools .pix { width: 22px; height: 22px; }
+  #mast .identity { padding-left: 5px; }
+  #navigation {
+    position: static; height: 100%; padding: 0; flex: 1; gap: 0;
+    background: none; border: none; box-shadow: none;
+  }
+  #navigation > * {
+    flex: 1; flex-direction: row; min-width: 0; height: 100%;
+    font-size: clamp(10px, 1.55vw, 14px); gap: 3px; padding: 0;
+  }
+  #navigation .pix { width: min(2.7vw, 26px); height: min(2.7vw, 26px); }
+  #navigation [aria-current]:after { display: none; }
+  #app:has(.modes) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  #app .preparation, #app .summon + .box {
+    grid-column: 2; grid-row: 1 / 3;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #app .preparation { grid-template-rows: 1.65fr 1fr; }
+  #app .preparation > * { justify-content: center; }
+  #app .squad { gap: 5px; margin-top: 5px; }
+  #app .preparation .squad .unit .image, #app .preparation .squad .vacant { max-height: 22dvh; }
+  .squad .unit strong { font-size: 12px; }
+  #app .squad .role { font-size: 11px; }
+  #app .squad :is(.level,.stars) { font-size: 11px; bottom: 2px; }
+  #app .party select { min-width: 62px; max-width: 96px; padding: 1px 4px; font-size: 12px; }
+  #app .party .line .btn.edit { padding: 3px 8px; font-size: 12px; }
+  #app .party .row, #app .party .line { gap: 4px; }
+  #app .box h2, #app .box h3 { font-size: 14px; }
+  #app .box h2 small { font-size: 11px; padding: 1px 4px; }
+  #app .scout { display: grid; grid-template-columns: 1.18fr 1fr; align-items: center; }
+  #app .scout .enemies { grid-row: 2; }
+  #app .scout .enemies button { max-height: 12dvh; }
+  .scout .payout { display: contents; }
+  .payout h3 { grid-column: 2; grid-row: 1; }
+  .payout .row { margin: 0; }
+  #app .scout .payout .amount { font-size: 12px; gap: 2px; padding: 1px 4px; }
+  .scout .stats, .scout p { grid-column: 1/-1; }
+  #app .scout .stats, #app .scout p { font-size: 12px; line-height: 1.2; }
+  #app .scout:has(.stats) .stats { grid-column: 2; flex-wrap: wrap; gap: 3px; }
+  #app .scout select { height: 26px; }
+  .tabs, #app .modes { gap: 4px; }
+  #app .modes > * { flex-direction: column; min-height: 44px; font-size: clamp(10px, 1.4vw, 14px); gap: 1px; }
+  #app .modes > .on:before, #app .modes > .on:after { display: none; }
+  #app .modes .pix { height: 22px; width: 22px; }
+  #app .tabs > *, #social .tabs > * { flex-direction: row; min-height: 34px; font-size: 13px; }
+  #app .scene { background-position: 80% center; }
+  #app .scene .scene-title { padding: 10px 12px; width: 100%; height: 100%; max-width: none; }
+  #app .scene h1 { font-size: clamp(18px, 3.2vw, 31px); }
+  #app .scene .ribbon, #app .scene p { font-size: 13px; }
+  #app .trail { gap: 14px; }
+  #app .scene .ctas, #app .scene .rolls { width: 100%; margin-top: auto; gap: 6px; flex-wrap: nowrap; }
+  #app .scene .ctas .btn { flex: 1; min-width: 0; font-size: 13px; padding: 3px; gap: 4px; }
+  #app .scene .ctas .start { flex: 1.35; font-size: 16px; }
+  #app .samples { gap: 4px; margin-block: 6px; }
+  #app .samples :is(.pix,.portrait) { width: 4.4vw; height: 4.4vw; }
+  #app .samples .text-link { font-size: 12px; padding-inline: 5px; }
+  #app .scene .rolls .btn { flex: 1; min-width: 0; padding: 3px; min-height: 43px; font-size: 13px; }
+}
+@media (max-height: 380px) and (min-width: 540px), (min-width: 540px) and (max-height: 510px) and (max-width: 690px) {
+  #mast .brand, #app .party h2 small, #app .scout h2 small, #app .squad .role, .chevrons { display: none; }
+  #mast .frame { gap: 1px; }
+  #navigation > * { flex-direction: column; gap: 0; font-size: 10px; }
+  #app .box h2, #app .box h3 { font-size: 12px; }
+  #app .box h2 .pix, #app .box h3 .pix { width: 17px; height: 17px; }
+  #app .scout .payout .amount { font-size: 10px; }
+  #app .scout .amount img { width: 14px; height: 14px; }
+  #app .scene .ctas .btn { font-size: 12px; min-height: 32px; }
+  #app .scene .ctas .start { font-size: 14px; }
+}
+
+/* Page controls replace all draggable lists. */
+html [data-off-page], html .pager[hidden] { display: none !important; }
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  gap: 12px;
+  height: 42px;
+  color: #d9e5ff;
+  font: 500 14px/1 Kanit, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+:is(#app,#shade,html) .pager button {
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  min-height: 0;
+  width: 54px;
+  height: 32px;
+  padding: 0;
+  margin: 0;
+  border-radius: 8px;
+  color: #ffe298;
+  font: 700 22px/1 sans-serif;
+  background: linear-gradient(#334b77, #203454);
+  border: 1px solid #5271a8;
+}
+.pager button:disabled { opacity: .38; }
+.pager span { text-align: center; min-width: 64px; }
+#app > .box:has(.collection, .banners) {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+#app > .box > :is(.filters, .line, p) { flex: none; }
+#app .box > .line .btn { min-height: 33px; padding-block: 3px; }
+#app .box > p { margin-block: 5px; }
+#app .filters { margin: 8px 0; }
+#app :is(.filters, .line) { min-width: 0; }
+#app .filters:first-child { margin-top: 0; }
+#app .filters input { font-size: 16px; }
+#app .collection, #app .banners {
+  flex: 1;
+  min-height: 0;
+  align-content: start;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(min(148px, 100%), 1fr));
+  --min-row: 162;
+}
+#app .collection .unit { min-height: 0; max-height: 253px; gap: 1px; padding-bottom: 5px; }
+#app .collection .unit .image {
+  flex: 1; min-height: 0; aspect-ratio: auto;
+}
+#app .collection .unit strong {
+  font-size: 15px;
+  line-height: 1.4;
+  margin-top: 4px;
+  padding-inline: 4px;
+}
+#app .collection .unit > :not(.image) { flex-shrink: 0; }
+#app .collection .stats { font-size: 11px; flex-wrap: nowrap; gap: 4px; }
+#app .collection .stats .pix { width: 13px; height: 13px; }
+#app .collection .empty { padding-block: 10px; }
+#app .collection .unit small { font-size: 13px; }
+#app .banners {
+  grid-template-columns: repeat(auto-fill,minmax(min(295px, 100%),1fr));
+  margin-top: 9px;
+  gap: 7px;
+  --min-row: 66;
+}
+#app .banners button { max-height: 98px; min-width: 0; gap: 8px; padding: 5px 9px; }
+#app .banners :is(.portrait, button > .pix) { width: auto; height: 100%; max-height: 65px; aspect-ratio: 1; }
+#app .banners :is(small, b) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#app .banners small { font-size: 13px; }
+#app .banners b { font-size: 15px; }
+#app:has(.summon) { grid-template-rows: auto minmax(0, 1fr) minmax(0, 1.15fr); }
+#app:has(.bazaar) { grid-template-rows: minmax(0, 1fr) minmax(0, 2.2fr); }
+#app .scene.bazaar { min-height: 0; }
+#app .bazaar .scene-title { gap: 0; }
+#app .shelf { --min-row: 155; }
+#app .shelf .unit { max-width: none; }
+#app .manage .box { padding: min(1.7dvh, 14px); }
+#app .manage .squad .unit .image, #app .manage .squad .vacant { max-height: min(15dvh, 125px); }
+#app .quick { gap: 6px; }
+#app .quick .btn { min-height: 35px; padding: 4px 8px; }
+#app .manage .shift { margin-top: 4px; }
+#app .manage .shift button { min-height: 27px; }
+#app .manage .squad .unit strong { margin-top: 3px; }
+#app .manage .squad { margin-top: 6px; }
+@media (min-width: 721px) and (max-width: 930px) {
+  #app .manage { grid-template-columns: 1.7fr 1fr; }
+  #app .quick p { font-size: 13px; line-height: 1.3; }
+  #app .manage .shift button { min-width: 22px; font-size: 12px; }
+}
+@media (max-width: 720px), (max-height: 670px) {
+  .pager { height: 34px; font-size: 13px; }
+  :is(#app,#shade,html) .pager button { height: 28px; }
+  #app .box > p, #app .quick p { font-size: 12px; line-height: 1.3; }
+  #app .filters { margin-block: 6px; gap: 5px; }
+  #app .filters :is(input, select) { height: 32px; padding-inline: 7px; }
+  #app .banners { --min-row: 52; margin-top: 6px; gap: 5px; }
+  #app .banners button { padding-block: 3px; }
+  #app .banners button div { gap: 0; }
+  #app .banners button :is(.amount, b) { font-size: 13px; }
+  #app .banners button small { font-size: 12px; }
+  #app .collection { --min-row: 133; gap: 7px; grid-template-columns: repeat(auto-fill,minmax(127px,1fr)); }
+  #app .collection .unit { max-height: 203px; }
+  #app .collection .unit strong, #app .collection .unit .rarity, #app .shelf .unit .amount {
+    font-size: 13px; margin-top: 1px;
+  }
+  #app .manage .box { padding: 7px; }
+  #app .box .line .btn { min-height: 30px; padding: 3px 8px; font-size: 13px; }
+  #app .manage .squad .unit .image, #app .manage .squad .vacant { max-height: 12dvh; }
+  #app .manage .squad .role, #app .quick p, #app .quick h2 { display: none; }
+  #app .manage .shift button:nth-child(2) { font-size: 12px; }
+  #app .heading h1 { font-size: 22px; }
+  #app .scene.bazaar .scene-title { height: auto; padding-block: 6px; }
+  #app .countdown { margin-top: 5px; padding-block: 4px; }
+}
+@media (max-width: 720px) {
+  #app .collection { grid-template-columns: repeat(3, minmax(0,1fr)); }
+  #app .collection .unit { max-height: 180px; }
+  #app .collection .stats, #app .collection .item-card small { font-size: 10px; }
+  #app .collection .stats { display: none; }
+  #app .collection .unit strong { font-size: clamp(11px, 3vw, 14px); }
+  #app .collection .unit .rarity {
+    white-space: nowrap; max-width: 100%; font-size: 11px; overflow: hidden; text-overflow: ellipsis;
+  }
+  #app .collection .unit .level, #app .collection .unit .stars { font-size: 11px; bottom: 3px; }
+  #app .collection .unit .stars .pix { width: 14px; height: 14px; }
+  #app .manage { grid-template-rows: auto auto; gap: 6px; }
+  #app .manage .quick { flex-direction: row; padding: 0; border: 0; background: none; box-shadow: none; gap: 4px; }
+  #app .manage .quick .row { display: contents; }
+  #app .manage .quick .btn { padding: 2px; flex: 1; font-size: clamp(10px,2.8vw,13px); min-height: 32px; white-space: nowrap; }
+  #app .manage .quick .btn.primary, #app .manage .quick .btn.gold { flex: 1.35; }
+  #app .manage .squad .unit .image, #app .manage .squad .vacant { max-height: 10dvh; }
+  #app .manage .shift { flex-wrap: nowrap; }
+  #app .manage .shift button { min-width: 20px; font-size: 17px; }
+  #app .manage .shift button:nth-child(2) { min-width: 0; order: 0; font-size: 0; }
+  #app .manage .shift button:nth-child(2)::after { content: 'ⓘ'; font: 600 15px sans-serif; }
+  #app:has(.summon) { grid-template-rows: auto minmax(0, 1fr) minmax(0, 1.32fr); }
+  #app .scene.summon .samples { margin: 6px 0; }
+  #app .scene.summon h1 { max-width: 100%; }
+  #app .banners { grid-template-columns: 1fr; }
+  #app .filters { margin-block: 5px; }
+  #app .filters > input { height: 32px; }
+  #app .filters > select { height: 30px; }
+  #app .tabs [data-do='catalog'] { min-height: 36px; }
+  #app .heading { margin: 0; }
+  #app .shelf .unit .amount { font-size: 12px; }
+}
+@media (max-width: 720px) and (max-height: 690px) {
+  #app .manage + .box p { display: none; }
+  #app .manage .squad .unit .image, #app .manage .squad .vacant { max-height: 9dvh; }
+  #app .collection { --min-row: 107; }
+  #app .box .line .btn { min-height: 27px; }
+  #app .tabs > * { flex-direction: row; min-height: 34px; }
+  #app .tabs .pix { width: 18px; height: 18px; }
+  #app .scene .rolls .btn { min-height: 42px; font-size: 13px; padding: 3px; }
+  #app .samples :is(.pix,.portrait) { height: 30px; width: 30px; }
+  #app .scene.summon h1 { font-size: 19px; }
+  #app .manage + .box .filters { grid-template-columns: 1.35fr repeat(3, 1fr); gap: 3px; }
+  #app .manage + .box .filters > * { grid-column: auto; height: 28px; }
+  #app .manage + .box .filters select { font-size: 11px !important; padding-inline: 0 !important; }
+}
+@media (min-width: 540px) and (max-height: 510px),
+       (min-width: 721px) and (max-width: 930px) and (max-height: 585px) {
+  #app:has(.summon), #app:has(.manage) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0,1fr);
+  }
+  #app:has(.manage) > .tabs { grid-column: 1 / -1; }
+  #app .manage { grid-template-columns: 1fr; grid-template-rows: auto auto; align-content: start; }
+  #app .manage .squad .unit .image, #app .manage .squad .vacant { max-height: min(25dvh, 90px); }
+  #app .manage .shift button { min-width: 20px; }
+  #app .manage .shift button:nth-child(2) { min-width: 0; font-size: 0; }
+  #app .manage .shift button:nth-child(2)::after { content: 'ⓘ'; font: 600 15px sans-serif; }
+  #app .manage .quick { display: grid; grid-template-columns: 1fr 1fr; padding: 0; border: 0; gap: 4px; }
+  #app .manage .quick .row { display: contents; }
+  #app .manage .quick .btn { font-size: 12px; min-height: 26px; padding: 2px; }
+  #app .manage + .box p { display: none; }
+  #app .manage + .box .filters { display: grid; grid-template-columns: 1.3fr repeat(3,1fr); gap: 3px; }
+  #app .manage + .box .filters > * { grid-column: auto; min-width: 0; height: 27px; }
+  #app .manage + .box .filters select { font-size: 11px !important; padding-inline: 0 !important; }
+  #app .heading { display: none; }
+  #app:has(.heading) { grid-template-rows: auto minmax(0,1fr); }
+  #app:has(.bazaar) { grid-template-rows: auto minmax(0, 1fr); }
+  #app .scene.bazaar .scene-title { flex-direction: row; gap: 16px; align-items: center; }
+  #app .bazaar .ribbon { display: none; }
+  #app .countdown { margin: 0; }
+  #app .collection { --min-row: 117; grid-template-columns: repeat(auto-fill,minmax(105px,1fr)); }
+  #app .collection .stats { display: none; }
+  #app .banners { grid-template-columns: 1fr; }
+}
+#app .collection[data-compact] .stats { display: none; }
+@media (max-width: 530px), (min-width: 540px) and (max-height: 510px) {
+  #app .manage + .box .collection { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  #app .manage + .box .collection .stats { display: none; }
+  #app .manage + .box .collection .unit { max-height: 150px; }
+  #app .manage + .box .collection .unit strong { font-size: 11px; }
+}
+@media (max-height: 550px) {
+  #app .manage + .box .collection[data-compact] .unit .rarity { display: none; }
+}
+
+/* Anchor the login and confirmation forms inside the visible keyboard area. */
+html img { -webkit-user-drag: none; }
+html :is(#authui-overlay, #acctblock-overlay, #shade, #seasonSummaryOverlay, .ui-popup-overlay, .acctp-overlay,
+  .mail-fab-overlay, .daily-fab-overlay, .helper-picker-overlay) {
+  top: var(--visible-top, 0px);
+  bottom: auto;
+  height: min(100dvh, var(--visible-height));
+  padding: max(6px, env(safe-area-inset-top)) max(8px, var(--safe-x)) max(6px, var(--safe-y));
+  align-items: center;
+  overscroll-behavior: none;
+  touch-action: none;
+  overflow: clip;
+}
+html #authui-box, html #acctblock-box, html .ui-popup-box {
+  max-height: 100%;
+  overflow: clip;
+}
+html .ui-popup-input, #shade input, #social input:not([type=radio]), html .acctp-body input {
+  font-size: 16px;
+}
+html[data-low] #authui-box {
+  padding: 15px 20px !important;
+  display: grid;
+  gap: 7px;
+}
+html[data-low] #authui-box .login-icon { width: 48px; height: 48px; margin-bottom: 0; }
+html[data-low] #authui-box h2 { font-size: 21px; margin: 0; }
+html[data-low] #authui-box :is(input,button) {
+  margin: 0;
+  min-height: 38px;
+  min-width: 0;
+  padding: 5px 8px;
+}
+html[data-low] #authui-box #authui-guest-divider { display: none; }
+html[data-low] #authui-error { margin: 0; }
+html[data-short] #authui-box .login-icon, html[data-short] .ui-popup-icon { display: none; }
+html[data-short] #authui-box, html[data-short] .ui-popup-box { padding: 8px 14px !important; gap: 4px; }
+html[data-short] #authui-box :is(input,button) { min-height: 32px; padding-block: 3px; }
+html[data-short] #authui-box :is(#authui-toggle,#authui-guest) { font-size: 14px; }
+html[data-short] .ui-popup-message { font-size: 13px; line-height: 1.35; }
+html[data-short] .ui-popup-buttons { margin-top: 6px; }
+@media (min-width: 540px) {
+  html[data-low] #authui-box {
+    width: min(91vw, 520px) !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  html[data-low] #authui-box :is(.login-icon,h2,#authui-submit,#authui-error) { grid-column: 1/-1; }
+  html[data-low] #authui-box #authui-error { order: 1; }
+  html[data-low] #authui-box button { font-size: 15px; }
+}
+html[data-keyboard] #authui-box h2 { display: none; }
+@media (max-width: 539px) {
+  html[data-keyboard] #authui-box #authui-guest { display: none; }
+}
+html[data-keyboard] #authui-box { padding: 6px 40px 6px 8px !important; }
+html[data-keyboard] #authui-box #authui-close { right: 0; width: 38px; }
+html[data-keyboard] #authui-box #authui-guest { grid-column: 1/-1; }
+html[data-keyboard] #authui-box #authui-toggle { font-size: 12px; }
+html[data-keyboard] .ui-popup-input { margin-top: 4px; padding: 4px; }
+html[data-keyboard] .ui-popup-btn { min-height: 30px; padding: 3px; }
+
+/* Secondary sheets have a fixed header, a page of content, and a footer. */
+html :is(.acctp-overlay,.ui-popup-overlay):not(.open) { visibility: hidden; }
+html #shade { grid-template-rows: minmax(0, 1fr); }
+html #shade .dialog, html :is(.acctp-sheet,.daily-fab-modal,.mail-fab-modal,.helper-picker-sheet) {
+  display: flex;
+  flex-direction: column;
+  max-height: min(100%, 94dvh);
+  overflow: clip;
+}
+html .acctp-sheet { padding-bottom: 10px; }
+html .helper-picker-sheet { margin: 0; }
+html .dialog > header { flex: none; }
+#shade .scroll, html :is(.acctp-body,.daily-fab-body,.mail-fab-list,.mail-fab-detail,#helperPickerList) {
+  min-height: 0;
+  overflow: clip;
+}
+html .mail-fab-list > * { flex: none; }
+#shade :is(.stages,.rate-list), #social :is(.battle-log,.chat-box) {
+  height: auto;
+  max-height: none;
+  overflow: visible;
+}
+html .daily-fab-streak-row { flex-wrap: wrap; overflow: visible; }
+html .daily-fab-streak-day { width: auto; min-width: 50px; flex: 1; padding-inline: 2px; }
+html .daily-fab-streak-day-reward { font-size: 13px; }
+#social { overflow: clip; }
+#social .social-banner { margin-block: var(--space); padding: var(--edge) 4%; }
+#social :is(.guild-tabs,.friends-tabs,.pvp-tabs) {
+  flex-wrap: wrap; overflow: visible; gap: 5px; margin-bottom: var(--space);
+}
+#social :is(.panel,.rank-card,.season-banner,.ticket-bar) { margin-bottom: var(--space); }
+#social :is(.guild-tabs,.friends-tabs,.pvp-tabs) button {
+  min-height: 34px;
+  font-size: clamp(12px, 1.6vw, 15px);
+  padding: 4px 7px;
+}
+@media (max-height: 660px), (max-width: 720px) {
+  #shade .dialog > header, #shade .scroll, html .acctp-body, html .daily-fab-body { padding: 8px 10px; }
+  #shade .dialog > header h2 { font-size: 17px; }
+  #shade .square { width: 30px; height: 30px; }
+  #social .social-banner p { display: none; }
+  #social .social-banner h1 { font-size: 22px; margin: 0; }
+  #social :is(.guild-tabs,.friends-tabs,.pvp-tabs) button { padding: 2px 5px; min-height: 31px; }
+  html .daily-fab-header, html .mail-fab-header { padding-block: 6px; }
+}
+@media (max-height: 510px) {
+  #social .social-banner { display: none; }
+  #social .tabs { margin-bottom: 6px; }
+  #social .season-banner { padding-block: 4px; }
+  #shade .scroll { font-size: 13px; }
+  #shade .scroll .btn { min-height: 31px; padding-block: 3px; font-size: 13px; }
+}
+
+/* The battle field and log share the space below the speed controls. */
+body.fighting #app {
+  grid-template-rows: auto minmax(0, 1fr) clamp(68px, 21dvh, 185px);
+}
+#app .controls { padding: var(--edge); gap: var(--space); }
+#app .history {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto minmax(0,1fr);
+  align-items: center;
+  padding: 4px var(--edge);
+}
+#app .history .pager { grid-column: 2; grid-row: 1; height: 32px; }
+#app .history .pager button { width: 36px; height: 26px; }
+#combat-log {
+  grid-column: 1/-1;
+  margin: 0;
+  min-height: 0;
+  max-height: none;
+  align-self: stretch;
+  overflow: clip;
+}
+#field {
+  padding: var(--edge) 3%;
+  grid-template-columns: 1fr clamp(22px, 6vw, 80px) 1fr;
+  align-items: stretch;
+}
+#field > div { align-self: stretch; grid-template-rows: auto; grid-auto-rows: minmax(0, 1fr); gap: min(1dvh, 10px); min-height: 0; }
+#field .vs { align-self: center; font-size: clamp(14px, 3vw, 26px); }
+#field .combatant { min-height: 0; max-height: 118px; padding: 4px; gap: min(1vw, 10px); line-height: 1.22; }
+#field .combatant .portrait { width: auto; max-width: min(35%, 86px); height: 100%; object-fit: contain; }
+#field .combatant .health { height: 6px; margin-top: 2px; }
+#app:has(.result) { grid-template-rows: minmax(0, 1fr) auto; gap: 0; }
+#app .result { max-height: 100%; overflow: clip; }
+#app .result > .pix { width: clamp(40px, 7dvh, 70px); height: auto; margin-block: 0; }
+#app .result :is(h1,.row) { margin-block: 5px !important; }
+#app .result h1 { font-size: clamp(24px, 4dvh, 38px); }
+#app .result :is(th,td) { padding: 4px; }
+#app .result .portrait { width: clamp(20px, 3.6dvh, 34px); }
+@media (max-height: 710px), (max-width: 720px) {
+  #app .controls { padding: 5px; gap: 5px; font-size: 13px; }
+  #app .controls h2 { font-size: 15px; }
+  #app .controls .btn, #app .result .btn { min-height: 32px; min-width: 33px; font-size: 13px; padding: 3px 6px; }
+  #app .speed { gap: 3px; }
+  #field { padding: 5px; }
+  #field > div { gap: 4px; }
+  #field h2, #app .history h3 { font-size: 14px; }
+  #field h2 .pix { width: 20px; height: 20px; }
+  #field .combatant { font-size: 13px; gap: 4px; line-height: 1.15; padding: 3px; }
+  #field .combatant :is(span,small) { font-size: 11px; }
+  #app .history .pager { height: 26px; }
+  #combat-log { font-size: 12px; line-height: 1.35; }
+  #app .result :is(th,td) { font-size: 13px; padding-block: 3px; }
+}
+@media (max-width: 530px) {
+  #app .controls h2 { flex: 1; white-space: nowrap; }
+  #app .controls .speed { order: 2; flex: 1 0 100%; }
+  #app .controls .speed .btn { flex: 1; }
+  #field .combatant b { font-size: 12px; }
+  #field .combatant span { font-size: 10px; }
+}
+@media (max-height: 520px) and (min-width: 540px) {
+  #field > div { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  #field h2 { grid-column: 1/-1; }
+}
+@media (max-height: 630px) {
+  #app .result > .pix { display: inline-block; width: 32px; vertical-align: middle; margin-right: 6px; }
+  #app .result h1 { font-size: 19px; display: inline; margin-left: 8px !important; }
+  #app .result .row { gap: 5px; }
+  #app .result .amount { font-size: 13px; padding-block: 2px; }
+  #app .result :is(th,td) { padding-block: 1px; }
+  #field .combatant:has(.effect) small:not(.effect) { display: none; }
+}
+@media (min-width: 721px) and (max-height: 690px) {
+  #app .scene.summon .samples { margin-block: 6px; }
+  #app .scene.summon .samples :is(.portrait,.pix) { width: 38px; height: 38px; }
+  #app .scene.summon .rolls .btn { min-height: 41px; padding-block: 3px; font-size: 14px; }
+  #app .scene.summon h1 { font-size: 26px; }
+}
+@media (min-width: 540px) and (max-height: 450px) {
+  #app .box:has(.collection) .filters { grid-template-columns: 1.35fr repeat(3, 1fr); }
+  #app .box:has(.collection) .filters > * { grid-column: auto; min-width: 0; height: 28px; }
+  #app .box:has(.collection) > p { display: none; }
+  #app .manage .squad .unit .image, #app .manage .squad .vacant { max-height: 19dvh; }
+  #app .manage .box { padding: 4px; }
+  html .daily-fab-login-box { padding: 6px; }
+  html .daily-fab-login-reward, html .daily-fab-login-total { margin-block: 3px; font-size: 13px; }
+}
+@media (max-width: 930px) {
+  #field { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; }
+  #field .vs { display: none; }
+}
+#social .panel h3 { margin: 0 0 6px; }
+#social .panel .empty-hint { margin-block: 6px; padding: 5px; }
+#social .form-field { margin-bottom: 6px; }
+@media (max-height: 510px) {
+  #social .panel { padding: 6px; }
+  #social .panel h3 { font-size: 15px; }
+  #social .form-field input[type=text], #social .searchbar :is(button,input) {
+    min-height: 32px; height: 32px; padding-block: 2px;
+  }
+  #social .panel .empty-hint { font-size: 12px; margin: 3px; padding: 0; }
+  #social :is(.guild-tabs,.friends-tabs,.pvp-tabs) button { min-height: 26px; }
+  #social .emblem-picker { gap: 4px; }
+  #social button.emblem-option { width: 28px; height: 28px; font-size: 17px; }
+}
+@media (max-width: 720px) and (max-height: 775px) {
+  #app .scene:is(.tower,.boss) .scene-title { padding-block: 6px; }
+  #app .scene:is(.tower,.boss) h1 { margin-block: 1px; font-size: clamp(18px, 3.6dvh, 26px); }
+  #app .scene:is(.tower,.boss) p { font-size: clamp(12px, 2dvh, 14px); max-width: 100%; margin-block: 2px; line-height: 1.25; }
+  #app .scene:is(.tower,.boss) .ctas .btn { min-height: 34px; padding-block: 3px; }
+}
+#social .deck-pick-grid { grid-template-columns: repeat(auto-fill, minmax(102px, 1fr)); gap: 6px; }
+#social .pick-card { padding: 4px; gap: 1px; }
+#social .pick-card .unit-thumb { height: min(12dvh, 106px); object-fit: cover; margin: 0; }
+#social .pick-card-name { font-size: 12px; }
+#social .pick-card-stars { margin: 0; font-size: 11px; }
+@media (max-width: 530px) {
+  #social .deck-pick-grid { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  #social .pick-card .unit-thumb { height: 17vw; }
+}
+@media (min-width: 540px) and (max-height: 345px) {
+  #app .manage .squad .unit .image, #app .manage .squad .vacant { max-height: 15dvh; }
+  #app .manage .squad { margin-top: 3px; }
+  #app .manage .shift button { min-height: 22px; height: 22px; }
+  #app .manage .party .line select { min-height: 24px; height: 24px; }
+  #app .manage { gap: 4px; }
+  #app .manage .quick { grid-template-columns: 1fr 1fr 1.35fr 1.35fr; }
+  #app .manage .quick .btn { font-size: clamp(10px,1.65vw,12px); white-space: nowrap; }
+}
+
+
+html :is(.mail-fab-detail, #social .chat-msg, #shade td, .acctblock-line) { overflow-wrap: anywhere; }
+@media (max-height: 460px) {
+  #social .ss-modal { margin: 0; max-width: 520px; }
+  #social .ss-icon, html #acctblock-box .acctblock-icon { display: none; }
+  #social .ss-block { padding: 4px 10px; margin-top: 4px; }
+  #social .ss-row { padding: 2px 0; }
+  #social .ss-newseason { margin-top: 4px; }
+  #social #ssAckBtn { margin-top: 6px !important; min-height: 32px; padding: 4px; }
+  html #acctblock-box { width: min(94vw, 530px); padding: 10px; }
+}
+
+/* The five jewels share one transparent 2172 × 724 sprite sheet.
+   Each window covers 424 × 424 source pixels, centered on its star. */
+.memory-piece {
+  background: url('/img/ui/memory.webp') var(--piece-x) 47% / 512% auto no-repeat;
+}
+.memory-piece.memoryRare { --piece-x: 0%; }
+.memory-piece.memoryEpic { --piece-x: 24.2%; }
+.memory-piece.memoryLegendary { --piece-x: 49.1%; }
+.memory-piece.memoryMythical { --piece-x: 74.1%; }
+.memory-piece.memoryCosmic { --piece-x: 99.2%; }
+.reward-icon { margin-right: 5px; }
+.memories {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0,1fr));
+  gap: min(1.2vw, 8px);
+  margin-block: 10px;
+}
+.memories > div {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding-block: 8px 4px;
+  background: linear-gradient(#192749, #0e1933);
+  border: 1px solid #405579;
+  border-bottom: 2px solid var(--tier);
+  border-radius: 9px;
+  color: var(--tier);
+  font-size: clamp(10px, 2.7vw, 13px);
+}
+.memories b { color: white; font-size: 15px; font-weight: 500; }
+.memories .memory-piece { width: min(11vw, 52px, 12dvh); height: auto; aspect-ratio: 1; }
+#shade .inventory { gap: 6px; margin-block: 10px; }
+#shade .inventory > div { padding: 6px 8px; gap: 4px; }
+#shade .inventory + .row { justify-content: end; }
+@media (max-width: 405px) {
+  .memories > div { font-size: clamp(9px, 2.75vw, 11px); }
+  #shade .inventory > div { font-size: 12px; }
+}

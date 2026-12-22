@@ -60,7 +60,6 @@ function route() {
   s.initialized = true;
   s.auto = false;
   paint();
-  scrollTo(0, 0);
 }
 function go(url) {
   if (s.pending || s.fight) return;

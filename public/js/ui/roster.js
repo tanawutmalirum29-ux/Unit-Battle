@@ -162,9 +162,9 @@ export function roster() {
         ${link('game', 'กลับไปต่อสู้', 'btn gold')}</section></div>`
           : ''
       }
-      ${s.page === 'equip' ? gearBag() : ''}
       <section class="box"><div class="line"><h2>${edit ? 'คลังตัวละคร' : 'เลือกตัวละคร · ' + heading} <small>${s.deck.length} ใบ</small></h2>
-      ${edit ? '<button class="btn" data-do="sell-list">ขายหลายใบ</button>' : link('deck', 'จัดทีม')}</div>
+      ${edit ? '<button class="btn" data-do="sell-list">ขายหลายใบ</button>' :
+        s.page === 'equip' ? `<button class="btn" data-do="gear-bag">${icon('bag')} กระเป๋า · ${s.equip_bag.length}</button>` : link('deck', 'จัดทีม')}</div>
       ${!logged() ? '<p>ทีมเริ่มต้นสำหรับบัญชีใหม่ เข้าสู่ระบบเพื่อบันทึกการเปลี่ยนแปลง</p>' : ''}
       ${filters()}</section>`;
   }
@@ -210,12 +210,12 @@ const gearRow = (
 ) => `<div class="gear-row ${item.rarity}">${equipmentIcon(item)}<div><b class="rarity">${esc(item.name)}</b><small>${bonus(item)} · ${item.rarity}</small></div>
   <button class="btn" data-do="${cmd}" data-id="${item.id}">${label}</button></div>`;
 function gearBag() {
-  return `<div class="box"><div class="line"><h2>${icon('bag')} อุปกรณ์ <small>${s.equip_bag.length}</small></h2>${link('GACHAE', 'อัญเชิญอุปกรณ์')}</div>
+  return `<div><div class="line"><h2>${icon('bag')} อุปกรณ์ <small>${s.equip_bag.length}</small></h2>${link('GACHAE', 'อัญเชิญอุปกรณ์')}</div>
    ${
      s.equip_bag.length
        ? `<div class="gear-grid">${s.equip_bag.map((i) => gearRow(i, 'delete-item', 'ทิ้ง')).join('')}</div>
    <button class="btn" data-do="clear-gear">ทิ้งตามระดับ</button>`
-       : '<p>กระเป๋าว่าง เลือกตัวละครด้านล่างเพื่อดูอุปกรณ์ที่สวมใส่</p>'
+       : '<p>กระเป๋าว่าง เลือกตัวละครในหน้าจออุปกรณ์เพื่อดูของที่สวมใส่</p>'
    }</div>`;
 }
 const canConsume = (c) => !c.borrowed && !c.locked && !c.equips?.length;
@@ -224,7 +224,7 @@ function upgrade(c) {
   if (c.stars >= 5 && c.stars < 8 && c.level >= MAX_LEVEL) {
     const need = (c.stars - 4) * DUPLICATE_COST_BY_RARITY[c.rarity];
     const copies = s.deck.filter((a) => a.id !== c.id && a.name === c.name && canConsume(a));
-    return `<p>เลือกการ์ดซ้ำ ${need} ใบเพื่อเพิ่มดาว การ์ดที่เลือกจะหายไป</p>${checklist(copies)}
+    return `<p>เลือกการ์ดซ้ำ ${need} ใบเพื่อเพิ่มดาว การ์ดที่เลือกจะหายไป</p><div class="checks">${checklist(copies)}</div>
      <button data-do="merge" class="btn gold" data-id="${need}">เพิ่มดาว</button>`;
   }
   const cost = calcUpgradeCost(c),
@@ -312,6 +312,8 @@ export async function rosterAction(cmd, id) {
   const selected = $$('#shade input:checked').map((el) => el.value);
   let task, done;
   switch (cmd) {
+    case 'gear-bag':
+      return modal('กระเป๋าอุปกรณ์', gearBag(), true);
     case 'hero':
       return inspect(id, ['upgrade', 'upgradeskills', 'equip'].includes(s.page) ? s.page : 'info');
     case 'section':
@@ -398,7 +400,7 @@ export async function rosterAction(cmd, id) {
       if (!guard()) return;
       return modal(
         'ขายหลายใบ',
-        `${checklist(s.deck.filter(canConsume))}<div class="actions"><button class="btn" data-do="check-all">เลือกทุกใบ</button><button class="btn danger" data-do="sell-batch">ขายที่เลือก</button></div>`,
+        `<div class="checks">${checklist(s.deck.filter(canConsume))}</div><div class="actions"><button class="btn" data-do="check-all">เลือกทุกใบ</button><button class="btn danger" data-do="sell-batch">ขายที่เลือก</button></div>`,
       );
     case 'check-all':
       $$('#shade input').forEach((el) => (el.checked = true));
