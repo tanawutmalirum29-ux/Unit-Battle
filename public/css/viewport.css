@@ -1551,10 +1551,8 @@ html :is(.mail-fab-detail, #social .chat-msg, #shade td, .acctblock-line) { over
 
 /* Shop: keep the banner and bag fixed, scroll only the product cards. */
 #app:has(.bazaar) { grid-template-rows: clamp(64px, 15dvh, 125px) minmax(0, 1fr); }
-#app .scene.bazaar { background-position: center 35%; touch-action: none; }
+#app .scene.bazaar { background-position: center 35%; background-size: cover; touch-action: none; }
 #app .bazaar .scene-title { padding-block: 5px; gap: 3px; }
-#app .bazaar h1, #app > .box:has(.shelf) > p,
-#app > .box:has(.shelf) > .line > h2 { display: none; }
 #app > .box:has(.shelf) > .line { justify-content: flex-end; flex: none; }
 #app .collection.shelf {
   min-height: 0;
@@ -1570,6 +1568,12 @@ html :is(.mail-fab-detail, #social .chat-msg, #shade td, .acctblock-line) { over
 }
 #app .shelf * { touch-action: pan-y; }
 #app .shelf .unit { max-height: none; }
-#app .shelf .unit .image { flex: none; aspect-ratio: 1; }
+#app .shelf .unit .image { flex: none; aspect-ratio: 1.45; }
+@media (max-width: 650px) {
+  #app .shelf .unit .image { aspect-ratio: 1.1; }
+}
+@media (max-height: 450px) and (min-width: 540px) {
+  #app .shelf .unit .image { max-height: 85px; }
+}
 #app .shelf::-webkit-scrollbar { width: 5px; }
 #app .shelf::-webkit-scrollbar-thumb { background: #617fad; border-radius: 4px; }
