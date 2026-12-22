@@ -153,6 +153,13 @@ function map(zoneNo = chapter(s.stage), center = true) {
     { wide: true, layout: 'adventure-map' },
   );
   const list = $('#shade .adventure-map .stages');
+  // Replace the scroll container on chapter changes to discard native momentum and retained focus.
+  if (!center) {
+    const fresh = list.cloneNode(true);
+    list.replaceWith(fresh);
+    fresh.scrollTop = 0;
+    return;
+  }
   list.scrollTop = 0;
   const row = center && list.querySelector('.here');
   if (row) {
