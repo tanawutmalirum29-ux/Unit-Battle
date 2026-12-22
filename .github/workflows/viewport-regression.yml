@@ -1,0 +1,20 @@
+name: Viewport regression
+on:
+  push:
+    branches: ['fix/adventure-native-scroll', 'fix/shop-scroll-layout']
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  viewport:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npx playwright-core install --with-deps chromium
+      - run: npm run test:viewport
