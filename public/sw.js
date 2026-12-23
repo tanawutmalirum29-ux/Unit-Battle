@@ -3,7 +3,7 @@
 // แคชเฉพาะไฟล์หน้าตา (html/css/js/icons) เพื่อให้เปิดแอปได้เร็ว/ออฟไลน์ได้บางส่วน
 // ส่วน /api/* ปล่อยผ่านเน็ตเวิร์กเสมอ ห้ามแคชเด็ดขาด เพราะเป็นข้อมูลเกมสด (เงิน, กระเป๋า, ผลสุ่ม ฯลฯ)
 
-const CACHE_VERSION = "ub-shell-v20";
+const CACHE_VERSION = "ub-shell-v21";
 const APP_SHELL = [
   "/pages/game.html", "/dist/game.js", "/dist/game.css", "/img/ui/skills.webp",
   "/img/ui/chest.webp", "/img/ui/chest-open.webp", "/img/ui/quest-daily.webp", "/img/ui/quest-weekly.webp",
@@ -34,6 +34,14 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
 
   if (req.method !== "GET") return; // POST /api/... ฯลฯ ปล่อยผ่านตามปกติเสมอ
+
+  // Admin pages/assets must never be cached or served from an old offline shell.
+  let path;
+  try { path = decodeURIComponent(url.pathname); } catch { path = url.pathname; }
+  if (/(?:^|\/)admin(?:$|[-_.;\/])/i.test(path)) {
+    event.respondWith(fetch(req, { cache: 'no-store' }));
+    return;
+  }
 
   // ข้อมูลเกม/เศรษฐกิจ/ล็อกอิน ต้องสดเสมอ ห้ามแคช
   if (url.origin !== self.location.origin || url.pathname === "/health" || url.pathname.startsWith("/api/")) {

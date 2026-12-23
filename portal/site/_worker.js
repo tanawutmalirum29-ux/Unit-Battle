@@ -2,6 +2,30 @@
 const help = new Set(['/privacy', '/delete-account', '/account-help.js', '/help.css', '/compact.css']);
 const json = (body, status = 200) => Response.json(body, {status, headers:{'Cache-Control':'no-store'}});
 
+// Only player-facing API namespaces may cross the GAME service binding.
+const playerApi = new Set(['players', 'runs', 'leaderboard', 'progress', 'auth',
+  'billing', 'economy', 'mailbox', 'helpers', 'guilds', 'battle', 'pvp', 'daily']);
+
+export function isPublicPath(rawPath) {
+  // Reject ambiguous separators, double encoding and control characters before
+  // either origin redirects or dispatch. Inspect decoded paths as well as raw.
+  if (/%(?:2f|5c|25)/i.test(rawPath)) return false;
+  let path;
+  try { path = decodeURIComponent(rawPath); } catch { return false; }
+  if (/[\\\u0000-\u001f\u007f]/.test(path) || path.includes('//') ||
+      path.split('/').some(segment => segment === '.' || segment === '..')) return false;
+  const parts = path.toLowerCase().split('/');
+  // Includes direct HTML, extensionless aliases, stylesheet and nested assets.
+  if (parts.some(segment => /^admin(?:$|[-_.;])/.test(segment))) return false;
+  if (rawPath === '/api/account/delete-request') return true;
+  if (parts[1] === 'api') {
+    // Require canonical literal prefix: no alternate casing/encoding of API paths.
+    return rawPath.startsWith('/api/') &&
+      playerApi.has(rawPath.split('/')[2]) && playerApi.has(parts[2]);
+  }
+  return true;
+}
+
 async function deletion(request, env, demo) {
   const auth = request.headers.get('Authorization');
   if (!auth?.startsWith('Bearer ')) return json({error:'login required'}, 401);
@@ -26,6 +50,7 @@ async function deletion(request, env, demo) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (!isPublicPath(url.pathname)) return json({error:'not found'}, 404);
     const demo = env.DEMO_PORTAL === '1';
     const origin = demo ? 'https://unitbattle-test.pages.dev' : 'https://unitbattle.pages.dev';
     if (url.origin !== origin) {
@@ -33,10 +58,6 @@ export default {
       return Response.redirect(origin + url.pathname + url.search, 302);
     }
     if (url.pathname === '/') return Response.redirect(origin + '/pages/game.html', 302);
-    const admin = /^\/(?:pages\/)?admin-251029(?:\.html)?\/?$/.test(url.pathname);
-    if (admin && url.pathname !== '/pages/admin-251029.html') {
-      return Response.redirect(origin + '/pages/admin-251029.html', 302);
-    }
     if (url.pathname === '/api/account/delete-request') return deletion(request, env, demo);
     if (url.pathname === '/.well-known/assetlinks.json') {
       const sha = env.PLAY_CERT_SHA256;
@@ -51,14 +72,7 @@ export default {
       });
     }
     let response = help.has(url.pathname) ? await env.ASSETS.fetch(request) : await env.GAME.fetch(request);
-    if (url.pathname === '/api/admin/login' && response.status === 503) {
-      return json({error:'ระบบยังไม่ได้เปิดให้ผู้ดูแลเข้าสู่ระบบ โปรดตรวจการตั้งค่า ADMIN_CODE ใน Cloudflare'}, 503);
-    }
-    if (admin) {
-      response = new HTMLRewriter().on('#gate .muted, #gateScreen .muted', {
-        element(el) { el.setInnerContent(demo ? 'เซิร์ฟเวอร์ทดสอบ · กรอกรหัสผู้ดูแล' : 'เกมหลัก · กรอกรหัสผู้ดูแล'); },
-      }).transform(response);
-    } else if (response.ok && response.headers.get('content-type')?.includes('text/html') && url.pathname.startsWith('/pages/')) {
+    if (response.ok && response.headers.get('content-type')?.includes('text/html') && url.pathname.startsWith('/pages/')) {
       const html = new HTMLRewriter().on('#acctProfileCard', {
         element(el) {
           el.after('<nav style="display:flex;gap:16px;justify-content:center;font-size:14px;padding:5px 0">' +
@@ -76,7 +90,7 @@ export default {
     out.headers.set('X-Content-Type-Options', 'nosniff');
     out.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
     out.headers.set('X-Frame-Options', 'DENY');
-    if (demo || admin) out.headers.set('X-Robots-Tag', 'noindex');
+    if (demo) out.headers.set('X-Robots-Tag', 'noindex');
     if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/pages/') || help.has(url.pathname))
       out.headers.set('Cache-Control', 'no-store');
     return out;

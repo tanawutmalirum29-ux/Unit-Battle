@@ -64,6 +64,14 @@ npm run dev:cf
 | Deploy command สำหรับ `main` | `npx wrangler deploy` |
 | Deploy command สำหรับสาขาทดสอบ | `npx wrangler preview` |
 
+## แยกระบบผู้ดูแลออกจาก Pages
+
+- ผู้เล่นใช้ `https://unitbattle.pages.dev` ตามเดิม โดย Pages ส่งเฉพาะ API ผู้เล่นผ่าน Service Binding `GAME` ไปยัง Worker `unit-battle`
+- ผู้ดูแลใช้ URL ของ Worker โดยตรง ต่อท้าย `/admin-251029` (ดูโดเมนจริงใน Cloudflare Dashboard ของ Worker)
+- ตั้ง `ADMIN_CODE` เป็น Runtime Secret เฉพาะ Worker ไม่ใช่ Pages หรือ Build variable; ไม่ตั้งจะปิดการเข้าสู่ระบบผู้ดูแล
+- Pages ทั้งเกมหลักและเกมทดสอบปฏิเสธหน้าและ API แอดมิน รวมถึงไฟล์และ URL ที่เข้ารหัส ก่อนส่งผ่าน binding
+- ไม่เปลี่ยน binding ฐานข้อมูลหรือชื่อ Durable Object เดิม ทดสอบด้วย `node --test test/portal.test.js` และ `npm run test:cf` ก่อนเผยแพร่ทั้งสองบริการ
+
 ## ใช้ Node.js กับ PostgreSQL ที่เตรียมไว้หรือ Railway
 
 ตั้ง root directory ของบริการเป็น `/` แล้วกำหนดตัวแปรของโฮสต์หรือสร้างไฟล์ `.env` ที่รากตาม [.env.example](.env.example) เก็บรหัสผ่านและค่าจริงไว้นอก Git
