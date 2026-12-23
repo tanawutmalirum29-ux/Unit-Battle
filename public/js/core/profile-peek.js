@@ -16,7 +16,7 @@
 
   function escapeHtml(s) {
     const d = document.createElement("div");
-    d.textContent = s == null ? "" : String(s);
+    d.textContent = GameArt.text(s);
     return d.innerHTML;
   }
 
@@ -71,15 +71,14 @@
   }
 
   function renderProfileCard(profile) {
-    const avatarIcon = profile.avatar ? avatarMarkup(profile.avatar) : "<span class=gicon-shield></span>";
-    const ringCls = profile.frame ? tierRarityClass(profile.frame.tier) : "";
+    const avatarIcon = avatarMarkup(profile.avatar);
     const badgesHtml = profile.badges.length
-      ? profile.badges.map((b) => `<span class="pp-badge-tag ${tierRarityClass(b.tier)}" title="${escapeHtml(b.desc)}">${b.icon} ${escapeHtml(b.name)}</span>`).join("")
+      ? profile.badges.map((b) => `<span class="pp-badge-tag ${tierRarityClass(b.tier)}" title="${escapeHtml(b.desc)}">${GameArt.badge(b.icon)} ${escapeHtml(b.name)}</span>`).join("")
       : `<span class="pp-badge-tag">ยังไม่มีเหรียญที่โชว์</span>`;
 
     return `
       <div class="pp-profile-card">
-        <div class="pp-avatar-ring ${ringCls}">${avatarIcon}</div>
+        <div class="pp-avatar-ring frame-fx">${avatarIcon}${GameArt.frame(profile.frame?.key)}</div>
         <div style="min-width:0">
           <div class="pp-name">${escapeHtml(profile.username)} ${Presence.presenceMountHtml({ accountStatus: profile.accountStatus, suspendedUntil: profile.suspendedUntil, lastSeenAt: profile.lastSeenAt })}</div>
           <div class="pp-id">ID: ${escapeHtml(profile.publicId || "-")}</div>
@@ -178,7 +177,7 @@
     if (_currentProfile !== selected) return;
     _selectedReason = null;
 
-    document.getElementById("ppReasonTargetHint").textContent = `กำลังรายงาน: ${_currentProfile.username}`;
+    document.getElementById("ppReasonTargetHint").textContent = `กำลังรายงาน: ${GameArt.text(_currentProfile.username)}`;
     document.getElementById("ppReportDetails").value = "";
     document.getElementById("ppReasonList").innerHTML = (_reasons.length ? _reasons : Object.entries(REASON_LABELS_FALLBACK).map(([key, label]) => ({ key, label })))
       .map((r) => `

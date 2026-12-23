@@ -92,22 +92,6 @@
   border: 2px solid var(--accent);
   box-shadow: 0 0 12px rgba(91, 110, 245, 0.4);
 }
-.pp-avatar-ring.rarity-Rare {
-  border-color: var(--c-rare);
-  box-shadow: 0 0 14px rgba(61, 139, 255, 0.55);
-}
-.pp-avatar-ring.rarity-Epic {
-  border-color: var(--c-epic);
-  box-shadow: 0 0 14px rgba(178, 107, 255, 0.55);
-}
-.pp-avatar-ring.rarity-Legendary {
-  border-color: var(--c-legend);
-  box-shadow: 0 0 16px rgba(255, 180, 61, 0.6);
-}
-.pp-avatar-ring.rarity-Mythical {
-  border-color: var(--c-mythical);
-  box-shadow: 0 0 16px rgba(255, 79, 180, 0.6);
-}
 .pp-name {
   font-size: 17px;
   font-weight: 800;

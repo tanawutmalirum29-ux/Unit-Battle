@@ -5,12 +5,12 @@ import './pages.js';
 export const $ = (selector, parent = document) => parent.querySelector(selector);
 export const $$ = (selector, parent = document) => [...parent.querySelectorAll(selector)];
 export const esc = (value) =>
-  String(value ?? '').replace(
+  GameArt.text(value).replace(
     /[&<>"']/g,
     (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
   );
 export const fmt = (value) => Number(value || 0).toLocaleString('en-US');
-export const icon = (key, cls = '') => `<img class="pix ${cls}" alt="" src="/img/ui/${key}.webp">`;
+export const icon = (key, cls = '') => `<img class="pix ${cls}" alt="" decoding="sync" src="/img/ui/${key}.webp">`;
 export const coin = (value) => `<span class="amount">${icon('coin')}${fmt(value)}</span>`;
 export const rarities = ['Common', 'Rare', 'Epic', 'Legendary', 'Mythical', 'Cosmic'];
 export const roles = {
@@ -60,13 +60,15 @@ export const drops = (obj) =>
     .filter(([, v]) => v > 0)
     .map(([k, v]) => resource(k, v))
     .join('');
-export function portrait(unit, cls = '', art) {
+function portraitKey(unit) {
   const name = unit.name || unit;
-  const code = art ||
-    UNIT_ART[name === 'Dragon' && unit.isEnemy ? 'Dragon (boss)' : name] ||
+  return UNIT_ART[name === 'Dragon' && unit.isEnemy ? 'Dragon (boss)' : name] ||
     UNIT_ART[unit.class || name.split(' Lv')[0]];
+}
+export function portrait(unit, cls = '', art) {
+  const code = art || portraitKey(unit);
   if (!code) return icon('helmet', cls);
-  return `<img class="portrait ${cls}" src="/img/units/${code}.webp" alt="${esc(name)}" loading="lazy">`;
+  return GameArt.full(code, ('portrait ' + cls).trim(), `/img/units/${code}.webp`, esc(unit.name || unit));
 }
 export const stars = (c) => `<span class="stars">${icon('star')}${c.stars || 1}</span>`;
 export const stats = (c) => {
@@ -75,14 +77,16 @@ export const stats = (c) => {
     <span title="โจมตี">${icon('sword')}${fmt(s.atk)}</span><span title="ป้องกัน">${icon('shield')}${fmt(s.def)}</span></div>`;
 };
 export function card(c, action, id, tag = '', sub = '') {
+  const art = action === 'catalog-item' ? GameArt.preview(portraitKey(c), 'portrait') : '';
   return `<button data-entry="${esc(id)}" class="unit ${c.rarity || 'monster'}" data-do="${action}" data-id="${esc(id)}">
-    <span class="image">${portrait(c)}${tag}
+    <span class="image">${art || portrait(c)}${tag}
       ${c.level ? `<span class="level">Lv.${esc(c.level)}</span>${stars(c)}` : ''}
     </span><strong>${esc(c.name)}</strong>${sub}</button>`;
 }
 export function equipmentIcon(item) {
   if (Object.hasOwn(EQUIPMENT_ART, item.name)) {
-    return `<img class="pix item-art" src="/img/gear/${EQUIPMENT_ART[item.name]}.webp" alt="" loading="lazy">`;
+    const code = EQUIPMENT_ART[item.name];
+    return GameArt.full(code, 'pix item-art', `/img/gear/${code}.webp`);
   }
   return icon({ Weapon: 'sword', Armor: 'shield', Accessory: 'crown' }[item.type] || 'bag');
 }
@@ -189,23 +193,27 @@ export async function transact(task) {
 let toastTimer;
 export function toast(message) {
   const el = $('#notice');
-  el.textContent = message;
+  el.textContent = GameArt.text(message);
   el.hidden = false;
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => (el.hidden = true), 3000);
 }
-let formerFocus, afterClose;
+let formerFocus, afterClose, onBack;
+function dismissModal() {
+  if (!onBack?.()) closeModal();
+}
 export function closeModal() {
   const notify = afterClose;
-  afterClose = undefined;
+  afterClose = onBack = undefined;
   $('#shade')?.remove();
   document.documentElement.classList.remove('dialog-open');
   if (formerFocus?.isConnected) formerFocus.focus({ preventScroll: true });
   notify?.();
 }
 // Named layouts manage their own scroll region. Generic dialogs use the pager.
-export function modal(title, html, { wide = false, layout = '', onClose } = {}) {
+export function modal(title, html, { wide = false, layout = '', onClose, back } = {}) {
   afterClose = onClose;
+  onBack = back;
   if ($('#shade .dialog')?.getAttribute('aria-label') === title) {
     GameUpdates.patch($('#shade .dialog-body'), html);
     return;
@@ -214,7 +222,7 @@ export function modal(title, html, { wide = false, layout = '', onClose } = {}) 
     formerFocus = document.activeElement;
     document.documentElement.insertAdjacentHTML('beforeend', '<div id="shade"></div>');
     $('#shade').onclick = (e) => {
-      if (e.target.id === 'shade' || e.target.closest('[data-close]')) closeModal();
+      if (e.target.id === 'shade' || e.target.closest('[data-close]')) dismissModal();
     };
   }
   document.documentElement.classList.add('dialog-open');
@@ -233,7 +241,7 @@ export function details(unit, extra = '') {
     ${stats(unit)}</div></div><div class="ability">${skillIcon(unit.skill)}</div>${extra}`;
 }
 export function teamSelector() {
-  return gameChoice('teams', 'เลือกทีม', state.teamSets.map((d, i) => [i, d.name, d.indexes.length + '/4']), state.slot);
+  return gameChoice('teams', 'เลือกทีม', state.teamSets.map((d, i) => [i, GameArt.text(d.name), d.indexes.length + '/4']), state.slot);
 }
 export function picker(title, rows, selected) {
   return `<div class="tabs" aria-label="${title}">${rows
@@ -266,13 +274,13 @@ export function mountHeader() {
       <button class="tool quests" title="ภารกิจและรางวัล" aria-label="ภารกิจและรางวัล" data-do="quests">${icon('quest')}</button>
       <button class="tool mail" title="จดหมาย" aria-label="จดหมาย" data-do="mail">${icon('mail')}</button>
       <button class="identity" data-do="account" title="บัญชีผู้เล่น" aria-label="${logged() ? 'บัญชีผู้เล่น' : 'เข้าสู่ระบบ'}">
-        <i id="playerArt">${portrait('นักดาบฝึกหัด')}</i><span>${logged() ? esc(GameAPI.getUsername()) : 'เข้าสู่ระบบ'}</span></button>
+        <i id="playerArt" class="frame-fx">${logged() ? AccountPanel.cachedArt() || avatarMarkup() : portrait('นักดาบฝึกหัด')}</i><span>${logged() ? esc(GameAPI.getUsername()) : 'เข้าสู่ระบบ'}</span></button>
     </div></div>`;
   document.body.prepend(header);
   document.documentElement.insertAdjacentHTML('beforeend', '<div hidden role="status" id="notice"></div>');
   document.addEventListener('keydown', (e) => {
     if (!$('#shade') || $('.ui-popup-overlay.open')) return;
-    if (e.key === 'Escape') closeModal();
+    if (e.key === 'Escape') dismissModal();
     if (e.key === 'Tab') {
       const nodes = $$('#shade :is(a,button,input,select,[tabindex="0"]):not(:disabled)').filter((el) => el.offsetWidth);
       const first = nodes[0],

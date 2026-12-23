@@ -1,0 +1,60 @@
+.symbol-art {
+  display: inline-block;
+  background: url('/img/ui/avatars.webp') no-repeat;
+  background-size: 500% 400%;
+}
+.emblem-art {
+  width: 1.15em;
+  height: 1.15em;
+  border-radius: 50%;
+  vertical-align: middle;
+}
+.enemy-art {
+  background: url('/img/ui/bestiary.webp') no-repeat;
+  background-size: 2000% 2000%;
+}
+.preview-art {
+  background: url('/img/ui/previews.webp') no-repeat;
+  background-size: 1500% 1500%;
+}
+.frame-art {
+  display: inline-block;
+  width: 1.6em;
+  aspect-ratio: 1;
+  vertical-align: middle;
+  background: url('/img/ui/frames.webp') no-repeat;
+  background-size: 300% 200%;
+  pointer-events: none;
+}
+.frame-fx {
+  position: relative;
+}
+.frame-fx:has(> .frame-art) {
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+.frame-fx > .frame-art {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -48%);
+  width: 142%;
+  z-index: 2;
+}
+#mast #playerArt > .frame-art {
+  max-width: none;
+}
+
+/* Crop the square preview just like object-fit:cover on a wide or tall card.
+   The crop stays fixed when the high-resolution image finishes decoding. */
+@supports (width: 1cqw) {
+  #app .collection .unit .image { container-type: size; }
+  #app .collection .unit .image > img.portrait {
+    width: 100cqmax;
+    height: 100cqmax;
+    max-width: none;
+    max-height: none;
+    inset: 45% auto auto 50%;
+    translate: -50% -45%;
+  }
+}

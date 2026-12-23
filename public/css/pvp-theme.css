@@ -138,13 +138,9 @@ body > h2::after{
 #leaderboardList .lb-row:nth-child(1) .lb-rank{ color:#facc15; font-size:16px; }
 #leaderboardList .lb-row:nth-child(2) .lb-rank{ color:#cbd5e1; font-size:15.5px; }
 #leaderboardList .lb-row:nth-child(3) .lb-rank{ color:#cd7f32; font-size:15px; }
-#leaderboardList .lb-row:nth-child(1) .lb-rank::before{ content:"🥇"; display:block; font-size:15px; }
-#leaderboardList .lb-row:nth-child(2) .lb-rank::before{ content:"🥈"; display:block; font-size:14px; }
-#leaderboardList .lb-row:nth-child(3) .lb-rank::before{ content:"🥉"; display:block; font-size:14px; }
+#leaderboardList .lb-row:nth-child(-n+3) .lb-rank::before{ content:""; display:block; width:1em; height:1em; background:url(/img/ui/trophy.webp) center/contain; }
 #leaderboardList .lb-row:nth-child(-n+3) .lb-name{ font-size:14.5px; }
 #leaderboardList .lb-row:nth-child(-n+3) .lb-rating{ color:var(--arena-accent-2); }
-/* row 1-3's "#N" text sits alongside the medal emoji since it isn't wrapped
-   in its own span in the markup — keep both visible, medal just leads */
 #leaderboardList .lb-row:nth-child(-n+3) .lb-rank{ display:flex; flex-direction:column; align-items:center; gap:1px; line-height:1.1; }
 
 .lb-row.me{

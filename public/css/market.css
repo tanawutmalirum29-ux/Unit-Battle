@@ -95,30 +95,56 @@
 }
 .rate-option {
   display: grid;
-  grid-template-columns: 46px minmax(0, 1fr) auto 24px;
+  grid-template-columns: 46px minmax(0, 1fr) auto 44px;
   gap: 12px;
   align-items: center;
-  padding: 9px 12px 9px 9px;
+  padding: 9px 2px 9px 9px;
   border: 1px solid #35496f;
   border-radius: 9px;
   background: #101b36;
-  cursor: pointer;
 }
 .rate-option + .rate-option {
   margin-top: 6px;
 }
 @media (hover: hover) {
-  .rate-option:hover {
-    background: #1f3057;
+  #shade .rate-art:hover {
+    box-shadow: 0 0 0 2px var(--gold);
   }
 }
-.rate-art {
+.rate-check {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  cursor: pointer;
+}
+#shade .rate-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  padding: var(--rate-pad);
+}
+.rate-detail > * { flex: none; }
+.rate-detail .bio { margin-top: auto; }
+.rate-detail .ability { margin: 0; }
+#shade .rate-detail [data-back] { margin-bottom: auto; }
+#shade .rate-detail .bio > .portrait,
+#shade .bio > .pix.item-art {
+  flex: none;
+  width: min(36%, 160px);
+  height: auto;
+  aspect-ratio: 1;
+}
+.rate-detail .bio > div { min-width: 0; overflow-wrap: anywhere; }
+.rate-detail .ability [data-skill] { flex: none; }
+#shade .rate-art {
+  width: 100%;
   position: relative;
   border-radius: 6px;
   overflow: hidden;
   aspect-ratio: 1;
 }
-.rate-art img {
+.rate-art > * {
   display: block;
   width: 100%;
   height: 100%;
@@ -173,8 +199,8 @@
 }
 @media (max-width: 480px), (max-height: 480px) {
   .rate-option {
-    grid-template-columns: 38px minmax(0, 1fr) auto 24px;
-    padding: 7px;
+    grid-template-columns: 38px minmax(0, 1fr) auto 44px;
+    padding: 5px 0 5px 7px;
     gap: 7px;
     font-size: 14px;
   }
@@ -336,7 +362,7 @@
 }
 .pix.item-art {
   border-radius: 8px;
-  background: #0e142a;
+  background-color: #0e142a;
   image-rendering: auto;
 }
 #app .item-card .image {
@@ -358,8 +384,6 @@
   font-weight: 500;
 }
 #shade .bio .pix.item-art {
-  width: 100%;
-  height: auto;
   border: 2px solid var(--tier);
 }
 #shade .gold .amount {

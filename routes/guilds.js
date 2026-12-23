@@ -14,7 +14,7 @@ const { requireAuth, blockGuests } = require('../middleware/auth');
 const { getMembership, isLeaderOrOfficer, hasGuildPermission, rankPointsOf, disbandGuildTx, ensureGuildBossStateTx, grantGuildExpTx } = require('../db/guildHelpers');
 const {
   GUILD_NAME_MIN, GUILD_NAME_MAX, GUILD_TAG_MIN, GUILD_TAG_MAX,
-  GUILD_DESC_MAX, GUILD_CREATE_COST, GUILD_EMBLEMS, GUILD_JOIN_MODES,
+  GUILD_DESC_MAX, GUILD_CREATE_COST, GUILD_EMBLEMS, guildEmblem, GUILD_JOIN_MODES,
   DONATION_MIN, DONATION_MAX, DONATION_DAILY_LIMIT, contributionForDonation,
   DONATION_DAILY_MONEY_CAP, DONATION_DAILY_CONTRIBUTION_CAP, DONATION_DAILY_GUILD_EXP_CAP,
   currentGameDayStart, currentGameDayEnd,
@@ -37,7 +37,7 @@ function guildSummary(row) {
     name: row.name,
     tag: row.tag,
     description: row.description,
-    emblem: row.emblem,
+    emblem: guildEmblem(row.emblem),
     leaderId: row.leader_id,
     joinMode: row.join_mode,
     maxMembers: row.max_members,
@@ -522,7 +522,7 @@ router.get('/invites/mine', requireAuth, asyncHandler(async (req, res) => {
     [req.playerId]
   );
   res.json(rows.map((r) => ({
-    inviteId: r.id, guildId: r.guild_id, guildName: r.name, guildTag: r.tag, emblem: r.emblem,
+    inviteId: r.id, guildId: r.guild_id, guildName: r.name, guildTag: r.tag, emblem: guildEmblem(r.emblem),
     inviterUsername: r.inviter_username, createdAt: r.created_at,
   })));
 }));

@@ -232,7 +232,7 @@
 
     overlay.innerHTML = `
       <div id="acctblock-box" class="${isBanned ? "banned" : "suspended"}">
-        <div class="acctblock-icon">${isBanned ? "<span class=gicon-block></span>" : "⏳"}</div>
+        <div class="acctblock-icon">${isBanned ? "<span class=gicon-block></span>" : "<span class=gicon-hourglass></span>"}</div>
         <h2>${isBanned ? "บัญชีของคุณถูกแบน" : "บัญชีของคุณถูกระงับชั่วคราว"}</h2>
         ${lines.join("")}
         <button id="acctblock-exit"><span class=gicon-door></span> ออกจากเกม</button>
@@ -258,7 +258,7 @@
 
   function escapeHtmlLocal(s) {
     const div = document.createElement("div");
-    div.textContent = String(s);
+    div.textContent = GameArt.text(s);
     return div.innerHTML;
   }
 

@@ -54,7 +54,7 @@ function renderBattlefield() {
       </div>
       <div class="meta">HP: ${Math.max(0, p.hp)} / ${maxHp}</div>
       <div style="font-size:9.5px">ATK: ${atkNow} • DEF: ${defNow}</div>
-      <div class="meta">Skill: ${p.skill}${p.cooldown > 0 ? ` <span class="skill-cd">⏳${p.cooldown}</span>` : ""}</div>
+      <div class="meta">Skill: ${p.skill}${p.cooldown > 0 ? ` <span class="skill-cd"><span class=gicon-hourglass></span>${p.cooldown}</span>` : ""}</div>
     `;
     pBox.appendChild(el);
 
@@ -92,7 +92,7 @@ function renderBattlefield() {
       </div>
       <div class="meta">HP: ${Math.max(0, e.hp)} / ${maxHp}</div>
       <div style="font-size:9.5px">ATK: ${atkNow} • DEF: ${defNow}</div>
-      <div class="meta">Skill: ${e.skill}${e.cooldown > 0 ? ` <span class="skill-cd">⏳${e.cooldown}</span>` : ""}</div>
+      <div class="meta">Skill: ${e.skill}${e.cooldown > 0 ? ` <span class="skill-cd"><span class=gicon-hourglass></span>${e.cooldown}</span>` : ""}</div>
     `;
     eBox.appendChild(el);
 

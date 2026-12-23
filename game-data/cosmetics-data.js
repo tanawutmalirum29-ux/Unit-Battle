@@ -30,30 +30,10 @@ const {
 const { CHARACTER_DB } = require('../public/js/data/character-data');
 const { UNIT_ART } = require('../public/js/data/portraits');
 
+const { avatars } = require('../public/js/data/art');
 const AVATAR_CATALOG = [
-  ...Object.keys(CHARACTER_DB).map(name => ({
-    key: UNIT_ART[name], name, icon: '🛡️'
-  })),
-  { key: 'shield', icon: '🛡️', name: 'โล่นักรบ' },
-  { key: 'sword', icon: '⚔️', name: 'ดาบคู่' },
-  { key: 'dragon', icon: '🐉', name: 'มังกร' },
-  { key: 'wolf', icon: '🐺', name: 'หมาป่า' },
-  { key: 'eagle', icon: '🦅', name: 'อินทรี' },
-  { key: 'fire', icon: '🔥', name: 'เปลวเพลิง' },
-  { key: 'ice', icon: '❄️', name: 'น้ำแข็ง' },
-  { key: 'lightning', icon: '⚡', name: 'สายฟ้า' },
-  { key: 'star', icon: '⭐', name: 'ดวงดาว' },
-  { key: 'moon', icon: '🌙', name: 'จันทรา' },
-  { key: 'crown', icon: '👑', name: 'มงกุฎ' },
-  { key: 'skull', icon: '💀', name: 'กะโหลก' },
-  { key: 'ghost', icon: '👻', name: 'วิญญาณ' },
-  { key: 'demon', icon: '😈', name: 'ปีศาจ' },
-  { key: 'angel', icon: '😇', name: 'เทวทูต' },
-  { key: 'robot', icon: '🤖', name: 'จักรกล' },
-  { key: 'alien', icon: '👽', name: 'เอเลี่ยน' },
-  { key: 'ninja', icon: '🥷', name: 'นินจา' },
-  { key: 'wizard', icon: '🧙', name: 'จอมเวท' },
-  { key: 'genie', icon: '🧞', name: 'ยักษ์จินนี่' },
+  ...Object.keys(CHARACTER_DB).map(name => ({ key: UNIT_ART[name], name })),
+  ...Object.entries(avatars).map(([key, name]) => ({ key, name })),
 ];
 
 function findAvatar(key) {

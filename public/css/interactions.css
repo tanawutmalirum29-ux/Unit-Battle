@@ -200,3 +200,27 @@ html[data-keyboard] .ui-popup-prompt .popup-heading { display: none; }
   }
   @keyframes shine { from { translate: -120% 0; } to { translate: 120% 0; } }
 }
+
+/* Move the page under the fixed HUD. Within a page only the changing panels
+   travel, so the party, filters and selected portraits stay in place. */
+:root[data-slide] { view-transition-name: none; }
+:root[data-slide="page"] #app,
+:root[data-slide="roster"] .vault > .line,
+:root[data-slide="mode"] #app > .scene,
+:root[data-slide="summon"] #app > .scene { view-transition-name: content; }
+:root[data-slide="mode"] .scout,
+:root[data-slide="summon"] #app > .box { view-transition-name: panel; }
+:root[data-slide]::view-transition { pointer-events: none; }
+:root[data-slide]::view-transition-group(*) {
+  overflow: clip;
+  animation-duration: 240ms;
+  animation-timing-function: cubic-bezier(.23,.72,.21,1);
+}
+:root[data-slide]::view-transition-old(*),
+:root[data-slide]::view-transition-new(*) {
+  mix-blend-mode: normal;
+  animation: slide-in 240ms cubic-bezier(.23,.72,.21,1) both;
+}
+:root[data-slide]::view-transition-old(*) { animation-name: slide-out; }
+@keyframes slide-in { from { transform: translateX(var(--slide-from)); } }
+@keyframes slide-out { to { transform: translateX(calc(-1 * var(--slide-from))); } }

@@ -121,7 +121,7 @@
   gap: 10px;
 }
 .gear-row > div,
-.check > span:first-of-type,
+.check > .portrait + span,
 .banners button > div {
   flex: 1;
   min-width: 0;

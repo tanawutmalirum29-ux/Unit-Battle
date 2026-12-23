@@ -115,7 +115,7 @@ header.topbar::after{
   background:linear-gradient(135deg, rgba(250,204,21,.22), rgba(250,204,21,.1)) !important;
   border:1px solid rgba(250,204,21,.4);
 }
-.role-leader::before{ content:"👑"; font-size:10px; line-height:1; }
+.role-leader::before{ content:""; display:inline-block; width:1em; height:1em; background:url(/img/ui/crown.webp) center/contain; }
 .role-officer{
   background:color-mix(in srgb, var(--guild-accent) 18%, transparent) !important;
   color:color-mix(in srgb, var(--guild-accent) 85%, #fff) !important;

@@ -47,15 +47,15 @@ export function friends({ root, byId, every }) {
 
   async function renderMyHelper() {
     const mount = byId('myHelperMount');
-    mount.innerHTML = '<div class="helper-none">กำลังโหลด…</div>';
+    if (!mount.children.length) mount.innerHTML = '<div class="helper-none">กำลังโหลด…</div>';
     const data = await GameAPI.fetchMyHelper();
     if (!data || !data.card) {
-      mount.innerHTML = `
+      GameUpdates.patch(mount, `
         <div class="helper-none">ยังไม่ได้ตั้งตัวช่วยเหลือ</div>
         <button type="button" class="set-helper-btn" id="openHelperPickerBtn"><span class=gicon-plus></span> ตั้งตัวช่วยเหลือ</button>
-      `;
+      `);
     } else {
-      mount.innerHTML = `
+      GameUpdates.patch(mount, `
         <div class="helper-card">
           <div class="friend-helper-info">${helperPreviewHtml(data.card)}</div>
           <div class="friend-actions">
@@ -63,16 +63,16 @@ export function friends({ root, byId, every }) {
             <button type="button" class="remove-friend-btn" id="clearHelperBtn"><span class=gicon-close></span> ยกเลิก</button>
           </div>
         </div>
-      `;
-      byId('clearHelperBtn').addEventListener('click', async () => {
+      `);
+      byId('clearHelperBtn').onclick = async () => {
         if (!(await uiConfirm('ยกเลิกการตั้งตัวช่วยเหลือ? เพื่อนจะขอยืมตัวนี้ไม่ได้อีก'))) return;
         const result = await GameAPI.clearMyHelper();
         if (result?.ok) renderMyHelper();
         else alert(result?.error || 'ทำรายการไม่สำเร็จ');
-      });
+      };
     }
     const openBtn = byId('openHelperPickerBtn');
-    if (openBtn) openBtn.addEventListener('click', openHelperPicker);
+    if (openBtn) openBtn.onclick = openHelperPicker;
   }
 
   async function openHelperPicker() {
@@ -125,13 +125,13 @@ export function friends({ root, byId, every }) {
   // just a different data source and empty-state message per panel.
   async function renderHelperList(mountId, fetchFn, emptyMsg) {
     const mount = byId(mountId);
-    mount.innerHTML = '<div class="helper-none">กำลังโหลด…</div>';
+    if (!mount.children.length) mount.innerHTML = '<div class="helper-none">กำลังโหลด…</div>';
     const list = await fetchFn();
     if (!list.length) {
       mount.innerHTML = `<div class="helper-none">${emptyMsg}</div>`;
       return;
     }
-    mount.innerHTML = list
+    GameUpdates.patch(mount, list
       .map((f) => {
         let actionHtml;
         if (!f.helper) {
@@ -144,7 +144,7 @@ export function friends({ root, byId, every }) {
           actionHtml = `<button type="button" class="borrow-btn" data-lender-id="${escapeHtml(f.friendId)}"><span class=gicon-help></span> ขอความช่วยเหลือ</button>`;
         }
         return `
-        <div class="friend-helper-row" data-friend-id="${escapeHtml(f.friendId)}">
+        <div class="friend-helper-row" data-entry="${escapeHtml(f.friendId)}" data-friend-id="${escapeHtml(f.friendId)}">
           <div class="friend-helper-info">
             <div class="friend-name-row">
               <span class="friend-name">${escapeHtml(f.username)}</span>
@@ -156,7 +156,7 @@ export function friends({ root, byId, every }) {
         </div>
       `;
       })
-      .join('');
+      .join(''));
     Presence.refreshMounts(mount);
   }
 

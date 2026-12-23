@@ -53,7 +53,7 @@ function endRoundAll() {
             log(`<span class=gicon-mute></span> Debuff Silence หมดเวลาแล้ว`, "system");
             break;
           case "TimeStop":
-            log(`⏳ Debuff Time Stop หมดเวลาแล้ว`, "system");
+            log(`Debuff Time Stop หมดเวลาแล้ว`, "system");
             break;
         }
       });
@@ -82,7 +82,7 @@ function consumeBorrowedHelperRounds() {
       if (result.removed) {
         // ครบโควตา 20 รอบแล้ว — ดึงตัวยืมออกจากสนามรบทันที (เหมือนถูกน็อค)
         p.hp = 0;
-        log(`⌛ ${p.name} (ตัวยืมจาก ${p.lenderName || "เพื่อน"}) ใช้ครบ 20 รอบแล้ว ถูกดึงออกจากทีม`, "system");
+        log(`${p.name} (ตัวยืมจาก ${p.lenderName || "เพื่อน"}) ใช้ครบ 20 รอบแล้ว ถูกดึงออกจากทีม`, "system");
         if (typeof renderBattlefield === "function") renderBattlefield();
 
         // เช็คเงื่อนไขแพ้ทันที เผื่อตัวที่ถูกดึงออกเป็นตัวรอดตัวสุดท้าย

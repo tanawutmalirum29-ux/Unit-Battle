@@ -128,7 +128,7 @@ function applyStatusEffects(actor) {
       case "TimeStop":
         // ⏳ ให้มีผลเฉพาะเทิร์นถัดไป (ไม่ทำงานถ้าเพิ่งใส่)
         if (!eff.justApplied) {
-          log(`⏳ ${actor.name} ถูกหยุดเวลา ไม่สามารถโจมตีได้`,
+          log(`${actor.name} ถูกหยุดเวลา ไม่สามารถโจมตีได้`,
               actor.isEnemy ? "enemy" : "player");
           actor.skipTurn = true;
         }

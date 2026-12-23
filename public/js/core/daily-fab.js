@@ -116,6 +116,7 @@
 
   function setTab(scope) {
     if (scope === activeTab) return;
+    const direction = TAB_ORDER.indexOf(scope) - TAB_ORDER.indexOf(activeTab);
     activeTab = scope;
     const meta = SCOPE_META[scope];
     TAB_ORDER.forEach((s) => {
@@ -129,6 +130,7 @@
     headerIcon.innerHTML = `<span class="${meta.icon}"></span>`;
     document.getElementById("dailyFabHeaderTitle").textContent = meta.title;
     renderBody();
+    GameUpdates.slideContents(document.getElementById("dailyFabBody"), direction);
     document.getElementById("dailyFabBody").scrollTop = 0;
   }
 

@@ -5,42 +5,11 @@
   const BADGE_CATEGORY_LABELS = {
     stage: "<span class=gicon-battle></span> ด่านเนื้อเรื่อง", inf: "<span class=gicon-infinity></span> โหมดไม่สิ้นสุด", guild: "<span class=gicon-castle></span> กิลด์",
     boss: "<span class=gicon-dragon></span> บอสกิลด์", donate: "<span class=gicon-coin></span> การบริจาคกิลด์", rank: "<span class=gicon-trophy></span> ลีดเดอร์บอร์ด",
+    login: "<span class=gicon-quest-daily></span> ล็อกอิน", playtime: "<span class=gicon-clock></span> เวลาเล่น",
   };
-  const BADGE_CATEGORY_ORDER = ["stage", "inf", "guild", "boss", "donate", "rank"];
+  const BADGE_CATEGORY_ORDER = ["stage", "inf", "guild", "boss", "donate", "rank", "login", "playtime"];
   const FRAME_CATEGORY_LABELS = { ...BADGE_CATEGORY_LABELS, guild_shop: "<span class=gicon-cart></span> ร้านค้ากิลด์" };
   const FRAME_CATEGORY_ORDER = [...BADGE_CATEGORY_ORDER, "guild_shop"];
-
-  // เพชร/อัญมณีประดับกรอบ (โผล่ตาม tier ผ่าน CSS .frame-fx.rarity-X .gem-*) — แปะไว้เฉย ๆ
-  // เป็น markup คงที่ ไม่ว่าเทียร์ไหน แล้วให้ CSS เป็นคนโชว์/ซ่อนตามคลาส rarity ที่ติดบน
-  // ตัว ring เอง จะได้ไม่ต้องคำนวณอะไรซ้ำตรงนี้
-  const FRAME_GEMS_HTML = '<span class="frame-gem gem-top"></span><span class="frame-gem gem-left"></span><span class="frame-gem gem-right"></span>';
-
-  // Ornamental pixel frames share the same transparent opening at every size.
-  const FRAME_COLORS = {
-    frame_leaderboard_top10: ['#ffce4d','#f35145'],
-    frame_guild_shop_dragon: ['#ac5df7','#49eead'],
-    frame_inf_100: ['#afcadf','#54bffc'],
-    frame_inf_500: ['#489ff8','#ffda6c'],
-    frame_inf_1000: ['#fdaa44','#44feee'],
-    frame_guild_shop_phoenix: ['#fa6234','#ffef8d'],
-    frame_boss_1m: ['#9992ef','#f056c3'],
-    frame_boss_5m: ['#ffcc66','#bc5aff']
-  };
-  function frameDecorHtml(key) {
-    if (!FRAME_COLORS[key]) return FRAME_GEMS_HTML;
-    const [metal, gem] = FRAME_COLORS[key];
-    return `<svg aria-hidden="true" viewBox="0 0 48 48" class="frame-special-img"
-      style="width:133%;transform:translate(-50%,-50%)" shape-rendering="crispEdges">
-      <circle cx="24" cy="24" r="18" fill="none" stroke="#1d1231" stroke-width="4"/>
-      <circle cx="24" cy="24" r="18" fill="none" stroke="${metal}" stroke-width="2"/>
-      ${[0,90,180,270].map(angle=>`<g transform="rotate(${angle} 24 24)">
-        <path d="M16 4l4 2 4-5 4 5 4-2-2 5H18z" fill="${metal}" stroke="#31183f"/>
-        <path d="M24 3l3 4-3 4-3-4z" fill="${gem}"/><path d="M23 5h2v2h-2z" fill="#fff"/></g>`).join('')}
-    </svg>`;
-  }
-  function frameVisualClass(key, rarityClass) {
-    return FRAME_COLORS[key] ? "frame-special-img-ring" : rarityClass;
-  }
 
   function tierRarityClass(tier) {
     return tier >= 4 ? "rarity-Mythical" : tier === 3 ? "rarity-Legendary" : tier === 2 ? "rarity-Epic" : "rarity-Rare";
@@ -70,6 +39,8 @@
   }
   function closeCosmeticsPopup() { closeOverlay(document.getElementById("acctCosmeticsOverlay")); }
   function switchCosTab(tab) {
+    const panel = document.getElementById(tab === 'avatar' ? 'acctCosTabAvatar' : 'acctCosTabFrame');
+    if (panel.hidden) GameUpdates.slideIn(panel, tab === 'avatar' ? -1 : 1);
     document.getElementById("acctCosTabAvatar").hidden = tab !== "avatar";
     document.getElementById("acctCosTabFrame").hidden = tab !== "frame";
     document.querySelector("#acctCosmeticsOverlay .acctp-body").scrollTop = 0;
@@ -109,7 +80,7 @@
     const grid = document.getElementById("acctTeamGrid");
     const teams = teamSets.filter(team => team.indexes.length);
     document.getElementById("acctTeamEmptyHint").hidden = teams.length > 0;
-    grid.innerHTML = teams.map((d) => {
+    GameUpdates.patch(grid, teams.map((d) => {
       const cards = d.indexes.map(id => deck.find(c => c.id === id)).filter(Boolean);
 
       const cardsHTML = cards.length > 0
@@ -124,10 +95,10 @@
         : `<p class="acct-team-deck-empty">ยังไม่มีการ์ดในเด็คนี้</p>`;
 
       return `<div class="acct-team-deck">
-        <div class="acct-team-deck-name">${(d.name || "เด็ค").replace(/</g, "&lt;")}</div>
+        <div class="acct-team-deck-name">${GameArt.text(d.name || "เด็ค").replace(/</g, "&lt;")}</div>
         <div class="acct-team-grid">${cardsHTML}</div>
       </div>`;
-    }).join("");
+    }).join(""));
   }
 
   async function renderAccountPage(state) {
@@ -149,14 +120,13 @@
       document.getElementById("acctEquippedBadges").innerHTML = "";
       document.getElementById("acctNoBadgesHint").hidden = true;
       const ring = document.getElementById("acctAvatarRing");
-      ring.innerHTML = "<span class=gicon-shield></span>";
-      ring.classList.remove("rarity-Rare", "rarity-Epic", "rarity-Legendary", "rarity-Mythical");
+      GameUpdates.patch(ring, avatarMarkup());
       _cosmeticsState = null;
       return;
     }
 
     const username = localStorage.getItem("username") || "-";
-    document.getElementById("acctUsername").textContent = username;
+    document.getElementById("acctUsername").textContent = GameArt.text(username);
     setStatusPill("เข้าสู่ระบบแล้ว <span class=gicon-check-circle></span>");
 
     // The shell already owns the inventory and the selected teams.
@@ -194,7 +164,7 @@
       .filter(Boolean);
     const slots = Array.from({ length: max }, (_, i) => {
       const b = equippedBadges[i];
-      if (b) return `<span class="acct-badge-slot filled ${tierRarityClass(b.tier)}" title="${b.desc}">${b.icon} ${b.name}</span>`;
+      if (b) return `<span class="acct-badge-slot filled ${tierRarityClass(b.tier)}" title="${b.desc}">${GameArt.badge(b.icon)} ${b.name}</span>`;
       return `<span class="acct-badge-slot">+ ตรา</span>`;
     });
     GameUpdates.patch(mount, slots.join(""));
@@ -208,7 +178,7 @@
     document.getElementById("acctBadgeMax2").textContent = max;
     document.getElementById("acctBadgeCount").textContent = _badgeState.equipped.length;
 
-    mount.innerHTML = BADGE_CATEGORY_ORDER.map((cat) => {
+    GameUpdates.patch(mount, BADGE_CATEGORY_ORDER.map((cat) => {
       const badgesInCat = _badgeState.badges.filter((b) => b.category === cat).sort((a, b) => a.tier - b.tier);
       if (badgesInCat.length === 0) return "";
       const cards = badgesInCat.map((b) => {
@@ -216,7 +186,7 @@
         const cls = ["acct-badge-card", tierRarityClass(b.tier), b.unlocked ? "" : "locked", isEquipped ? "equipped" : ""].filter(Boolean).join(" ");
         return `<div class="${cls}" data-key="${b.key}">
           ${isEquipped ? '<div class="equipped-check"><span class=gicon-check></span></div>' : ""}
-          <div class="icon">${b.unlocked ? b.icon : "<span class=gicon-lock></span>"}</div>
+          <div class="icon">${b.unlocked ? GameArt.badge(b.icon) : "<span class=gicon-lock></span>"}</div>
           <div class="name">${b.name}</div>
           <div class="desc">${b.desc}</div>
         </div>`;
@@ -225,11 +195,11 @@
         <div class="acct-badge-category-label">${BADGE_CATEGORY_LABELS[cat] || cat}</div>
         <div class="acct-badge-grid">${cards}</div>
       </div>`;
-    }).join("");
-
-    mount.querySelectorAll(".acct-badge-card").forEach((card) => {
-      card.addEventListener("click", () => toggleBadge(card.dataset.key));
-    });
+    }).join(""));
+    mount.onclick = (event) => {
+      const card = event.target.closest(".acct-badge-card");
+      if (card) toggleBadge(card.dataset.key);
+    };
   }
 
   async function toggleBadge(key) {
@@ -270,38 +240,41 @@
     renderFrameGrid();
   }
 
+  // Show only this account's last confirmed art while the server checks unlocks.
+  function cachedArt() {
+    const saved = localStorage.getItem('playerArt');
+    if (!saved) return '';
+    const [id, avatarKey, frameKey] = saved.split('|');
+    if (id !== localStorage.getItem('playerId')) return '';
+    const hero = avatarKey?.startsWith('h') && GameArt.preview(avatarKey, 'unit-thumb');
+    return (hero || GameArt.symbol(avatarKey, 'unit-thumb')) + GameArt.frame(frameKey);
+  }
+
   function applyAvatarRing() {
     if (!_cosmeticsState) return;
     const ring = document.getElementById("acctAvatarRing");
     const avatar = _cosmeticsState.avatar.catalog.find((a) => a.key === _cosmeticsState.avatar.current);
-    const avatarHtml = avatar ? avatarMarkup(avatar) : "<span class=gicon-shield></span>";
-
-    ring.classList.remove("rarity-Rare", "rarity-Epic", "rarity-Legendary", "rarity-Mythical", "frame-special-img-ring");
-    const equippedKey = _cosmeticsState.frames.equipped;
-    const frame = equippedKey ? _cosmeticsState.frames.catalog.find((f) => f.key === equippedKey) : null;
-    const frameClass = frame ? frameVisualClass(frame.key, tierRarityClass(frame.tier)) : null;
-    ring.innerHTML = avatarHtml + frameDecorHtml(frame ? frame.key : null);
-    if (frameClass) ring.classList.add(frameClass);
+    const frame = _cosmeticsState.frames.catalog.find((f) => f.key === _cosmeticsState.frames.equipped);
+    const html = avatarMarkup(avatar) + GameArt.frame(frame?.key);
+    GameUpdates.patch(ring, html);
+    GameUpdates.patch(document.getElementById('playerArt'), html);
+    try {
+      localStorage.setItem('playerArt', [localStorage.getItem('playerId'), avatar?.key, frame?.key].join('|'));
+    } catch { /* Artwork remains usable if storage is full. */ }
     document.getElementById("acctFrameEquippedName").textContent = frame ? frame.name : "ไม่มี";
-
-    // ให้แถบกลางด้านบนใช้ปกและกรอบเดียวกันเป๊ะๆ
-    const art = document.getElementById('playerArt');
-    if (art) {
-      art.className = 'frame-fx ' + (frameClass || '');
-      art.innerHTML = ring.innerHTML;
-    }
   }
 
   function renderAvatarGrid() {
     const mount = document.getElementById("acctAvatarGrid");
     if (!_cosmeticsState) return;
-    mount.innerHTML = _cosmeticsState.avatar.catalog.map((a) => {
+    GameUpdates.patch(mount, _cosmeticsState.avatar.catalog.map((a) => {
       const selected = a.key === _cosmeticsState.avatar.current;
       return `<div class="acct-avatar-option${selected ? " selected" : ""}" data-key="${a.key}" title="${a.name}">${avatarMarkup(a)}</div>`;
-    }).join("");
-    mount.querySelectorAll(".acct-avatar-option").forEach((el) => {
-      el.addEventListener("click", () => toggleAvatar(el.dataset.key));
-    });
+    }).join(""));
+    mount.onclick = (event) => {
+      const card = event.target.closest(".acct-avatar-option");
+      if (card) toggleAvatar(card.dataset.key);
+    };
   }
 
   function markEquipped(selector, equipped) {
@@ -336,23 +309,23 @@
       return framesInCat.map((f) => ({ ...f, categoryLabel: FRAME_CATEGORY_LABELS[cat] || cat }));
     });
 
-    mount.innerHTML = cards.map((f) => {
+    GameUpdates.patch(mount, cards.map((f) => {
       const isEquipped = _cosmeticsState.frames.equipped === f.key;
       const rarityCls = tierRarityClass(f.tier);
-      const ringCls = frameVisualClass(f.key, rarityCls);
       const cls = ["acct-badge-card", "acct-frame-card", rarityCls, f.unlocked ? "" : "locked", isEquipped ? "equipped" : ""].filter(Boolean).join(" ");
       return `<div class="${cls}" data-key="${f.key}">
         ${isEquipped ? '<div class="equipped-check"><span class=gicon-check></span></div>' : ""}
-        <div class="frame-preview-ring frame-fx ${ringCls}"><span class=gicon-frame></span>${frameDecorHtml(f.key)}</div>
+        ${f.unlocked ? "" : '<span class="gicon-lock" role="img" aria-label="ยังไม่ปลดล็อก"></span>'}
+        <div class="frame-preview-ring frame-fx">${GameArt.frame(f.key)}</div>
         <div class="name">${f.name}</div>
         <div class="desc">${f.unlocked ? f.desc : (f.source === "guild_shop" ? "ซื้อได้ที่ร้านค้ากิลด์" : f.desc)}</div>
         <div class="source-tag">${f.categoryLabel}</div>
       </div>`;
-    }).join("");
-
-    mount.querySelectorAll(".acct-frame-card").forEach((card) => {
-      card.addEventListener("click", () => toggleFrame(card.dataset.key));
-    });
+    }).join(""));
+    mount.onclick = (event) => {
+      const card = event.target.closest(".acct-frame-card");
+      if (card) toggleFrame(card.dataset.key);
+    };
   }
 
   async function toggleFrame(key) {
@@ -429,9 +402,9 @@
 
       const result = await GameAPI.updateUsername(trimmed);
       if (result?.username) {
-        document.getElementById("acctUsername").textContent = result.username;
+        document.getElementById("acctUsername").textContent = GameArt.text(result.username);
         const identity = document.querySelector("#mast .identity > span");
-        if (identity) identity.textContent = result.username;
+        if (identity) identity.textContent = GameArt.text(result.username);
         alert("เปลี่ยนชื่อสำเร็จ!");
       } else {
         alert(result?.error === "username already taken" ? "ชื่อนี้มีคนใช้แล้ว ลองชื่ออื่น" : (result?.error || "เปลี่ยนชื่อไม่สำเร็จ ลองใหม่อีกครั้ง"));
@@ -458,9 +431,13 @@
   function init() {
     wireEvents();
     const loggedIn = GameAPI.isLoggedIn();
-    if (loggedIn) loadAndRenderCosmetics();
+    if (loggedIn) {
+      const art = cachedArt();
+      if (art) GameUpdates.patch(document.getElementById('acctAvatarRing'), art);
+      loadAndRenderCosmetics();
+    }
   }
 
   document.addEventListener("DOMContentLoaded", init);
-  window.AccountPanel = { open: openAccountPopup, close: closeAccountPopup };
+  window.AccountPanel = { open: openAccountPopup, close: closeAccountPopup, cachedArt };
 })();

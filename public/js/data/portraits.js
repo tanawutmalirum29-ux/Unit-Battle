@@ -500,16 +500,13 @@ if (typeof module !== "undefined") module.exports = { UNIT_ART, ZONES, TOWER_ART
 function unitThumbnail(card) {
   const code = UNIT_ART[card?.name];
   if (!Object.hasOwn(UNIT_ART, card?.name)) return '';
-  return `<img class="unit-thumb" src="/img/units/${code}.webp" alt="" loading="lazy">`;
+  return GameArt.preview(code, 'unit-thumb') ||
+    `<img class="unit-thumb" src="/img/units/${code}.webp" alt="" decoding="sync">`;
 }
 
 function avatarMarkup(avatar) {
   if (avatar?.key?.startsWith('h') && UNIT_ART[avatar.name] === avatar.key) {
     return unitThumbnail(avatar);
   }
-  const symbols = { shield:'shield', sword:'battle', dragon:'dragon', crown:'crown', star:'star' };
-  if (Object.hasOwn(symbols, avatar?.key)) {
-    return `<img class="unit-thumb" alt="" src="/img/ui/${symbols[avatar.key]}.webp">`;
-  }
-  return avatar?.icon || '';
+  return GameArt.symbol(avatar?.key, 'unit-thumb');
 }

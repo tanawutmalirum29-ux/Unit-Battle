@@ -3,7 +3,7 @@
 // แคชเฉพาะไฟล์หน้าตา (html/css/js/icons) เพื่อให้เปิดแอปได้เร็ว/ออฟไลน์ได้บางส่วน
 // ส่วน /api/* ปล่อยผ่านเน็ตเวิร์กเสมอ ห้ามแคชเด็ดขาด เพราะเป็นข้อมูลเกมสด (เงิน, กระเป๋า, ผลสุ่ม ฯลฯ)
 
-const CACHE_VERSION = "ub-shell-v19";
+const CACHE_VERSION = "ub-shell-v20";
 const APP_SHELL = [
   "/pages/game.html", "/dist/game.js", "/dist/game.css", "/img/ui/skills.webp",
   "/img/ui/chest.webp", "/img/ui/chest-open.webp", "/img/ui/quest-daily.webp", "/img/ui/quest-weekly.webp",
@@ -38,6 +38,22 @@ self.addEventListener("fetch", (event) => {
   // ข้อมูลเกม/เศรษฐกิจ/ล็อกอิน ต้องสดเสมอ ห้ามแคช
   if (url.origin !== self.location.origin || url.pathname === "/health" || url.pathname.startsWith("/api/")) {
     event.respondWith(fetch(req));
+    return;
+  }
+
+  // Art is versioned with the shell. Reopening a screen must not wait for
+  // revalidation. Never cache failures, live API responses or external URLs.
+  if (url.pathname.startsWith('/img/')) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_VERSION).catch(() => null);
+      const cached = await cache?.match(req);
+      if (cached) return cached;
+      const response = await fetch(req);
+      if (cache && response.ok && response.status === 200) {
+        event.waitUntil(cache.put(req, response.clone()).catch(() => {}));
+      }
+      return response;
+    })());
     return;
   }
 

@@ -147,7 +147,7 @@ function map(zoneNo = chapter(s.stage), center = true) {
     <div class="chapters">${[1, 2, 3, 4, 5].map((i) => `<button class="btn ${zoneNo === i ? 'gold' : ''}" aria-pressed="${zoneNo === i}" data-do="chapter" data-id="${i}">บท ${i}</button>`).join('')}</div>
     <div class="stages popup-scroll" data-entry="chapter-${zoneNo}" tabindex="0" aria-label="รายการด่าน">${Array.from({ length: 20 }, (_, i) => {
       const n = start + i * 5;
-      return `<div class="stage-row ${s.stage >= n && s.stage < n + 5 ? 'here' : ''}">${portrait(STAGES[n + 4][0])}
+      return `<div class="stage-row ${s.stage >= n && s.stage < n + 5 ? 'here' : ''}">${GameArt.preview(UNIT_ART[STAGES[n + 4][0].name], 'portrait') || portrait(STAGES[n + 4][0])}
         <span>${zone(n)}</span><div>${Array.from({ length: 5 }, (_, j) => `<button class="btn ${s.stage === n + j ? 'gold' : ''}" data-do="stage" data-id="${n + j}" ${s.best + 1 < n + j ? 'disabled' : ''}>${localStage(n + j)}</button>`).join('')}</div></div>`;
     }).join('')}</div>`,
     { wide: true, layout: 'adventure-map' },

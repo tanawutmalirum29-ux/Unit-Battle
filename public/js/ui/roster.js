@@ -1,3 +1,4 @@
+import { gridPages } from './pages.js';
 import { persistTeams } from './team-sync.js';
 import {
   $,
@@ -12,7 +13,6 @@ import {
   coin,
   rarities,
   roles,
-  portrait,
   stats,
   details,
   equipmentIcon,
@@ -102,7 +102,7 @@ function grid() {
       .map((c) => {
         if (source === 'gear') {
           return `<button data-entry="item-${list.indexOf(c)}" class="unit item-card ${c.rarity}" data-do="catalog-item" data-id="${list.indexOf(c)}">
-        <span class="image">${equipmentIcon(c)}${gearNames.has(c.name) ? '<em>✓</em>' : ''}</span>
+        <span class="image">${GameArt.preview(EQUIPMENT_ART[c.name], 'pix item-art') || equipmentIcon(c)}${gearNames.has(c.name) ? '<em>✓</em>' : ''}</span>
         <strong>${esc(c.name)}</strong><span class="rarity">${c.rarity}</span><small>${bonus(c)}</small></button>`;
         }
         const index = selected.indexOf(c.id);
@@ -144,19 +144,29 @@ export function roster() {
       <div class="box">${filters()}</div>`;
   } else {
     const heading = modes.find((m) => m[1] === s.page)[0];
-    app.innerHTML = `${picker('ตัวละคร', modes, s.page)}
-      ${
-        edit
-          ? `<div class="manage">${party(true)}<section class="box quick" aria-label="จัดทีม">
+    const tabs = picker('ตัวละคร', modes, s.page);
+    const manage = edit ? `<div class="manage">${party(true)}<section class="box quick" aria-label="จัดทีม">
         <div class="row"><button class="btn" data-do="rename">เปลี่ยนชื่อ</button><button class="btn" data-do="clear">ล้างทีม</button></div>
         <button class="btn primary" data-do="suggest" title="จัดทีมแนะนำ">ทีมแนะนำ</button>
-        ${link('game', 'ไปต่อสู้', 'btn gold')}</section></div>`
-          : ''
-      }
-      <section class="box"><div class="line"><h2>${edit ? 'คลังตัวละคร' : 'เลือกตัวละคร · ' + heading} <small>${s.deck.length} ใบ</small></h2>
+        ${link('game', 'ไปต่อสู้', 'btn gold')}</section></div>` : '';
+    const title = `<div class="line"><h2>${edit ? 'คลังตัวละคร' : 'เลือกตัวละคร · ' + heading} <small>${s.deck.length} ใบ</small></h2>
       ${edit ? '<button class="btn" data-do="sell-list">ขายหลายใบ</button>' :
-        s.page === 'equip' ? `<button class="btn" data-do="gear-bag">${icon('bag')} กระเป๋า · ${s.equip_bag.length}</button>` : link('deck', 'จัดทีม')}</div>
-      ${filters()}</section>`;
+        s.page === 'equip' ? `<button class="btn" data-do="gear-bag">${icon('bag')} กระเป๋า · ${s.equip_bag.length}</button>` : link('deck', 'จัดทีม')}</div>`;
+    const vault = $('.vault', app);
+    if (vault) {
+      // These four tabs share the same cards, search, focus and current page.
+      GameUpdates.patch($('.tabs', app), tabs, true);
+      GameUpdates.patch($('.line', vault), title, true);
+      const controls = $('.manage', app);
+      if (!!controls !== edit) {
+        if (edit) vault.insertAdjacentHTML('beforebegin', manage);
+        else controls.remove();
+        for (const card of $$('.unit', vault)) card.dataset.do = edit ? 'pick' : 'hero';
+        gridPages($('#collection', vault));
+      }
+      return;
+    }
+    app.innerHTML = `${tabs}${manage}<section class="box vault">${title}${filters()}</section>`;
   }
   function showResults() {
     grid();
@@ -236,12 +246,23 @@ export async function rosterAction(cmd, id) {
       return modal('กระเป๋าอุปกรณ์', gearBag(), { wide: true });
     case 'hero':
       return inspect(id, ['upgrade', 'upgradeskills', 'equip'].includes(s.page) ? s.page : 'info');
-    case 'section':
-      return inspect(c.id, id);
-    case 'catalog':
+    case 'section': {
+      const tabs = ['info', 'upgrade', 'upgradeskills', 'equip'];
+      const direction = tabs.indexOf(id) - tabs.indexOf(section);
+      inspect(c.id, id);
+      GameUpdates.slideContents($('#character-panel'), direction);
+      return;
+    }
+    case 'catalog': {
+      const tabs = Object.keys(library);
+      if (id === source) return;
+      const direction = tabs.indexOf(id) - tabs.indexOf(source);
       resetFilters();
       source = id;
-      return redraw();
+      redraw();
+      GameUpdates.slideIn($('#collection'), direction);
+      return;
+    }
     case 'catalog-item': {
       const item = library[source][id];
       if (source === 'gear') {

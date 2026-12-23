@@ -1,3 +1,4 @@
+import { navigate } from './navigation.js';
 import { initStore } from './billing.js';
 import { persistTeams } from './team-sync.js';
 import {
@@ -63,14 +64,21 @@ function route() {
     return;
   }
   closeModal();
-  resetFilters();
   currentUrl = location.href;
   const url = new URL(currentUrl);
   const requested = url.searchParams.get('page') || url.pathname.split('/').pop().split('.')[0];
-  s.page = Object.hasOwn(pages, requested) ? requested : 'game';
+  const page = Object.hasOwn(pages, requested) ? requested : 'game';
   const mode =
     url.searchParams.get('mode') || (['boss', 'inf'].includes(requested) ? requested : history.state?.mode);
-  if (['normal', 'boss', 'inf', 'guildboss'].includes(mode)) s.mode = mode;
+  const nextMode = ['normal', 'boss', 'inf', 'guildboss'].includes(mode) ? mode : s.mode;
+  navigate(s, page, nextMode, () => {
+    if (pages[s.page][2] !== 'deck' || pages[page][2] !== 'deck') resetFilters();
+    s.page = page;
+    s.mode = nextMode;
+    showPage(requested);
+  });
+}
+function showPage(requested) {
   if (s.page === 'game' || !s.initialized) s.slot = logged() ? getActiveDeckSlot(s.mode) : 0;
   history.replaceState({ mode: s.mode }, '');
   s.initialized = true;
@@ -190,3 +198,28 @@ function boot() {
 }
 mountHeader();
 boot();
+
+// Decode shared art ahead of navigation. Leave bandwidth for the initial route
+// and live data, and let data-saver clients load secondary screens on demand.
+const warmArt = new Map();
+function warm(path) {
+  const img = new Image();
+  img.fetchPriority = 'low';
+  img.src = '/img/' + path + '.webp';
+  warmArt.set(path, img);
+  return img.decode().catch(() => warmArt.delete(path));
+}
+warm('ui/previews');
+if (!navigator.connection?.saveData) {
+  const queue = [
+    'art/summon', 'ui/frames', 'ui/avatars', 'art/boss', 'art/tower', 'art/market',
+    'art/valley', 'ui/skills', 'ui/memory', 'ui/bestiary',
+  ];
+  async function preload() {
+    while (queue.length) await warm(queue.shift());
+  }
+  requestAnimationFrame(() => {
+    preload();
+    preload();
+  });
+}

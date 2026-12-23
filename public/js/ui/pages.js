@@ -41,7 +41,7 @@ function pager(panel) {
 }
 
 // CSS determines the columns for each breakpoint. Only render complete rows.
-function gridPages(grid) {
+export function gridPages(grid) {
   const { nav, show } = pager(grid);
   const items = [...grid.children];
   const css = getComputedStyle(grid);
