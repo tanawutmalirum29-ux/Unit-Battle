@@ -978,6 +978,8 @@ test('player progress, skill art, sound controls and battle recovery across devi
   assert.equal(await page.locator('.guide-invite').count(), 0);
   assert.deepEqual(await page.evaluate(() => [localStorage['audio:effects'], localStorage['audio:music']]), ['off', 'on']);
   await page.locator('#navigation [data-nav="deck"]').tap();
+  // View transitions mount the destination after the tap. evaluateAll does not wait.
+  await page.locator('.manage .squad').waitFor();
   const priorOrder = await page.locator('.squad [data-do="remove"]').evaluateAll(els => els.map(el => el.dataset.id));
   assert.equal(priorOrder.length, 4);
   const [saved] = await Promise.all([
