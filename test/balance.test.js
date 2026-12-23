@@ -6,7 +6,7 @@ const { STAGES, BOSSES } = require('../battle/stage-data');
 const { getCharacterStats, CHARACTER_DB, GACHA_POOLS, EQUIP_GACHA_POOLS, normalReward,
   calcSellPrice, rollGachaOnce, rollEquipGachaOnce, infShardDrop, BOSS_REWARD_TIERS } = require('../game-data/economy-data');
 const rules = require('../public/js/shared/summon-rules');
-const { getRenderStats, isHealer } = require('../public/js/shared/battle-math');
+const { getRenderStats, isHealer, getFinalDef } = require('../public/js/shared/battle-math');
 const ctx = { log() {} };
 
 test('Every hero, upgraded skill, enemy and boss has a combat handler', () => {
@@ -144,4 +144,40 @@ test('Tower loot uses the same schedule as the economy and later floors unlock s
   }
   assert.equal(infShardDrop(1000).shardSky, 1);
   assert.ok(economy.infStageReward(25) > economy.infStageReward(26));
+});
+
+test('PvP alternates initiative and reduces defense on both sides only in rounds 13–22', async () => {
+  const card = { id: 'p', name: 'tank', hp: 20000, atk: 30, def: 10 };
+  for (const mode of ['pvp', 'normal']) {
+    const player = buildPlayerUnit(card, 0);
+    const defender = buildEnemyUnit(card, 0, 'E');
+    const state = { playerTeam: [player], enemyTeam: [defender], mode };
+    let previous;
+    for (let n = 1; n <= 24; n++) {
+      const order = [];
+      const result = await runRound(state, { log() {}, trackDamage(user) { order.push(user.isEnemy); } });
+      assert.equal(result.finished, false);
+      assert.equal(order.length, 2);
+      assert.notEqual(order[0], order[1]);
+      if (mode === 'normal') assert.equal(order[0], false);
+      else if (n > 1) assert.notEqual(order[0], previous);
+      previous = order[0];
+      for (const unit of [player, defender]) {
+        const expected = mode === 'normal' ? 10 : Math.max(0, Math.min(10, 22 - n));
+        assert.equal(getFinalDef(unit), expected);
+        assert.equal(unit.def, 10);
+      }
+    }
+  }
+});
+
+test('A healer on cooldown can attack while a teammate is still alive', async () => {
+  const healer = buildPlayerUnit(getCharacterStats('ศิษย์นักบวร'), 1);
+  const ally = buildPlayerUnit(getCharacterStats('อัศวิน'), 0);
+  const foe = buildEnemyUnit({ name: 'tank', hp: 20000, atk: 20, def: 1 }, 0, 'E');
+  healer.cooldown = 2;
+  const hits = [];
+  await runRound({ playerTeam: [ally, healer], enemyTeam: [foe], mode: 'normal' },
+    { log() {}, trackDamage(user) { hits.push(user); } });
+  assert.ok(hits.includes(healer));
 });

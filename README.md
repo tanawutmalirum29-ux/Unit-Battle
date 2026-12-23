@@ -90,6 +90,7 @@ npm start
 | คำสั่ง | สิ่งที่ตรวจสอบ |
 | --- | --- |
 | `npm run balance` | จำลองการต่อสู้ด่านละ 250 ครั้งด้วยลำดับสุ่มคงที่ |
+| `npm run balance:pvp` | จำลอง PvP 18,300 ศึกด้วยทีมระดับเดียวกัน สลับฝั่งบุกและป้องกัน |
 | `npm test` | ภาพ ข้อมูลเกม การย้ายทีมเดิม และการจำลองต่อสู้ |
 | `npm run test:api` | ทดสอบผ่าน HTTP บน Node.js กับ PostgreSQL ชั่วคราว |
 | `npm run test:cf` | ทดสอบ Worker ด้วย SQLite ใน Durable Object และ PostgreSQL ชั่วคราวแยกกัน |

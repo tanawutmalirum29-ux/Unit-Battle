@@ -1037,13 +1037,28 @@ async function runRound(state, ctx) {
   ctx.playerTeam = playerTeam;
   ctx.enemyTeam = enemyTeam;
 
+  if (mode === 'pvp') {
+    state.round = (state.round || 0) + 1;
+    if (state.round === 1) {
+      state.enemyFirst = Math.random() < 0.5;
+      ctx.log('สุ่มฝ่ายเริ่ม แล้วสลับกันทุกเทิร์น', 'system');
+    } else {
+      state.enemyFirst = !state.enemyFirst;
+    }
+    if (state.round === 13) ctx.log('ตั้งแต่เทิร์นนี้ พลังป้องกันทั้งสองฝ่ายลดลงเทิร์นละ 10% ของค่าเต็ม', 'system');
+    if (state.round > 12) {
+      const fatigue = Math.min(10, state.round - 12);
+      for (const unit of [...playerTeam, ...enemyTeam]) unit.fatigue = fatigue;
+    }
+  }
   const pAlive = playerTeam.filter(p => p.hp > 0);
   const eAlive = enemyTeam.filter(e => e.hp > 0);
-  const maxLen = Math.max(pAlive.length, eAlive.length);
+  const [first, second] = state.enemyFirst ? [eAlive, pAlive] : [pAlive, eAlive];
+  const maxLen = Math.max(first.length, second.length);
   const turnOrder = [];
   for (let i = 0; i < maxLen; i++) {
-    if (pAlive[i]) turnOrder.push(pAlive[i]);
-    if (eAlive[i]) turnOrder.push(eAlive[i]);
+    if (first[i]) turnOrder.push(first[i]);
+    if (second[i]) turnOrder.push(second[i]);
   }
 
   for (const actor of turnOrder) {
@@ -1062,11 +1077,8 @@ async function runRound(state, ctx) {
 
     // When the front line has fallen the remaining healers must be able
     // to finish a duel. Otherwise two support-only teams can never progress.
-    if (isHealer(actor) && allies.every(a => a.hp <= 0 || isHealer(a))) {
+    if (actor.cooldown > 0 || (isHealer(actor) && allies.every(a => a.hp <= 0 || isHealer(a)))) {
       await normalAttack(actor, enemies, ctx);
-    } else if (actor.cooldown && actor.cooldown > 0) {
-      if (isHealer(actor)) healerIdle(actor, ctx);
-      else await normalAttack(actor, enemies, ctx);
     } else {
       const used = await useSkill(actor, allies, enemies, ctx);
       if (used) {
