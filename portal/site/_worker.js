@@ -17,6 +17,7 @@ export function isPublicPath(rawPath) {
   const parts = path.toLowerCase().split('/');
   // Includes direct HTML, extensionless aliases, stylesheet and nested assets.
   if (parts.some(segment => /^admin(?:$|[-_.;])/.test(segment))) return false;
+  if (rawPath === '/api/account/delete-request') return true;
   if (parts[1] === 'api') {
     // Require canonical literal prefix: no alternate casing/encoding of API paths.
     return rawPath.startsWith('/api/') &&
