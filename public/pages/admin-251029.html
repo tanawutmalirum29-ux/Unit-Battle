@@ -9,6 +9,8 @@
 <link rel="stylesheet" href="../css/game.css" />
 <link rel="stylesheet" href="../css/theme.css" />
 <link rel="stylesheet" href="../css/admin-theme.css" />
+<link rel="stylesheet" href="../css/art.css" />
+<script src="../js/data/art.js"></script>
 <script src="../js/core/ui-popup.js"></script>
 <style>
   /* admin-only additions — everything else borrows theme.css so this still
@@ -1266,7 +1268,7 @@
   }
 
   // ---- ภาพรวม: ระดับ/EXP, คลังกิลด์, ข้อมูลกิลด์ (ทำได้ทุกอย่างแบบหัวหน้ากิลด์) ----
-  const GUILD_EMBLEM_OPTS_ADM = ["🛡️","⚔️","🐉","🦅","🔥","❄️","🌙","⭐","🏰","👑"];
+  const GUILD_EMBLEM_OPTS_ADM = GameArt.emblems;
   const GUILD_JOIN_MODE_OPTS_ADM = [["open","เข้าร่วมได้ทันที"],["request","ต้องส่งคำขอ"],["invite","ต้องรับเชิญเท่านั้น"]];
 
   function guildOverviewTabHtml() {
@@ -1287,7 +1289,7 @@
       <div class="adm-field">
         <label>ตราสัญลักษณ์</label>
         <div id="gEmblemPicker" style="display:flex;gap:6px;flex-wrap:wrap">
-          ${GUILD_EMBLEM_OPTS_ADM.map((e) => `<span class="emblem-opt${e === g.emblem ? " sel" : ""}" data-emblem="${e}" style="font-size:20px;padding:5px 8px;border-radius:8px;border:1px solid var(--border);cursor:pointer;${e === g.emblem ? "background:linear-gradient(135deg,var(--accent),#4450d9)" : ""}">${e}</span>`).join("")}
+          ${GUILD_EMBLEM_OPTS_ADM.map((e) => `<span class="emblem-opt${e === g.emblem ? " sel" : ""}" data-emblem="${e}" style="font-size:20px;padding:5px 8px;border-radius:8px;border:1px solid var(--border);cursor:pointer;${e === g.emblem ? "background:linear-gradient(135deg,var(--accent),#4450d9)" : ""}">${GameArt.symbol(e)}</span>`).join("")}
         </div>
       </div>
       <div class="adm-field">

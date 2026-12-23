@@ -143,14 +143,14 @@ async function distributeBossRewardsTx(client, guildId, oldState) {
     let bagKey = tier?.bagKey || null;
     let bagQty = tier?.bagQty || 0;
 
-    let subject = `⚔️ ผลตอบแทนบอสกิลด์ (ดาเมจสะสม ${damage.toLocaleString()})`;
+    let subject = `ผลตอบแทนบอสกิลด์ (ดาเมจสะสม ${damage.toLocaleString()})`;
     let body = tier
       ? `คุณทำดาเมจสะสม ${damage.toLocaleString()} ให้กับบอสกิลด์ในสัปดาห์ที่ผ่านมา นี่คือของรางวัลของคุณ`
       : `ขอบคุณที่ร่วมต่อสู้กับบอสกิลด์ในสัปดาห์ที่ผ่านมา`;
 
     if (defeated) {
       money += GUILD_BOSS_DEFEAT_BONUS.money;
-      body += `\n\n🎉 กิลด์ของคุณปราบบอสได้สำเร็จ! ได้รับโบนัสพิเศษเพิ่มเติม`;
+      body += `\n\nกิลด์ของคุณปราบบอสได้สำเร็จ! ได้รับโบนัสพิเศษเพิ่มเติม`;
       // If both the tier and the defeat bonus grant the same bag currency,
       // combine into a single reward_bag_qty rather than losing one of them
       // (mailbox schema only carries one bag reward per mail).

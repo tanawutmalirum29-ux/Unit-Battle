@@ -69,7 +69,7 @@ export function pvp({ root, byId, every }) {
     }
 
     if (s.rankInfo) {
-      byId('homeRankIcon').textContent = s.rankInfo.icon;
+      byId('homeRankIcon').innerHTML = GameArt.badge(s.rankInfo.icon);
       byId('homeRankName').textContent = s.rankInfo.label;
       byId('homeRankSub').textContent = s.globalRank ? `อันดับที่ #${s.globalRank} ของซีซั่นนี้` : '';
       byId('homeRating').textContent = s.rating;
@@ -176,8 +176,10 @@ export function pvp({ root, byId, every }) {
 
   async function loadOpponents() {
     const list = byId('opponentsList');
-    list.innerHTML = 'กำลังค้นหา...';
-    const data = await GameAPI.pvpOpponents();
+    if (list.inert) return;
+    if (!list.children.length) list.textContent = 'กำลังค้นหา...';
+    list.inert = true;
+    const data = await GameAPI.pvpOpponents().finally(() => { list.inert = false; });
     if (!data) {
       list.textContent = 'โหลดข้อมูลไม่สำเร็จ กรุณาลองอีกครั้ง';
       return;
@@ -199,7 +201,7 @@ export function pvp({ root, byId, every }) {
       const div = document.createElement('div');
       div.className = 'opp-card';
       div.innerHTML = `
-        <div class="opp-icon">${o.rankInfo.icon}</div>
+        <div class="opp-icon">${GameArt.badge(o.rankInfo.icon)}</div>
         <div class="opp-info">
           <div class="opp-name">${escapeHtml(o.username)}</div>
           <div class="opp-meta">${o.rankInfo.label} · เรตติ้ง ${o.rating} · ${o.wins}W/${o.losses}L</div>
@@ -295,7 +297,7 @@ export function pvp({ root, byId, every }) {
       row.className = 'lb-row' + (e.isMe ? ' me' : '');
       row.innerHTML = `
         <div class="lb-rank">#${e.rank}</div>
-        <div class="lb-icon">${e.rankInfo.icon}</div>
+        <div class="lb-icon">${GameArt.badge(e.rankInfo.icon)}</div>
         <div class="lb-name">${escapeHtml(e.username)}${e.isMe ? ' (คุณ)' : ''}</div>
         <div class="lb-rating">${e.rating}</div>
       `;
@@ -334,7 +336,7 @@ export function pvp({ root, byId, every }) {
     const data = await GameAPI.pvpSeasonSummary();
     if (!data || !data.hasSummary) return;
     const sum = data.summary;
-    byId('ssIcon').innerHTML = sum.finalRank === 1 ? '<span class=gicon-trophy></span>' : sum.rankInfo.icon;
+    byId('ssIcon').innerHTML = sum.finalRank === 1 ? '<span class=gicon-trophy></span>' : GameArt.badge(sum.rankInfo.icon);
     byId('ssTitle').textContent = `จบซีซั่นที่ ${sum.seasonNumber} แล้ว!`;
     byId('ssSub').textContent = `${sum.rankInfo.label}`;
     byId('ssRank').textContent = `#${sum.finalRank}`;

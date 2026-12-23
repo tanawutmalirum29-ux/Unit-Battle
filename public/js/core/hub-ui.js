@@ -344,7 +344,7 @@ window.HubUI = (function () {
           <thead><tr><th>ตัวละคร</th><th>ดาเมจที่ทำ</th><th>ดาเมจที่รับ</th></tr></thead>
           <tbody>${rows || "<tr><td colspan=3>—</td></tr>"}</tbody>
         </table>
-        <button id="resultsContinueBtn" class="results-continue-btn">▶ ดำเนินการต่อ</button>
+        <button id="resultsContinueBtn" class="results-continue-btn">ดำเนินการต่อ</button>
       </div>
     `;
     overlay.style.display = "flex";

@@ -23,7 +23,7 @@ const { disbandGuildTx } = require('../db/guildHelpers');
 const { REPORT_REASONS } = require('../game-data/report-data');
 const {
   GUILD_MAX_LEVEL, GUILD_LEVEL_THRESHOLDS, levelForExp, computeMaxMembers,
-  GUILD_JOIN_MODES, GUILD_EMBLEMS, GUILD_DESC_MAX,
+  GUILD_JOIN_MODES, GUILD_EMBLEMS, guildEmblem, GUILD_DESC_MAX,
   GUILD_RANK_PERMISSIONS, GUILD_RANK_NAME_MIN, GUILD_RANK_NAME_MAX, GUILD_MAX_RANKS, sanitizeRankPermissions,
   GUILD_RANK_POINTS_MIN, GUILD_RANK_POINTS_MAX, GUILD_LEADER_RANK_POINTS, GUILD_OFFICER_RANK_POINTS, sanitizeRankPoints,
 } = require('../game-data/guild-data');
@@ -653,7 +653,7 @@ router.post('/players/:id/reclaim', requireAdmin, asyncHandler(async (req, res) 
     // เสมอ) เพราะนี่คือการแจ้งเตือนหักของ ไม่ใช่เมลให้ของ
     const mailRes = await client.query(
       `INSERT INTO mailbox (player_id, subject, body, sent_by) VALUES ($1, $2, $3, 'admin-reclaim') RETURNING id`,
-      [playerId, `⚠️ แอดมินเรียกคืน: ${label}`, trimmedNote ? `${mailBody}\n\nหมายเหตุจากแอดมิน: ${trimmedNote}` : mailBody]
+      [playerId, `แอดมินเรียกคืน: ${label}`, trimmedNote ? `${mailBody}\n\nหมายเหตุจากแอดมิน: ${trimmedNote}` : mailBody]
     );
 
     const logRes = await client.query(
@@ -886,7 +886,7 @@ function adminGuildSummary(row) {
     name: row.name,
     tag: row.tag,
     description: row.description,
-    emblem: row.emblem,
+    emblem: guildEmblem(row.emblem),
     leaderId: row.leader_id,
     joinMode: row.join_mode,
     maxMembers: row.max_members,

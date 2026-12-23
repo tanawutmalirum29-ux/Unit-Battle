@@ -569,7 +569,7 @@ router.get('/:id/profile', requireAuth, asyncHandler(async (req, res) => {
     suspendedUntil: p.suspended_until,
     lastSeenAt: p.last_seen_at,
     joinedAt: p.created_at,
-    avatar: avatar ? { key: avatar.key, icon: avatar.icon, name: avatar.name } : null,
+    avatar: avatar ? { key: avatar.key, name: avatar.name } : null,
     frame: frame ? { key: frame.key, name: frame.name, tier: frame.tier } : null,
     badges: equippedBadges,
     guild: guild ? { name: guild.name, tag: guild.tag, level: guild.level, role: guild.role, rankName: guild.rank_name } : null,

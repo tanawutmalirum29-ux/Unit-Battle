@@ -436,11 +436,11 @@
   background: #273957;
   border-radius: 8px;
 }
-.stage-row img {
+.stage-row .portrait {
   width: 46px;
   border-radius: 7px;
 }
-.stage-row span {
+.stage-row span:not(.portrait) {
   flex: 1;
 }
 .stage-row > div {

@@ -31,7 +31,9 @@ const gear = () => s.page === 'GACHAE';
 const pools = () => Object.entries(gear() ? EQUIP_GACHA_POOLS : GACHA_POOLS);
 const current = () => pools()[chosen[s.page]];
 const cost = SummonRules.cost;
-const itemImage = (c) => (gear() ? equipmentIcon(c) : portrait(c));
+const itemImage = (c) => gear()
+  ? GameArt.preview(EQUIPMENT_ART[c.name], 'pix item-art') || equipmentIcon(c)
+  : GameArt.preview(UNIT_ART[c.name], 'portrait') || portrait(c);
 const nameTag = (c) => `<div class="rarity">${esc(c.rarity)}</div><b>${esc(c.name)}</b>`;
 
 function guarantee(key) {
@@ -48,13 +50,12 @@ export function summon(changeBanner = false) {
     <div class="samples">${[featured, ...sample].map((c) => `<button class="${c.rarity}" data-do="rates" aria-label="อัตราออก ${esc(c.name)}">${itemImage(c)}</button>`).join('')}
       <button data-do="rates" class="text-link">อัตราออก ›</button></div>
     <div class="row rolls">${[1, 3, 10].map((n) => `<button data-do="pull" data-id="${n}" class="btn ${n === 1 ? 'gold' : 'map'}"><b>สุ่ม ${n} ครั้ง</b>${coin(cost(n, pool.cost))}</button>`).join('')}</div></div></section>`;
-  if (changeBanner) {
+  if (changeBanner || $(`[data-entry="pools-${s.page}"]`, app)) {
     GameUpdates.patch(app.querySelector('.scene.summon'), banner, true);
     $$('[data-do="banner"]').forEach(el => el.classList.toggle('active', +el.dataset.id === chosen[s.page]));
-    GameUpdates.pulse($('.samples button'));
     return;
   }
-  app.innerHTML = `${picker(
+  const html = `${picker(
     'อัญเชิญ',
     [
       ['ตัวละคร', 'GACHA', 'crystal'],
@@ -63,7 +64,7 @@ export function summon(changeBanner = false) {
     s.page,
   )}
     ${banner}
-    <div class="box"><div class="line"><h2>${icon('crystal')} เลือกตู้</h2><button class="btn" data-do="rates">${gear() ? 'ทิ้ง' : 'ขาย'}อัตโนมัติ · <span id="filter-total">${summonFilters[s.page].items().length}</span></button></div>
+    <div class="box" data-entry="pools-${s.page}"><div class="line"><h2>${icon('crystal')} เลือกตู้</h2><button class="btn" data-do="rates">${gear() ? 'ทิ้ง' : 'ขาย'}อัตโนมัติ · <span id="filter-total">${summonFilters[s.page].items().length}</span></button></div>
     <div class="banners">${pools()
       .map(
         (
@@ -73,6 +74,8 @@ export function summon(changeBanner = false) {
      <div><small>${esc(p.featuredCard.bannerName)}</small><b>${esc(p.featuredCard.name)}</b></div>${coin(p.cost)}</button>`,
       )
       .join('')}</div></div>`;
+  if ($('.scene.summon', app)) GameUpdates.patch(app, html);
+  else app.innerHTML = html;
 }
 function rates() {
   const [, pool] = current();
@@ -83,29 +86,74 @@ function rates() {
   const filter = summonFilters[s.page];
   const blocked = new Set(filter.items());
   const action = gear() ? 'ทิ้งอัตโนมัติโดยไม่ได้เหรียญ' : 'ขายคืนเป็นเหรียญอัตโนมัติ';
-  const rows = pool.pool.map((item) => {
+  const rows = pool.pool.map((item, index) => {
     const name = esc(item.name);
     const chance = Number(((100 * rate(item)) / total).toPrecision(4));
-    return `<label class="rate-option ${item.rarity}">
-      <span class="rate-art" aria-hidden="true">${itemImage(item)}</span>
+    return `<div class="rate-option ${item.rarity}">
+      <button type="button" class="rate-art" data-preview="${index}" aria-label="ดูข้อมูล ${name}">${itemImage(item)}</button>
       <span class="rate-info"><span class="rarity">${name}</span>
         <small>${gear() ? bonus(item) : esc(item.rarity)}</small></span>
       <b>${chance}%</b>
-      <input type="checkbox" value="${name}" ${blocked.has(item.name) ? 'checked' : ''}>
-    </label>`;
+      <label class="rate-check"><input type="checkbox" aria-label="${action} ${name}" value="${name}" ${blocked.has(item.name) ? 'checked' : ''}></label>
+    </div>`;
   });
+  const title = 'อัตราออกและตัวกรอง';
   modal(
-    'อัตราออกและตัวกรอง',
-    `<p id="rate-hint">${guarantee(key)} · ได้ถึงเกณฑ์แล้วเริ่มนับใหม่ ขีดฆ่าเพื่อ${action} ยกเว้นรอบการันตี</p>
+    title,
+    `<p id="rate-hint">${guarantee(key)} · แตะรูปเพื่อดูข้อมูล ติ๊กช่องขวาเพื่อ${action} ยกเว้นรอบการันตี</p>
     <div class="rate-list popup-scroll" role="region" aria-label="${esc(pool.featuredCard.bannerName)}"
       aria-describedby="rate-hint" tabindex="0">${rows.join('')}</div>
     <footer class="line">
       <span>ขีดฆ่าในตู้นี้ <output id="rate-count"></output> / ${rows.length}</span>
       <span>${logged() ? 'บันทึกเมื่อปิด' : 'ใช้ชั่วคราวในหน้านี้'}</span>
     </footer>`,
-    { layout: 'rates', onClose: filter.onClose },
+    { layout: 'rates', onClose: filter.onClose, back: closePreview },
   );
-  const list = $('.rate-list');
+  const dialog = $('#shade .rates');
+  const body = $('.dialog-body', dialog);
+  const list = $('.rate-list', body);
+  let trigger, scrollTop;
+  // Keep the actual list mounted. Closing a preview must never commit the filter.
+  function closePreview() {
+    if (!trigger) return false;
+    $('.rate-detail', dialog).remove();
+    $('header h2', dialog).textContent = title;
+    dialog.setAttribute('aria-label', title);
+    body.hidden = false;
+    list.scrollTop = scrollTop;
+    trigger.focus({ preventScroll: true });
+    trigger = null;
+    GameUpdates.slideIn(body, -1);
+    return true;
+  }
+  list.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-preview]');
+    if (!button || trigger) return;
+    const item = pool.pool[Number(button.dataset.preview)];
+    const type = { Weapon: 'อาวุธ', Armor: 'ชุดเกราะ', Accessory: 'เครื่องประดับ' };
+    const content = gear()
+      ? `<div class="bio ${item.rarity}">${equipmentIcon(item)}
+          <div><span class="rarity">${esc(item.rarity)}</span> · ${type[item.type]}
+          <h3>${esc(item.name)}</h3><b>${bonus(item)}</b></div></div>`
+      : details(item);
+    trigger = button;
+    scrollTop = list.scrollTop;
+    body.hidden = true;
+    const heading = gear() ? 'ข้อมูลอุปกรณ์' : 'ข้อมูลตัวละคร';
+    $('header h2', dialog).textContent = heading;
+    dialog.setAttribute('aria-label', heading);
+    dialog.insertAdjacentHTML('beforeend', `<div class="rate-detail popup-scroll" tabindex="0">
+      ${content}
+      <button class="btn" type="button" data-back>กลับไปที่อัตราออก</button>
+    </div>`);
+    const preview = $('.rate-detail', dialog);
+    const skill = $('[data-skill]', preview);
+    if (skill) skill.after(skill.title);
+    const back = $('[data-back]', preview);
+    back.onclick = closePreview;
+    back.focus({ preventScroll: true });
+    GameUpdates.slideIn(preview, 1);
+  });
   const count = $('#rate-count');
   function updateCount() {
     count.value = list.querySelectorAll('input:checked').length;
@@ -147,7 +195,7 @@ async function pull(n) {
         .map(
           (c, i) => `<div class="prize ${c.rarity}" style="--i:${i}">
     ${isGear ? equipmentIcon(c) : portrait(c)}${nameTag(c)}
-    <small>${c._blacklisted ? (isGear ? 'ทิ้งแล้ว' : 'ขายแล้ว +' + fmt(c._autoSoldFor)) : isGear ? bonus(c) : skillIcon(c.skill)}${c._guaranteed ? ' ★ การันตี' : ''}
+    <small>${c._blacklisted ? (isGear ? 'ทิ้งแล้ว' : 'ขายแล้ว +' + fmt(c._autoSoldFor)) : isGear ? bonus(c) : skillIcon(c.skill)}${c._guaranteed ? ' <span class=gicon-star></span> การันตี' : ''}
     ${c._memoryGained ? ` · ความทรงจำ +${resource('memory' + c.rarity, c._memoryGained)}` : ''}</small></div>`,
         )
         .join('')}</div>
@@ -205,13 +253,14 @@ function tick() {
   }
 }
 export function shop() {
+  const banner = `<section class="scene bazaar"><div class="scene-title">
+    <span class="ribbon">ตลาดนักผจญภัย</span>
+    <div class="countdown">${icon('shop')} เปลี่ยนสินค้าใน <b id="clock">–</b></div></div></section>`;
   if (!shopData || shopData.expiresAt <= Date.now()) {
-    app.innerHTML = '<div class="waiting">กำลังเปิดร้าน…</div>';
+    app.innerHTML = banner + '<div class="box empty">กำลังเปิดร้าน…</div>';
     return loadShop();
   }
-  app.innerHTML = `<section class="scene bazaar"><div class="scene-title">
-    <span class="ribbon">ตลาดนักผจญภัย</span>
-    <div class="countdown">${icon('shop')} เปลี่ยนสินค้าใน <b id="clock"></b></div></div></section>
+  const html = `${banner}
     <section class="box"><div class="line"><small>ซื้อได้ระดับละ 1 ใบต่อรอบ</small>
     <button class="btn" data-do="inventory">${icon('bag')} กระเป๋า</button></div>
     <div class="collection shelf popup-scroll" tabindex="0" aria-label="รายการสินค้า">${
@@ -228,6 +277,8 @@ export function shop() {
         })
         .join('') || '<p>รอบนี้ไม่มีสินค้า</p>'
     }</div></section>`;
+  if ($('.scene.bazaar', app)) GameUpdates.patch(app, html);
+  else app.innerHTML = html;
   clearInterval(timestamp);
   timestamp = setInterval(tick, 1000);
   tick();
@@ -235,6 +286,7 @@ export function shop() {
 export async function marketAction(cmd, id) {
   switch (cmd) {
     case 'banner':
+      if (chosen[s.page] === +id) return;
       chosen[s.page] = +id;
       summon(true);
       return;

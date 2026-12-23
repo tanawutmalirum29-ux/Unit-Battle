@@ -6,7 +6,6 @@ import {
   icon,
   fmt,
   resource,
-  portrait,
   details,
   materials,
   equipmentIcon,
@@ -28,7 +27,7 @@ export const gearRow = (
   cmd,
   label,
   unit,
-) => `<div class="gear-row ${item.rarity}">${equipmentIcon(item)}<div><b class="rarity">${esc(item.name)}</b><small>${bonus(item)} · ${item.rarity}${unit ? gearPreview(unit, item) : ''}</small></div>
+) => `<div class="gear-row ${item.rarity}" data-entry="${esc(item.id)}">${GameArt.preview(EQUIPMENT_ART[item.name], 'pix item-art') || equipmentIcon(item)}<div><b class="rarity">${esc(item.name)}</b><small>${bonus(item)} · ${item.rarity}${unit ? gearPreview(unit, item) : ''}</small></div>
   <button class="btn" data-do="${cmd}" data-id="${item.id}">${label}</button></div>`;
 export function checklist(cards) {
   const inTeam = new Set(s.teamSets.flatMap((d) => d.indexes));
@@ -36,7 +35,7 @@ export function checklist(cards) {
     cards
       .map(
         (c) =>
-          `<label class="check">${portrait(c)}<span>${esc(c.name)} · Lv.${c.level} ${inTeam.has(c.id) ? '(ติดทีม)' : ''}</span>${coin(sellPrice(c))}<input type="checkbox" value="${c.id}"></label>`,
+          `<label class="check">${GameArt.preview(UNIT_ART[c.name], 'portrait')}<span>${esc(c.name)} · Lv.${c.level} ${inTeam.has(c.id) ? '(ติดทีม)' : ''}</span>${coin(sellPrice(c))}<input type="checkbox" value="${c.id}"></label>`,
       )
       .join('') || '<p>ไม่มีการ์ดที่ใช้ได้ การ์ดที่ล็อก ยืม หรือมีอุปกรณ์จะถูกข้าม</p>'
   );

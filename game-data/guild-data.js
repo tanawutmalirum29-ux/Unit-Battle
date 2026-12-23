@@ -17,7 +17,17 @@ const GUILD_TAG_MAX = 5;
 const GUILD_DESC_MAX = 200;
 const GUILD_CREATE_COST = 20000; // money, deducted from player_economy on POST /create
 
-const GUILD_EMBLEMS = ['🛡️', '⚔️', '🐉', '🔥', '❄️', '⭐', '🌙', '👑', '💀', '🦅', '🐺', '⚡'];
+const { emblems: GUILD_EMBLEMS } = require('../public/js/data/art');
+// Read old single-symbol saves without ever returning those glyphs to the UI.
+const oldEmblems = new Map([
+  [0x1f6e1, 'shield'], [0x2694, 'sword'], [0x1f409, 'dragon'], [0x1f525, 'fire'],
+  [0x2744, 'ice'], [0x2b50, 'star'], [0x1f319, 'moon'], [0x1f451, 'crown'],
+  [0x1f480, 'skull'], [0x1f985, 'eagle'], [0x1f43a, 'wolf'], [0x26a1, 'lightning'],
+]);
+function guildEmblem(value) {
+  if (GUILD_EMBLEMS.includes(value)) return value;
+  return oldEmblems.get(String(value).codePointAt(0)) || 'shield';
+}
 const GUILD_JOIN_MODES = ['open', 'apply', 'invite'];
 
 // ---------------------------------------------------------------------------
@@ -319,7 +329,7 @@ function sanitizeRankPoints(input) {
 
 module.exports = {
   GUILD_NAME_MIN, GUILD_NAME_MAX, GUILD_TAG_MIN, GUILD_TAG_MAX,
-  GUILD_DESC_MAX, GUILD_CREATE_COST, GUILD_EMBLEMS, GUILD_JOIN_MODES,
+  GUILD_DESC_MAX, GUILD_CREATE_COST, GUILD_EMBLEMS, guildEmblem, GUILD_JOIN_MODES,
   DONATION_MIN, DONATION_MAX, DONATION_RATE, DONATION_DAILY_LIMIT, contributionForDonation,
   DONATION_DAILY_MONEY_CAP, DONATION_DAILY_CONTRIBUTION_CAP, DONATION_DAILY_GUILD_EXP_CAP,
   currentGameDayStart, currentGameDayEnd,

@@ -2,7 +2,11 @@
 // Keep the original controls, focus, image elements and pagination state.
 (() => {
   function update(node, next) {
-    if (node.nodeName !== next.nodeName) return node.replaceWith(next);
+    // A reused img can paint its previous source above the new preview.
+    if (node.nodeName !== next.nodeName ||
+        (node.nodeName === 'IMG' && node.getAttribute('src') !== next.getAttribute('src'))) {
+      return node.replaceWith(next);
+    }
     if (node.isEqualNode(next)) return;
     if (node.nodeType !== Node.ELEMENT_NODE) {
       if (node.nodeValue !== next.nodeValue) node.nodeValue = next.nodeValue;
@@ -53,6 +57,22 @@
     else reconcile(element, template.content);
   }
 
+  // A live, scrollable panel must accept swipes even during its entrance.
+  const slides = new WeakMap();
+  function slideIn(el, delta, distance = 32) {
+    if (!el?.animate || !delta || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    slides.get(el)?.cancel();
+    slides.set(el, el.animate([
+      { transform: `translateX(${Math.sign(delta) * distance}px)` },
+      { transform: 'none' },
+    ], { duration: 190, easing: 'cubic-bezier(.2,.75,.2,1)' }));
+  }
+
+  // Keep the scrollport, its scrollbar and touch coordinates in place.
+  function slideContents(panel, delta) {
+    for (const child of panel.children) slideIn(child, delta, 8);
+  }
+
   function pulse(el) {
     if (!el?.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     el.animate([
@@ -90,5 +110,5 @@
     clearTimeout(hideReward);
     hideReward = setTimeout(() => flash.remove(), 2050);
   }
-  window.GameUpdates = { patch, pulse, balance, reward };
+  window.GameUpdates = { patch, pulse, slideIn, slideContents, balance, reward };
 })();

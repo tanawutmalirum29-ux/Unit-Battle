@@ -6,7 +6,7 @@
   function node(tag, className, text) {
     const el = document.createElement(tag);
     el.className = className;
-    if (text != null) el.textContent = text;
+    if (text != null) el.textContent = typeof GameArt === 'undefined' ? text : GameArt.text(text);
     if (tag === 'button') el.type = 'button';
     return el;
   }

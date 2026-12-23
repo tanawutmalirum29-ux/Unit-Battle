@@ -82,7 +82,7 @@ async function replay(f, reply) {
       const item = entries[shown++];
       const line = document.createElement('div');
       line.className = item.side === 'player' ? 'good' : item.side === 'enemy' ? 'bad' : '';
-      line.textContent = item.msg.replace(/<[^>]+>/g, '');
+      line.textContent = GameArt.text(item.msg).replace(/<[^>]+>/g, '');
       log.prepend(line);
     }
     while (log.children.length > 120) log.lastChild.remove();

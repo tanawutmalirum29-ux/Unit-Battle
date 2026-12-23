@@ -497,9 +497,14 @@
   margin: 14px 0 10px;
 }
 .acct-frame-card.locked {
-  opacity: 0.4;
-  filter: grayscale(0.6);
+  opacity: 0.82;
+  filter: none;
   cursor: not-allowed;
+}
+.acct-frame-card.locked > .gicon-lock {
+  position: absolute;
+  top: 6px;
+  right: 6px;
 }
 .acct-frame-card.locked:hover {
   transform: none;
@@ -510,8 +515,6 @@
   margin-top: 2px;
 }
 
-/* ---- พรีวิวกรอบในแกลเลอรี่: ทำเป็นวงกลมเหมือนกรอบจริงบนอวตาร์ (ไม่ใช่การ์ดเหลี่ยมเฉยๆ)
-   กันสับสนว่ากดแล้วจะได้ทรงไหน — ใช้คลาส rarity ชุดเดียวกับ #acctAvatarRing/#gpbAvatarRing เป๊ะๆ ---- */
 .frame-preview-ring {
   width: 44px;
   height: 44px;
@@ -523,147 +526,6 @@
   font-size: 18px;
   background: radial-gradient(circle at 35% 30%, #1c2740, #0b1120);
   border: 2px solid var(--border);
-}
-.frame-preview-ring.rarity-Rare {
-  border-color: var(--c-rare);
-  box-shadow: 0 0 10px rgba(61, 139, 255, 0.45);
-}
-.frame-preview-ring.rarity-Epic {
-  border-color: var(--c-epic);
-  box-shadow: 0 0 10px rgba(178, 107, 255, 0.45);
-}
-.frame-preview-ring.rarity-Legendary {
-  border-color: var(--c-legend);
-  box-shadow: 0 0 12px rgba(255, 180, 61, 0.5);
-}
-.frame-preview-ring.rarity-Mythical {
-  border-color: var(--c-mythical);
-  box-shadow: 0 0 12px rgba(255, 79, 180, 0.5);
-}
-
-/* ---- เอฟเฟกต์กรอบระดับ Epic ขึ้นไป: ใช้ร่วมกันทั้งกรอบจริง (#acctAvatarRing / #gpbAvatarRing)
-   และพรีวิวในแกลเลอรี่ (.frame-preview-ring) ผ่านคลาส .frame-fx + rarity-X ที่ติดอยู่แล้ว
-   ยิ่งเทียร์สูง ยิ่งมีรายละเอียดเพิ่ม: Epic = เพชร 1 เม็ด, Legendary = เพชร 3 เม็ด + วงแหวนหมุน,
-   Mythical = เหมือน Legendary แต่เม็ดใหญ่กว่า วงแหวนหมุนไวกว่า และเรืองแสงเต้นเป็นจังหวะ ---- */
-.frame-fx {
-  position: relative;
-}
-.frame-gem {
-  display: none;
-  position: absolute;
-  width: 7px;
-  height: 7px;
-  z-index: 3;
-  transform: rotate(45deg);
-  border-radius: 1.5px;
-  box-shadow: 0 0 5px rgba(0, 0, 0, 0.5);
-}
-.frame-fx .gem-top {
-  top: -4px;
-  left: 50%;
-  margin-left: -3.5px;
-}
-.frame-fx .gem-left {
-  top: 50%;
-  left: -4px;
-  margin-top: -3.5px;
-}
-.frame-fx .gem-right {
-  top: 50%;
-  right: -4px;
-  margin-top: -3.5px;
-}
-
-.frame-fx.rarity-Epic .gem-top {
-  display: block;
-  background: var(--c-epic);
-  box-shadow: 0 0 6px var(--c-epic);
-}
-
-.frame-fx.rarity-Legendary .gem-top,
-.frame-fx.rarity-Legendary .gem-left,
-.frame-fx.rarity-Legendary .gem-right {
-  display: block;
-  background: var(--c-legend);
-  box-shadow: 0 0 6px var(--c-legend);
-}
-.frame-fx.rarity-Legendary::before {
-  content: '';
-  position: absolute;
-  inset: -5px;
-  border-radius: 50%;
-  z-index: 0;
-  pointer-events: none;
-  background: conic-gradient(from 0deg, transparent 0 85%, var(--c-legend) 92%, transparent 100%);
-  animation: frameFxSpin 4s linear infinite;
-}
-
-.frame-fx.rarity-Mythical .gem-top,
-.frame-fx.rarity-Mythical .gem-left,
-.frame-fx.rarity-Mythical .gem-right {
-  display: block;
-  width: 8px;
-  height: 8px;
-  margin-left: -4px;
-  margin-top: -4px;
-  background: var(--c-mythical);
-  box-shadow: 0 0 8px var(--c-mythical);
-}
-.frame-fx.rarity-Mythical .gem-top {
-  margin-left: -4px;
-  top: -5px;
-}
-.frame-fx.rarity-Mythical::before {
-  content: '';
-  position: absolute;
-  inset: -6px;
-  border-radius: 50%;
-  z-index: 0;
-  pointer-events: none;
-  background: conic-gradient(from 0deg, transparent 0 80%, var(--c-mythical) 90%, transparent 100%);
-  animation: frameFxSpin 2.6s linear infinite;
-}
-.frame-fx.rarity-Mythical {
-  animation: frameFxPulse 1.8s ease-in-out infinite;
-}
-.acct-frame-card .frame-preview-ring.rarity-Mythical {
-  animation: none;
-} /* พรีวิวในแกลเลอรี่ไม่ต้องเต้น กันลายตาตอนเลื่อนดูหลายใบพร้อมกัน ใช้เอฟเฟกต์เต้นแค่บนวงแหวนจริงที่สวมอยู่พอ */
-
-@keyframes frameFxSpin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-@keyframes frameFxPulse {
-  0%,
-  100% {
-    filter: brightness(1);
-  }
-  50% {
-    filter: brightness(1.3);
-  }
-}
-
-/* ---- กรอบพิเศษ "กรอบตำนานลีดเดอร์บอร์ด" (Top 10) — ดีไซน์เฉพาะกรอบนี้กรอบเดียว วาดจาก
-   SVG inline (TOP10_FRAME_SVG) แทนระบบเพชร/วงแหวนหมุนทั่วไปข้างบน ปิดเส้นขอบ/เรืองแสงเดิม
-   ของ ring ทิ้งเพราะ SVG วาดวงแหวนของตัวเองมาแล้ว แล้ววาง SVG ให้ล้นออกจากกรอบวงกลมจริง
-   (ใหญ่กว่า ring 230%) เพื่อให้มงกุฎ/ปีก/เพชรที่ยื่นออกมาไม่โดนตัดขอบ ---- */
-.frame-special-img-ring {
-  border-color: transparent !important;
-  box-shadow: none !important;
-}
-.frame-special-img {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  height: auto;
-  pointer-events: none;
-  z-index: 4;
-  user-select: none;
 }
 .acctp-overlay .acctp-tabs {
   display: flex;

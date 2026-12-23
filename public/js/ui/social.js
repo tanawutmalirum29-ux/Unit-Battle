@@ -41,6 +41,14 @@ export function social(go) {
     };
   }
   if (page !== 'pvp') every(() => Presence.refreshMounts(root), 30000);
+  root.addEventListener('click', (event) => {
+    const button = event.target.closest('button[data-tab]');
+    if (!button || button.classList.contains('active')) return;
+    const tabs = [...button.parentElement.querySelectorAll('button[data-tab]')];
+    const delta = tabs.indexOf(button) - tabs.findIndex(el => el.classList.contains('active'));
+    const panel = [...root.querySelectorAll('[data-panel]')].find(el => el.dataset.panel === button.dataset.tab);
+    GameUpdates.slideIn(panel, delta);
+  }, true);
   mount({ root, byId: (id) => root.querySelector('#' + id), every, go });
   return () => {
     for (const id of timers) clearInterval(id);

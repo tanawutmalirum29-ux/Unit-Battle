@@ -524,7 +524,7 @@ CREATE TABLE IF NOT EXISTS guilds (
   name                TEXT UNIQUE NOT NULL,
   tag                 TEXT UNIQUE NOT NULL,
   description         TEXT NOT NULL DEFAULT '',
-  emblem              TEXT NOT NULL DEFAULT '🛡️',
+  emblem              TEXT NOT NULL DEFAULT 'shield',
   leader_id           UUID NOT NULL REFERENCES players(id),
   join_mode           TEXT NOT NULL DEFAULT 'apply' CHECK (join_mode IN ('open', 'apply', 'invite')),
   max_members         INT NOT NULL DEFAULT 20,

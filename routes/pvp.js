@@ -469,7 +469,7 @@ router.post('/attack', requireAuth, asyncHandler(async (req, res) => {
        VALUES ($1, $2, $3, $4, $5, $6, 'system')`,
       [
         opponentId,
-        defenderWon ? '🛡️ ป้องกันสมรภูมิสำเร็จ!' : '⚔️ มีผู้บุกสมรภูมิของคุณ',
+        defenderWon ? 'ป้องกันสมรภูมิสำเร็จ!' : 'มีผู้บุกสมรภูมิของคุณ',
         `${attackerName} โจมตีทีมป้องกันของคุณและ${defenderWon ? 'พ่ายแพ้กลับไป' : 'เอาชนะไปได้'} — เรตติ้งของคุณเปลี่ยน ${defenderDelta >= 0 ? '+' : ''}${defenderDelta} (${defenderRating.rating} → ${newDefenderRating})`,
         defReward.money, PVP_MEDAL_KEY, defReward.medals,
       ]

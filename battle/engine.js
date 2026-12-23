@@ -53,7 +53,7 @@ function addStatusEffect(target, newEff, ctx) {
     const hasResist = target.statusEffects.some(e => e.type === 'DebuffResist');
     if (hasResist) {
       ctx.effect?.('resist', ctx.actor, target);
-      ctx.log(`🛡️ ${target.name} ต้านทาน ${newEff.type} ได้ (Debuff Resist)`, target.isEnemy ? 'enemy' : 'player');
+      ctx.log(`${target.name} ต้านทาน ${newEff.type} ได้ (Debuff Resist)`, target.isEnemy ? 'enemy' : 'player');
       return;
     }
   }
@@ -99,18 +99,18 @@ function applyStatusEffects(actor, ctx) {
         break;
       }
       case 'Silence':
-        ctx.log(`🔇 ${actor.name} ถูกปิดปาก ใช้สกิลไม่ได้`, actor.isEnemy ? 'enemy' : 'player');
+        ctx.log(`${actor.name} ถูกปิดปาก ใช้สกิลไม่ได้`, actor.isEnemy ? 'enemy' : 'player');
         ctx.effect?.('trigger', null, actor, 0, eff.type);
         actor.silenced = true;
         break;
       case 'Stun':
-        ctx.log(`💫 ${actor.name} ถูกสตัน ขยับไม่ได้`, actor.isEnemy ? 'enemy' : 'player');
+        ctx.log(`${actor.name} ถูกสตัน ขยับไม่ได้`, actor.isEnemy ? 'enemy' : 'player');
         ctx.effect?.('trigger', null, actor, 0, eff.type);
         actor.skipTurn = true;
         break;
       case 'TimeStop':
         if (!eff.justApplied) {
-          ctx.log(`⏳ ${actor.name} ถูกหยุดเวลา ไม่สามารถโจมตีได้`, actor.isEnemy ? 'enemy' : 'player');
+          ctx.log(`${actor.name} ถูกหยุดเวลา ไม่สามารถโจมตีได้`, actor.isEnemy ? 'enemy' : 'player');
           ctx.effect?.('trigger', null, actor, 0, eff.type);
           actor.skipTurn = true;
         }
@@ -139,7 +139,7 @@ function endRoundAll(allActors, ctx) {
       });
       actor.statusEffects = actor.statusEffects.filter(eff => eff.turns > 0);
       expired.forEach(type => {
-        ctx.log(`⏳ สถานะ ${type} หมดเวลาแล้ว (${actor.name})`, 'system');
+        ctx.log(`สถานะ ${type} หมดเวลาแล้ว (${actor.name})`, 'system');
       });
     }
   }
@@ -163,12 +163,12 @@ async function applyDamage(attacker, target, dmg, ctx, options = {}) {
     const hpPercent = target.hp / target.maxHp;
     if (!attacker.skill && Math.random() < 0.5) {
       ctx.effect?.('dodge', attacker, target);
-      ctx.log(`💨 ${target.name} หลบการโจมตีของ ${attacker.name}!`, 'enemy');
+      ctx.log(`${target.name} หลบการโจมตีของ ${attacker.name}!`, 'enemy');
       return;
     }
     if (attacker.skill && hpPercent < 0.3 && Math.random() < 0.2) {
       ctx.effect?.('dodge', attacker, target);
-      ctx.log(`💨 ${target.name} หลบสกิลของ ${attacker.name}!`, 'enemy');
+      ctx.log(`${target.name} หลบสกิลของ ${attacker.name}!`, 'enemy');
       return;
     }
   }
@@ -182,7 +182,7 @@ async function applyDamage(attacker, target, dmg, ctx, options = {}) {
       const absorbed = Math.min(shield.value, dmgAfterShield);
       shield.value -= absorbed;
       dmgAfterShield -= absorbed;
-      ctx.log(`🛡️ Shield ของ ${target.name} ดูดซับดาเมจ -${absorbed}`, target.isEnemy ? 'enemy' : 'player');
+      ctx.log(`Shield ของ ${target.name} ดูดซับดาเมจ -${absorbed}`, target.isEnemy ? 'enemy' : 'player');
       if (shield.value <= 0) target.statusEffects.splice(shieldIdx, 1);
     }
   }
@@ -200,7 +200,7 @@ async function applyDamage(attacker, target, dmg, ctx, options = {}) {
       target.statusEffects.splice(mirrorIdx, 1);
       ctx.effect?.('trigger', null, target, 0, 'Mirror');
       const reflectDmg = Math.max(1, Math.floor(getFinalAtk(target) * (mirror.power || 1)));
-      ctx.log(`🪞 ${target.name} สะท้อนดาเมจกลับ ${attacker.name} -${reflectDmg} HP`, target.isEnemy ? 'enemy' : 'player');
+      ctx.log(`${target.name} สะท้อนดาเมจกลับ ${attacker.name} -${reflectDmg} HP`, target.isEnemy ? 'enemy' : 'player');
       await applyDamage(target, attacker, reflectDmg, ctx, { noMove: true });
     }
   }
@@ -225,7 +225,7 @@ async function applyDamage(attacker, target, dmg, ctx, options = {}) {
       const healed = target.hp - oldHp;
       ctx.effect?.('revive', target, target, healed);
 
-      ctx.log(`✨ ${target.name} ใช้ ${target.skill}! ฟื้นคืนชีพด้วย ${target.hp} HP และปล่อยระเบิดพลัง!`, target.isEnemy ? 'enemy' : 'player');
+      ctx.log(`${target.name} ใช้ ${target.skill}! ฟื้นคืนชีพด้วย ${target.hp} HP และปล่อยระเบิดพลัง!`, target.isEnemy ? 'enemy' : 'player');
 
       const enemiesOfTarget = target.isEnemy ? ctx.playerTeam : ctx.enemyTeam;
       const aliveEnemies = enemiesOfTarget.filter(e => e.hp > 0);
@@ -246,7 +246,7 @@ async function applyDamage(attacker, target, dmg, ctx, options = {}) {
     if (Math.random() < 0.3) {
       const heal = Math.floor(target.maxHp * 0.05);
       applyHeal(target, heal, ctx, target);
-      ctx.log(`💖 ${target.name} ฮีลตัวเอง +${heal} HP (BigBoss Reactive Heal)`, 'enemy');
+      ctx.log(`${target.name} ฮีลตัวเอง +${heal} HP (BigBoss Reactive Heal)`, 'enemy');
     }
   }
 
@@ -256,7 +256,7 @@ async function applyDamage(attacker, target, dmg, ctx, options = {}) {
       target.hp = 0;
       target.ultraDeathTriggered = true;
       ctx.effect?.('execute', attacker, target);
-      ctx.log(`☠️ ${target.name} โดนสกิลเด็ดขาด! ตายทันที!`, 'enemy');
+      ctx.log(`${target.name} โดนสกิลเด็ดขาด! ตายทันที!`, 'enemy');
       ctx.onDeath?.(target, attacker);
       return;
     }
@@ -282,7 +282,7 @@ async function normalAttack(user, enemies, ctx) {
     if (!user.isBerserked && user.hp <= user.maxHp * 0.4) {
       user.isBerserked = true;
       if (!user.berserk) ctx.effect?.('trigger', null, user, 0, 'Berserk');
-      ctx.log(`💢 ${user.name} เข้าสู่ Berserk Mode!`, user.isEnemy ? 'enemy' : 'player');
+      ctx.log(`${user.name} เข้าสู่ Berserk Mode!`, user.isEnemy ? 'enemy' : 'player');
     }
     if (user.isBerserked) {
       const alive = enemies.filter(e => e.hp > 0);
@@ -297,14 +297,14 @@ async function normalAttack(user, enemies, ctx) {
         // ผลคือทุกเลเวลแรงเท่ากันหมด ที่นี่อ่านค่าจริงจาก user.berserk.multiplier แทน
         const berserkMultiplier = (user.berserk && user.berserk.multiplier) || 1.5;
         const berserkDmg = Math.floor(rawDmg * berserkMultiplier);
-        ctx.log(`💥 ${user.name} (Berserk) โจมตีใส่ ${t.name} -${berserkDmg} HP`, user.isEnemy ? 'enemy' : 'player');
+        ctx.log(`${user.name} (Berserk) โจมตีใส่ ${t.name} -${berserkDmg} HP`, user.isEnemy ? 'enemy' : 'player');
         await applyDamage(user, t, berserkDmg, ctx);
       }
       return true;
     }
   }
 
-  ctx.log(`👊 ${user.name} โจมตี → ${target.name} -${rawDmg} HP`, user.isEnemy ? 'enemy' : 'player');
+  ctx.log(`${user.name} โจมตี → ${target.name} -${rawDmg} HP`, user.isEnemy ? 'enemy' : 'player');
   await applyDamage(user, target, rawDmg, ctx);
 
   if (user.class === 'Rogue' && Math.random() < 0.3) {
@@ -314,7 +314,7 @@ async function normalAttack(user, enemies, ctx) {
       const extraAtkFinal = getFinalAtk(user);
       const extraDefFinal = getFinalDef(extraTarget);
       const extraRawDmg = Math.max(1, Math.floor(extraAtkFinal - extraDefFinal));
-      ctx.log(`⚡ ${user.name} ได้โจมตีซ้ำใส่ ${extraTarget.name} -${extraRawDmg} HP`, user.isEnemy ? 'enemy' : 'player');
+      ctx.log(`${user.name} ได้โจมตีซ้ำใส่ ${extraTarget.name} -${extraRawDmg} HP`, user.isEnemy ? 'enemy' : 'player');
       await applyDamage(user, extraTarget, extraRawDmg, ctx);
     }
   }
@@ -333,14 +333,14 @@ function healerIdle(user, ctx) {
 async function doHeal(user, allies, multiplier, level, ctx) {
   const candidates = allies.filter(a => a.hp > 0 && a.hp < a.maxHp);
   if (candidates.length === 0) {
-    ctx.log(`❌ ${user.name} ไม่มีใครให้ฮีล`, user.isEnemy ? 'enemy' : 'player');
+    ctx.log(`${user.name} ไม่มีใครให้ฮีล`, user.isEnemy ? 'enemy' : 'player');
     return healerIdle(user, ctx);
   }
   candidates.sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp);
   const ally = candidates[0];
   const atkFinal = getFinalAtk(user);
   const healAmount = Math.floor(atkFinal * multiplier);
-  ctx.log(`💚 ${user.name} (Heal L${level}) → ฟื้น ${ally.name} +${healAmount} HP`, user.isEnemy ? 'enemy' : 'player');
+  ctx.log(`${user.name} (Heal L${level}) → ฟื้น ${ally.name} +${healAmount} HP`, user.isEnemy ? 'enemy' : 'player');
   applyHeal(ally, healAmount, ctx, user);
   user.cooldown = 2;
   return true;
@@ -349,13 +349,13 @@ async function doHeal(user, allies, multiplier, level, ctx) {
 async function doAOEHeal(user, allies, multiplier, level, ctx) {
   const targets = allies.filter(a => a.hp > 0 && a.hp < a.maxHp);
   if (targets.length === 0) {
-    ctx.log(`❌ ${user.name} ไม่มีใครให้ฮีล`, user.isEnemy ? 'enemy' : 'player');
+    ctx.log(`${user.name} ไม่มีใครให้ฮีล`, user.isEnemy ? 'enemy' : 'player');
     return healerIdle(user, ctx);
   }
   const atkFinal = getFinalAtk(user);
   for (const a of targets) {
     const healAmount = Math.floor(atkFinal * multiplier);
-    ctx.log(`💖 ${user.name} (AOE Heal L${level}) → ฟื้น ${a.name} +${healAmount} HP`, user.isEnemy ? 'enemy' : 'player');
+    ctx.log(`${user.name} (AOE Heal L${level}) → ฟื้น ${a.name} +${healAmount} HP`, user.isEnemy ? 'enemy' : 'player');
     applyHeal(a, healAmount, ctx, user);
   }
   user.cooldown = 2;
@@ -370,7 +370,7 @@ async function doCharm(user, enemies, multiplier, level, ctx) {
   const atkFinal = getFinalAtk(user);
   const defFinal = getFinalDef(allyTarget);
   const dmg = Math.max(2, Math.floor(atkFinal * multiplier) - defFinal);
-  ctx.log(`💘 ${user.name} (Charm L${level}) → ${target.name} หลงเสน่ห์โจมตี ${allyTarget.name} -${dmg} HP`, user.isEnemy ? 'enemy' : 'player');
+  ctx.log(`${user.name} (Charm L${level}) → ${target.name} หลงเสน่ห์โจมตี ${allyTarget.name} -${dmg} HP`, user.isEnemy ? 'enemy' : 'player');
   await applyDamage(target, allyTarget, dmg, ctx);
   user.cooldown = 6;
   return true;
@@ -379,13 +379,13 @@ async function doCharm(user, enemies, multiplier, level, ctx) {
 async function doRevive(user, allies, percent, level, ctx) {
   const deadAlly = allies.find(a => a.hp <= 0);
   if (!deadAlly) {
-    ctx.log(`❌ ${user.name} ไม่มีใครให้ชุบชีวิต`, user.isEnemy ? 'enemy' : 'player');
+    ctx.log(`${user.name} ไม่มีใครให้ชุบชีวิต`, user.isEnemy ? 'enemy' : 'player');
     user.cooldown = 3;
     return true;
   }
   deadAlly.hp = Math.floor(deadAlly.maxHp * percent);
   ctx.effect?.('revive', user, deadAlly, deadAlly.hp);
-  ctx.log(`✨ ${user.name} (Revive L${level}) → ชุบชีวิต ${deadAlly.name} ฟื้น ${deadAlly.hp} HP`, user.isEnemy ? 'enemy' : 'player');
+  ctx.log(`${user.name} (Revive L${level}) → ชุบชีวิต ${deadAlly.name} ฟื้น ${deadAlly.hp} HP`, user.isEnemy ? 'enemy' : 'player');
   user.cooldown = 6;
   return true;
 }
@@ -397,7 +397,7 @@ async function doBloodTribute(user, allies, enemies, multiplier, level, ctx) {
   for (const e of livingEnemies) {
     const atkFinal = getFinalAtk(user);
     const dmg = Math.max(1, Math.floor(atkFinal * multiplier));
-    ctx.log(`🩸 ${user.name} (Blood Tribute L${level}) → ดูดเลือด ${e.name} -${dmg} HP`, user.isEnemy ? 'enemy' : 'player');
+    ctx.log(`${user.name} (Blood Tribute L${level}) → ดูดเลือด ${e.name} -${dmg} HP`, user.isEnemy ? 'enemy' : 'player');
     await applyDamage(user, e, dmg, ctx);
     totalDrain += dmg;
   }
@@ -405,7 +405,7 @@ async function doBloodTribute(user, allies, enemies, multiplier, level, ctx) {
   if (targetAlly) {
     const heal = Math.min(totalDrain, targetAlly.maxHp - targetAlly.hp);
     if (heal > 0) {
-      ctx.log(`💖 ${user.name} ฟื้นฟู ${targetAlly.name} +${heal} HP จากการดูดเลือด`, user.isEnemy ? 'enemy' : 'player');
+      ctx.log(`${user.name} ฟื้นฟู ${targetAlly.name} +${heal} HP จากการดูดเลือด`, user.isEnemy ? 'enemy' : 'player');
       applyHeal(targetAlly, heal, ctx, user);
     }
   }
@@ -420,7 +420,7 @@ async function doLifesteal(user, allies, enemies, healRate, level, ctx) {
   const defFinal = getFinalDef(target);
   const dmg = Math.max(1, Math.floor(atkFinal - defFinal), Math.floor(atkFinal * 0.12));
   const heal = Math.floor(dmg * healRate);
-  ctx.log(`🩸 ${user.name} (Lifesteal L${level}) → โจมตี ${target.name} -${dmg} HP และฟื้น +${heal} HP`, user.isEnemy ? 'enemy' : 'player');
+  ctx.log(`${user.name} (Lifesteal L${level}) → โจมตี ${target.name} -${dmg} HP และฟื้น +${heal} HP`, user.isEnemy ? 'enemy' : 'player');
   await applyDamage(user, target, dmg, ctx);
   if (heal > 0) applyHeal(user, heal, ctx, user);
   user.cooldown = 3;
@@ -434,7 +434,7 @@ async function doLifestealLord(user, enemies, ctx) {
   const defFinal = getFinalDef(target);
   const dmg = Math.max(1, Math.floor(atkFinal - defFinal), Math.floor(atkFinal * 0.12));
   const heal = Math.floor(dmg * 1.0); // 🔧 ปรับจาก 180% เดิม ดู skillHandlers_partHP.js ฝั่ง client
-  ctx.log(`🩸 ${user.name} (Lifesteal Lord) → โจมตี ${target.name} -${dmg} HP และฟื้น +${heal} HP`, user.isEnemy ? 'enemy' : 'player');
+  ctx.log(`${user.name} (Lifesteal Lord) → โจมตี ${target.name} -${dmg} HP และฟื้น +${heal} HP`, user.isEnemy ? 'enemy' : 'player');
   await applyDamage(user, target, dmg, ctx);
   if (heal > 0) applyHeal(user, heal, ctx, user);
   user.cooldown = 3;
@@ -447,7 +447,7 @@ async function doPowerStrike(user, enemies, multiplier, level, ctx) {
   const atkFinal = getFinalAtk(user);
   const defFinal = getFinalDef(target);
   const dmg = Math.max(1, Math.floor(atkFinal * multiplier) - defFinal);
-  ctx.log(`💥 ${user.name} (Power Strike L${level}) → ${target.name} -${dmg} HP`, user.isEnemy ? 'enemy' : 'player');
+  ctx.log(`${user.name} (Power Strike L${level}) → ${target.name} -${dmg} HP`, user.isEnemy ? 'enemy' : 'player');
   await applyDamage(user, target, dmg, ctx);
   user.cooldown = 4;
   return true;
@@ -462,7 +462,7 @@ async function doAOEAttack(user, enemies, divisor, level, ctx) {
       const defFinal = getFinalDef(e);
       const rawDmg = atkFinal - defFinal;
       const dmg = Math.max(1, Math.floor(rawDmg / divisor));
-      ctx.log(`🔥 ${user.name} (AOE Attack L${level}) → ${e.name} -${dmg} HP`, user.isEnemy ? 'enemy' : 'player');
+      ctx.log(`${user.name} (AOE Attack L${level}) → ${e.name} -${dmg} HP`, user.isEnemy ? 'enemy' : 'player');
       await applyDamage(user, e, dmg, ctx);
     }
   }
@@ -479,7 +479,7 @@ async function doAOEAttackBoss(user, enemies, ctx) {
       const defFinal = getFinalDef(e);
       const rawDmg = atkFinal - defFinal;
       const dmg = Math.max(1, Math.floor(rawDmg * 1.2));
-      ctx.log(`🔥 ${user.name} (AOE Attack) → ${e.name} -${dmg} HP`, user.isEnemy ? 'enemy' : 'player');
+      ctx.log(`${user.name} (AOE Attack) → ${e.name} -${dmg} HP`, user.isEnemy ? 'enemy' : 'player');
       await applyDamage(user, e, dmg, ctx);
     }
   }
@@ -492,11 +492,11 @@ async function doBombSkill(user, enemies, atkMultiplier, defDivisor, level, ctx)
   if (targets.length === 0) return false;
   const atkFinal = getFinalAtk(user);
   const baseDmg = Math.floor(atkFinal * atkMultiplier);
-  ctx.log(`💣 ${user.name} ใช้ Bomb L${level}!`, user.isEnemy ? 'enemy' : 'player');
+  ctx.log(`${user.name} ใช้ Bomb L${level}!`, user.isEnemy ? 'enemy' : 'player');
   for (const e of targets) {
     const defFinal = getFinalDef(e);
     const finalDmg = Math.max(1, Math.floor(baseDmg - defFinal / defDivisor));
-    ctx.log(`💣💥 Bomb → ${e.name} -${finalDmg} HP`, user.isEnemy ? 'enemy' : 'player');
+    ctx.log(`Bomb → ${e.name} -${finalDmg} HP`, user.isEnemy ? 'enemy' : 'player');
     await applyDamage(user, e, finalDmg, ctx, { noMove: true });
   }
   user.cooldown = 4;
@@ -511,7 +511,7 @@ async function doCriticalSkill(user, enemies, multiplier, level, ctx) {
   const atkFinal = getFinalAtk(user);
   const defFinal = getFinalDef(target);
   const dmg = Math.max(1, Math.floor(atkFinal * multiplier) - defFinal);
-  ctx.log(`💥 ${user.name} (Critical L${level} - CRIT!) → ${target.name} -${dmg} HP`, user.isEnemy ? 'enemy' : 'player');
+  ctx.log(`${user.name} (Critical L${level} - CRIT!) → ${target.name} -${dmg} HP`, user.isEnemy ? 'enemy' : 'player');
   await applyDamage(user, target, dmg, ctx);
   user.cooldown = 2;
   return true;
@@ -523,13 +523,13 @@ async function doDoubleStrike(user, enemies, multiplier1, multiplier2, level, ct
   const atk1 = getFinalAtk(user);
   const def1 = getFinalDef(target);
   const dmg1 = Math.max(1, Math.floor(atk1 * multiplier1) - def1);
-  ctx.log(`🗡️ ${user.name} (Double L${level} - Hit 1) → ${target.name} -${dmg1} HP`, user.isEnemy ? 'enemy' : 'player');
+  ctx.log(`${user.name} (Double L${level} - Hit 1) → ${target.name} -${dmg1} HP`, user.isEnemy ? 'enemy' : 'player');
   await applyDamage(user, target, dmg1, ctx);
   if (target.hp > 0) {
     const atk2 = getFinalAtk(user);
     const def2 = getFinalDef(target);
     const dmg2 = Math.max(1, Math.floor(atk2 * multiplier2) - def2);
-    ctx.log(`🗡️ ${user.name} (Double L${level} - Hit 2) → ${target.name} -${dmg2} HP`, user.isEnemy ? 'enemy' : 'player');
+    ctx.log(`${user.name} (Double L${level} - Hit 2) → ${target.name} -${dmg2} HP`, user.isEnemy ? 'enemy' : 'player');
     await applyDamage(user, target, dmg2, ctx);
   }
   user.cooldown = 3;
@@ -542,7 +542,7 @@ async function doPiercingShot(user, enemies, atkMultiplier, defDivider, level, c
   const atkFinal = getFinalAtk(user);
   const defFinal = getFinalDef(target);
   const dmg = Math.max(1, Math.floor(atkFinal * atkMultiplier) - Math.floor(defFinal / defDivider));
-  ctx.log(`🎯 ${user.name} (Piercing Shot L${level}) → ${target.name} -${dmg} HP`, user.isEnemy ? 'enemy' : 'player');
+  ctx.log(`${user.name} (Piercing Shot L${level}) → ${target.name} -${dmg} HP`, user.isEnemy ? 'enemy' : 'player');
   await applyDamage(user, target, dmg, ctx);
   user.cooldown = 3;
   return true;
@@ -554,7 +554,7 @@ async function doPiercingShotMage(user, enemies, ctx) {
   const atkFinal = getFinalAtk(user);
   const defFinal = getFinalDef(target);
   const dmg = Math.max(1, Math.floor(atkFinal * 2) - Math.floor(defFinal / 2.5));
-  ctx.log(`🎯 ${user.name} (Piercing Shot L3) → ${target.name} -${dmg} HP`, user.isEnemy ? 'enemy' : 'player');
+  ctx.log(`${user.name} (Piercing Shot L3) → ${target.name} -${dmg} HP`, user.isEnemy ? 'enemy' : 'player');
   await applyDamage(user, target, dmg, ctx);
   user.cooldown = 3;
   return true;
@@ -569,14 +569,14 @@ async function doTripleHit(user, enemies, atkMultiplier, level, ctx) {
   for (const i of [1, 2, 3]) {
     if (target && target.hp > 0) {
       const dmg = Math.max(1, Math.floor(baseDmg / Math.pow(2, i - 1)));
-      ctx.log(`💢 ${user.name} (Triple Hit L${level} - Hit ${i}) → ${target.name} -${dmg} HP`, user.isEnemy ? 'enemy' : 'player');
+      ctx.log(`${user.name} (Triple Hit L${level} - Hit ${i}) → ${target.name} -${dmg} HP`, user.isEnemy ? 'enemy' : 'player');
       await applyDamage(user, target, dmg, ctx);
     } else {
       const otherTargets = enemies.filter(e => e.hp > 0);
       if (otherTargets.length === 0) continue;
       const newTarget = otherTargets[Math.floor(Math.random() * otherTargets.length)];
       const dmg = Math.max(1, Math.floor((baseDmg / Math.pow(2, i - 1)) * 0.4));
-      ctx.log(`💥 ${user.name} (Triple Hit L${level} - Bounce ${i}) → ${newTarget.name} -${dmg} HP`, user.isEnemy ? 'enemy' : 'player');
+      ctx.log(`${user.name} (Triple Hit L${level} - Bounce ${i}) → ${newTarget.name} -${dmg} HP`, user.isEnemy ? 'enemy' : 'player');
       await applyDamage(user, newTarget, dmg, ctx);
       target = newTarget;
     }
@@ -590,8 +590,7 @@ async function doDebuff(user, enemies, { type, multiplier, turns, level }, ctx) 
   if (!target) return false;
   const atkFinal = getFinalAtk(user);
   addStatusEffect(target, { type, turns, sourceId: user.instanceId, damage: Math.floor(atkFinal * multiplier) }, ctx);
-  const emoji = type === 'Burn' ? '🔥' : type === 'Poison' ? '☠️' : type === 'Bleed' ? '🩸' : '❄️';
-  ctx.log(`${emoji} ${user.name} (${type} L${level}) → ${target.name} ติด${type} ${turns} เทิร์น`, user.isEnemy ? 'enemy' : 'player');
+  ctx.log(`${user.name} (${type} L${level}) → ${target.name} ติด${type} ${turns} เทิร์น`, user.isEnemy ? 'enemy' : 'player');
   user.cooldown = type === 'Burn' ? 3 : 4;
   return true;
 }
@@ -600,7 +599,7 @@ async function doDefenseBuff(user, allies, { divisor, turns = 2, aoe = false, le
   const buffVal = Math.floor((user.baseDef ?? user.defBase ?? 0) / divisor);
   const targets = aoe ? allies.filter(a => a.hp > 0) : (allies.find(a => a.hp > 0) ? [allies.find(a => a.hp > 0)] : []);
   targets.forEach(a => addStatusEffect(a, { type: 'DefenseBuff', turns, value: buffVal }, ctx));
-  ctx.log(`🛡️ ${user.name} (${aoe ? 'AOE ' : ''}Defense Buff L${level}) → DEF +${buffVal} ${aoe ? 'ให้ทีม ' : ''}(${turns} เทิร์น)`, user.isEnemy ? 'enemy' : 'player');
+  ctx.log(`${user.name} (${aoe ? 'AOE ' : ''}Defense Buff L${level}) → DEF +${buffVal} ${aoe ? 'ให้ทีม ' : ''}(${turns} เทิร์น)`, user.isEnemy ? 'enemy' : 'player');
   user.cooldown = 6;
   return true;
 }
@@ -621,7 +620,7 @@ async function doEnergyBoost(user, allies, { reduce = 1, healRatio = 0, logText 
       }
     }
   });
-  ctx.log(`⚡ ${user.name} ${logText}`, user.isEnemy ? 'enemy' : 'player');
+  ctx.log(`${user.name} ${logText}`, user.isEnemy ? 'enemy' : 'player');
   user.cooldown = selfCd;
   return true;
 }
@@ -630,7 +629,7 @@ async function doSilence(user, targets, { chance = 0.3, turns = 2, logText = '',
   targets.forEach(e => {
     if (e.hp > 0) addStatusEffect(e, { type: 'SkillBlockChance', chance, turns }, ctx);
   });
-  ctx.log(`🔇 ${user.name} ${logText}`, user.isEnemy ? 'enemy' : 'player');
+  ctx.log(`${user.name} ${logText}`, user.isEnemy ? 'enemy' : 'player');
   user.cooldown = selfCd;
   return true;
 }
@@ -639,7 +638,7 @@ async function doSkillBoost(user, allies, { value = 0.3, turns = 3, logText = ''
   allies.forEach(a => {
     if (a.hp > 0) {
       addStatusEffect(a, { type: 'SkillBoost', turns, value }, ctx);
-      ctx.log(`✨ ${a.name} ${logText}`, user.isEnemy ? 'enemy' : 'player');
+      ctx.log(`${a.name} ${logText}`, user.isEnemy ? 'enemy' : 'player');
     }
   });
   user.cooldown = selfCd;
@@ -657,7 +656,7 @@ async function doCleanse(user, allies, { healRatio = 0, resistTurns = 0, logText
       if (resistTurns > 0) addStatusEffect(a, { type: 'DebuffResist', turns: resistTurns }, ctx);
     }
   });
-  ctx.log(`💧 ${user.name} ${logText}`, user.isEnemy ? 'enemy' : 'player');
+  ctx.log(`${user.name} ${logText}`, user.isEnemy ? 'enemy' : 'player');
   user.cooldown = selfCd;
   return true;
 }
@@ -665,7 +664,7 @@ async function doCleanse(user, allies, { healRatio = 0, resistTurns = 0, logText
 async function doTimeStop(user, targets, { turns = 1, logText = '', cd = 4 }, ctx) {
   if (!targets || targets.length === 0) return false;
   targets.forEach(target => addStatusEffect(target, { type: 'TimeStop', turns, damage: 0 }, ctx));
-  ctx.log(`⏳ ${user.name} ${logText}`, user.isEnemy ? 'enemy' : 'player');
+  ctx.log(`${user.name} ${logText}`, user.isEnemy ? 'enemy' : 'player');
   user.cooldown = cd;
   return true;
 }
@@ -677,7 +676,7 @@ async function doStun(user, targets, { turns = 1, dmgMultiplier = 1, logText = '
     const atkFinal = getFinalAtk(user);
     const defFinal = getFinalDef(target);
     const dmg = Math.max(1, Math.floor(atkFinal / dmgMultiplier) - defFinal);
-    ctx.log(`💫 ${user.name} ${logText} → ${target.name} -${dmg} HP (สตัน ${turns} เทิร์น)`, user.isEnemy ? 'enemy' : 'player');
+    ctx.log(`${user.name} ${logText} → ${target.name} -${dmg} HP (สตัน ${turns} เทิร์น)`, user.isEnemy ? 'enemy' : 'player');
     await applyDamage(user, target, dmg, ctx);
   }
   user.cooldown = cd;
@@ -687,12 +686,12 @@ async function doStun(user, targets, { turns = 1, dmgMultiplier = 1, logText = '
 function activateBerserk(user, multiplier, ctx) {
   user.berserk = { multiplier };
   ctx.effect?.('buff', user, user, 0, 'Berserk');
-  ctx.log(`💪 ${user.name} เข้าสู่ Berserk Mode! พลังโจมตี x${multiplier}`, user.isEnemy ? 'enemy' : 'player');
+  ctx.log(`${user.name} เข้าสู่ Berserk Mode! พลังโจมตี x${multiplier}`, user.isEnemy ? 'enemy' : 'player');
 }
 
 async function doSummonMinions(user, allies, enemies, ctx) {
   if (user.hasSummoned) {
-    ctx.log(`⚠️ ${user.name} ใช้ Summon ได้ครั้งเดียวต่อเกม`, 'enemy');
+    ctx.log(`${user.name} ใช้ Summon ได้ครั้งเดียวต่อเกม`, 'enemy');
     return normalAttack(user, enemies, ctx);
   }
   const stamp = Date.now();
@@ -703,7 +702,7 @@ async function doSummonMinions(user, allies, enemies, ctx) {
   const idx = allies.indexOf(user);
   allies.splice(idx, 0, ...summons);
   user.hasSummoned = true;
-  ctx.log(`🧟 ${user.name} ซัมมอนลูกน้อง 2 ตัวออกมา!`, 'enemy');
+  ctx.log(`${user.name} ซัมมอนลูกน้อง 2 ตัวออกมา!`, 'enemy');
   user.cooldown = 8;
   return true;
 }
@@ -732,14 +731,14 @@ async function doSummon(user, team, { hpMult, atkMult, defMult }, ctx) {
   }
   const existingGolem = team.find(m => m.name === 'Summoned Golem' && m.hp > 0);
   if (existingGolem) {
-    ctx.log(`❌ ${user.name} มี Golem อยู่แล้ว ซัมมอนไม่ได้`, user.isEnemy ? 'enemy' : 'player');
+    ctx.log(`${user.name} มี Golem อยู่แล้ว ซัมมอนไม่ได้`, user.isEnemy ? 'enemy' : 'player');
     return false;
   }
   const summon = makeGolem({ user, team, hpMult, atkMult, defMult });
   const index = team.indexOf(user);
   if (index >= 0) team.splice(index, 0, summon);
   else team.push(summon);
-  ctx.log(`🪨 ${user.name} อัญเชิญ Golem มาช่วย`, user.isEnemy ? 'enemy' : 'player');
+  ctx.log(`${user.name} อัญเชิญ Golem มาช่วย`, user.isEnemy ? 'enemy' : 'player');
   user.cooldown = 6;
   return true;
 }
@@ -851,9 +850,9 @@ function buildSkillHandlers() {
     'AOE Time Stop L2': (u, a, e, ctx) => doTimeStop(u, e.filter(x => x.hp > 0), { turns: 1, logText: '(AOE Time Stop L2) → ศัตรูทุกตัวหยุดเวลา 1 เทิร์น', cd: 6 }, ctx),
     'AOE Time Stop L3': (u, a, e, ctx) => doTimeStop(u, e.filter(x => x.hp > 0), { turns: 1, logText: '(AOE Time Stop L3) → ศัตรูทุกตัวหยุดเวลา 1 เทิร์น', cd: 5 }, ctx),
 
-    'Mirror L1': async (u, a, e, ctx) => { addStatusEffect(u, { type: 'Mirror', turns: 2, power: 0.8 }, ctx); ctx.log(`🪞 ${u.name} เปิด Mirror (สวนกลับ 80% ATK ครั้งต่อไป)`, u.isEnemy ? 'enemy' : 'player'); u.cooldown = 4; return true; },
-    'Mirror L2': async (u, a, e, ctx) => { addStatusEffect(u, { type: 'Mirror', turns: 1, power: 1.0 }, ctx); ctx.log(`🪞 ${u.name} เปิด Mirror (สวนกลับ 100% ATK ครั้งต่อไป)`, u.isEnemy ? 'enemy' : 'player'); u.cooldown = 4; return true; },
-    'Mirror L3': async (u, a, e, ctx) => { addStatusEffect(u, { type: 'Mirror', turns: 1, power: 1.2 }, ctx); ctx.log(`🪞 ${u.name} เปิด Mirror (สวนกลับ 120% ATK ครั้งต่อไป)`, u.isEnemy ? 'enemy' : 'player'); u.cooldown = 4; return true; },
+    'Mirror L1': async (u, a, e, ctx) => { addStatusEffect(u, { type: 'Mirror', turns: 2, power: 0.8 }, ctx); ctx.log(`${u.name} เปิด Mirror (สวนกลับ 80% ATK ครั้งต่อไป)`, u.isEnemy ? 'enemy' : 'player'); u.cooldown = 4; return true; },
+    'Mirror L2': async (u, a, e, ctx) => { addStatusEffect(u, { type: 'Mirror', turns: 1, power: 1.0 }, ctx); ctx.log(`${u.name} เปิด Mirror (สวนกลับ 100% ATK ครั้งต่อไป)`, u.isEnemy ? 'enemy' : 'player'); u.cooldown = 4; return true; },
+    'Mirror L3': async (u, a, e, ctx) => { addStatusEffect(u, { type: 'Mirror', turns: 1, power: 1.2 }, ctx); ctx.log(`${u.name} เปิด Mirror (สวนกลับ 120% ATK ครั้งต่อไป)`, u.isEnemy ? 'enemy' : 'player'); u.cooldown = 4; return true; },
 
     'Stun L1': (u, a, e, ctx) => doStun(u, [findFirstAlive(e)].filter(Boolean), { turns: 1, dmgMultiplier: 1.3, logText: '(Stun L1)', cd: 5 }, ctx),
     'Stun L2': (u, a, e, ctx) => doStun(u, [findFirstAlive(e)].filter(Boolean), { turns: 1, dmgMultiplier: 1.1, logText: '(Stun L2)', cd: 5 }, ctx),
@@ -893,7 +892,7 @@ async function useSkill(user, allies, enemies, ctx) {
   user.lastSkill = user.skill;
 
   if (user.silenced) {
-    ctx.log(`❌ ${user.name} ถูก Silence ใช้สกิลไม่ได้`, user.isEnemy ? 'enemy' : 'player');
+    ctx.log(`${user.name} ถูก Silence ใช้สกิลไม่ได้`, user.isEnemy ? 'enemy' : 'player');
     user.silenced = false;
     return normalAttack(user, enemies, ctx);
   }
@@ -927,7 +926,7 @@ async function useSkill(user, allies, enemies, ctx) {
     }
     return result;
   }
-  ctx.log(`⚠️ ไม่พบสกิล: ${user.skill}`, 'system');
+  ctx.log(`ไม่พบสกิล: ${user.skill}`, 'system');
   return normalAttack(user, enemies, ctx);
 }
 
@@ -944,7 +943,7 @@ function tryMiniBossPassive(user, allies, ctx) {
     const idx = allies.indexOf(user);
     allies.splice(idx, 0, ...summons);
     user.hasSummoned = true;
-    ctx.log(`🧟 ${user.name} เรียกลูกน้อง 2 ตัวออกมา (Passive)`, 'enemy');
+    ctx.log(`${user.name} เรียกลูกน้อง 2 ตัวออกมา (Passive)`, 'enemy');
   }
 }
 
@@ -954,7 +953,7 @@ function tryMidBossPassive(user, allies, ctx) {
     const idx = allies.indexOf(user);
     allies.splice(idx, 0, summon);
     user.hasSummoned = true;
-    ctx.log(`🧟 ${user.name} ซัมมอนลูกน้อง 1 ตัว (Passive MidBoss)`, 'enemy');
+    ctx.log(`${user.name} ซัมมอนลูกน้อง 1 ตัว (Passive MidBoss)`, 'enemy');
   }
 }
 
@@ -964,7 +963,7 @@ function tryBigBossPassive(user, allies, ctx) {
     const idx = allies.indexOf(user);
     allies.splice(idx, 0, summon);
     user.hasSummoned = true;
-    ctx.log(`🧟 ${user.name} ซัมมอนลูกน้อง 1 ตัว (Passive BigBoss)`, 'enemy');
+    ctx.log(`${user.name} ซัมมอนลูกน้อง 1 ตัว (Passive BigBoss)`, 'enemy');
   }
 }
 
@@ -974,7 +973,7 @@ function tryUltraBossPassive(user, allies, ctx) {
     const idx = allies.indexOf(user);
     allies.splice(idx, 0, summon);
     user.hasSummoned = true;
-    ctx.log(`👑 ${user.name} ซัมมอน MiniBoss ลูกน้องออกมา!`, 'enemy');
+    ctx.log(`${user.name} ซัมมอน MiniBoss ลูกน้องออกมา!`, 'enemy');
   }
 }
 
@@ -984,7 +983,7 @@ function tryPhantomBossPassive(user, ctx) {
       const shield = Math.floor(user.maxHp * 0.1);
       addStatusEffect(user, { type: 'Shield', turns: 999, value: shield }, ctx);
       user.shadowShieldUsed = true;
-      ctx.log(`🛡️ ${user.name} เปิดใช้ Shadow Shield (+${shield} Shield ครั้งเดียว)`, 'enemy');
+      ctx.log(`${user.name} เปิดใช้ Shadow Shield (+${shield} Shield ครั้งเดียว)`, 'enemy');
     }
   }
 }
@@ -996,14 +995,14 @@ async function tryFoxBossPassive(user, playerTeam, ctx) {
     const players = playerTeam.filter(p => p.hp > 0);
     if (players.length > 1) {
       if (hpPercent < 0.3) {
-        ctx.log(`🦊 ${user.name} ปล่อยพลังสะกด! ผู้เล่นทั้งทีมสับสนและหันมาตีกันเอง!`, 'enemy');
+        ctx.log(`${user.name} ปล่อยพลังสะกด! ผู้เล่นทั้งทีมสับสนและหันมาตีกันเอง!`, 'enemy');
         for (const attacker of players) {
           let target = players[Math.floor(Math.random() * players.length)];
           while (target === attacker) target = players[Math.floor(Math.random() * players.length)];
           // 🔧 FIX: เดิมคำนวณ attacker.atk - target.def ตรงๆ ข้าม getFinalAtk/getFinalDef
           let dmg = Math.max(1, getFinalAtk(attacker) - getFinalDef(target));
           dmg = Math.floor(dmg * 1.5);
-          ctx.log(`💥 ${attacker.name} (สับสน) โจมตี ${target.name} -${dmg} HP`, 'player');
+          ctx.log(`${attacker.name} (สับสน) โจมตี ${target.name} -${dmg} HP`, 'player');
           await applyDamage(attacker, target, dmg, ctx, { noMove: true });
         }
       } else {
@@ -1011,7 +1010,7 @@ async function tryFoxBossPassive(user, playerTeam, ctx) {
         let target = players[Math.floor(Math.random() * players.length)];
         while (target === attacker) target = players[Math.floor(Math.random() * players.length)];
         const dmg = Math.max(1, getFinalAtk(attacker) - getFinalDef(target));
-        ctx.log(`🦊 ${user.name} ทำให้ ${attacker.name} สับสน! โจมตี ${target.name} -${dmg} HP`, 'enemy');
+        ctx.log(`${user.name} ทำให้ ${attacker.name} สับสน! โจมตี ${target.name} -${dmg} HP`, 'enemy');
         await applyDamage(attacker, target, dmg, ctx, { noMove: true });
       }
     }
@@ -1086,7 +1085,7 @@ async function runRound(state, ctx) {
         for (const counter of counters) {
           if (Math.random() < 0.3) {
             const counterDmg = Math.floor(getFinalAtk(counter) * 1.3);
-            ctx.log(`🔄 ${counter.name} (Counter) โจมตีสวนกลับใส่ ${actor.name}!`, counter.isEnemy ? 'enemy' : 'player');
+            ctx.log(`${counter.name} (Counter) โจมตีสวนกลับใส่ ${actor.name}!`, counter.isEnemy ? 'enemy' : 'player');
             await applyDamage(counter, actor, counterDmg, ctx);
           }
         }

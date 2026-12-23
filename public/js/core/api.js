@@ -35,7 +35,7 @@ const GameAPI = (() => {
   function clearLocalGameCache() {
     const exactKeys = [
       "deck", "bag", "bag_hash", "deckgame_money", "equipBag",
-      "unlockedStage", "selectedBigStage", "selectedIndexes", "teamDecks", "gacha_blacklist",
+      "unlockedStage", "selectedBigStage", "selectedIndexes", "teamDecks", "gacha_blacklist", "playerArt",
     ];
     exactKeys.forEach((k) => localStorage.removeItem(k));
     // "activeDeckSlot:<page>" คีย์มีท้ายชื่อไม่ตายตัว (แล้วแต่หน้า) ต้องไล่หาเอง

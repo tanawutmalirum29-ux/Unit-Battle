@@ -12,7 +12,7 @@
 
   function escapeHtml(s) {
     const d = document.createElement("div");
-    d.textContent = s == null ? "" : String(s);
+    d.textContent = GameArt.text(s);
     return d.innerHTML;
   }
 

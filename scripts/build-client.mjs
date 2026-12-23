@@ -16,6 +16,7 @@ const scripts = [
   'js/shared/inf-data.js',
   'js/shared/summon-rules.js',
   'js/data/character-data.js',
+  'js/data/art.js',
   'js/data/portraits.js',
   'js/data/upgrade-formulas.js',
   'js/data/skill-upgrade-formulas.js',

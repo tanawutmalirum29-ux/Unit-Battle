@@ -594,7 +594,7 @@ button:disabled {
   border-left: 1px solid #324267;
   padding-left: 14px;
 }
-#mast .identity span {
+#mast .identity > span {
   max-width: 88px;
   overflow: hidden;
   white-space: nowrap;
@@ -880,6 +880,8 @@ html #authui-error:empty {
 }
 
 .unit-thumb {
+  display: inline-block;
+  aspect-ratio: 1;
   width: 48px;
   height: 48px;
   object-fit: cover;
@@ -932,15 +934,6 @@ html #authui-error:empty {
   max-width: none;
   border: 0;
   box-shadow: none;
-}
-#mast #playerArt span.frame-gem {
-  display: none;
-}
-#mast #playerArt .frame-special-img {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  max-width: none;
 }
 #authui-box button,
 #acctpOverlay button,

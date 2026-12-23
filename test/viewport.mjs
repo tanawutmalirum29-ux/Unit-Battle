@@ -488,9 +488,13 @@ test('player screens fit, reject scroll and pinch, and page through long lists',
     };
     try {
       await checkSizes();
-      await visit('upgrade', '#collection');
-      await visit('upgradeskills', '#collection');
-      await visit('equip', '#collection');
+      const portrait = await page.locator('#collection .portrait').first().elementHandle();
+      for (const tab of ['upgrade', 'upgradeskills', 'equip', 'deck']) {
+        await visit(tab, '#collection');
+        assert.ok(await portrait.evaluate(el => el === document.querySelector('#collection .portrait')));
+        assert.equal(await page.locator('#collection .unit').first().getAttribute('data-do'),
+          tab === 'deck' ? 'pick' : 'hero');
+      }
       await visit('GACHA', '.banners');
       await visit('GACHAE', '.banners');
       await visit('shop', '.bazaar');
@@ -515,6 +519,8 @@ test('player screens fit, reject scroll and pinch, and page through long lists',
       assert.equal(await page.locator('#acctAvatarGrid .acct-avatar-option').count(), 0);
       await page.locator('#acctAvatarRing').tap();
       await page.waitForSelector('#acctAvatarGrid .acct-avatar-option');
+      assert.equal(await page.locator('#acctAvatarGrid .symbol-art').count(), 20);
+      assert.equal(await page.locator('#acctFrameGrid .frame-art').count(), 21);
       const cosmetics = page.locator('#acctCosmeticsOverlay .acctp-sheet');
       await cosmetics.evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)));
       const fixed = () => Promise.all([cosmetics, cosmetics.locator('.acctp-tabs'),
@@ -537,6 +543,29 @@ test('player screens fit, reject scroll and pinch, and page through long lists',
       assert.deepEqual(loads, []);
     } finally {
       page.off('request', track);
+    }
+  });
+
+  await t.test('rapid navigation keeps the latest page, supports back and honors reduced motion', async () => {
+    await frame(page, sizes[0]);
+    const direction = await page.evaluate(() => {
+      for (const key of ['GACHA', 'deck', 'GACHA']) document.querySelector(`#navigation [data-nav="${key}"]`).click();
+      return document.documentElement.style.getPropertyValue('--slide-from');
+    });
+    assert.equal(direction, '-100%');
+    await page.locator('.scene.summon').waitFor();
+    await page.waitForFunction(() => !document.documentElement.dataset.slide);
+    await page.goBack();
+    await page.locator('.vault').waitFor();
+    await page.waitForFunction(() => !document.documentElement.dataset.slide);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    try {
+      assert.ok(await page.evaluate(() => {
+        document.querySelector('#navigation [data-nav=GACHA]').click();
+        return !document.documentElement.dataset.slide && !!document.querySelector('.scene.summon');
+      }));
+    } finally {
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
     }
   });
 
@@ -564,13 +593,18 @@ test('player screens fit, reject scroll and pinch, and page through long lists',
         const banners = document.querySelectorAll('.banners [data-do=banner]');
         const pools = Object.values(location.pathname.includes('GACHAE') ? EQUIP_GACHA_POOLS : GACHA_POOLS);
         if (banners.length !== pools.length) return false;
+        const firstSample = document.querySelector('.samples .preview-art');
         const matches = pools.every(({ pool }, i) => {
           banners[i].click();
+          const current = document.querySelector('.samples .preview-art');
+          if (!current || firstSample !== current ||
+              current.style.backgroundPosition !== banners[i].querySelector('.preview-art').style.backgroundPosition) return false;
           document.querySelector('.samples .text-link').click();
           const list = document.querySelector('#shade .rate-list');
           list.scrollTop = list.scrollHeight;
           const valid = !document.querySelector('#shade .pager, #shade [data-off-page]') &&
             list.children.length === pool.length && list.scrollWidth === list.clientWidth &&
+            list.querySelectorAll('.rate-art .preview-art').length === pool.length &&
             list.lastElementChild.querySelector('input').value === pool.at(-1).name &&
             list.lastElementChild.getBoundingClientRect().bottom <= list.getBoundingClientRect().bottom + 1;
           document.querySelector('#shade [data-close]').click();
@@ -583,7 +617,16 @@ test('player screens fit, reject scroll and pinch, and page through long lists',
       assert.equal(pools, true);
       await open.tap();
       assert.equal(await dialog.locator('[data-do=filters]').count(), 0);
-      const first = list.locator('label').first();
+      const firstRow = list.locator('.rate-option').first();
+      const first = firstRow.locator('.rate-check');
+      await firstRow.locator('.rate-info').tap();
+      assert.equal(await page.locator('#filter-total').textContent(), '0');
+      await firstRow.locator('.rate-art').tap();
+      assert.equal(await dialog.locator('.rate-detail h3').textContent(), await first.locator('input').inputValue());
+      await dialog.locator(mode === 'GACHA' ? '.rate-detail .ability' : '.rate-detail .item-art').waitFor();
+      await page.keyboard.press('Escape');
+      assert.ok(await firstRow.locator('.rate-art').evaluate(el => el === document.activeElement));
+      assert.equal(await dialog.locator('output').textContent(), '0');
       await first.tap();
       assert.equal(await page.locator('#filter-total').textContent(), '1');
       await first.tap();
@@ -604,15 +647,24 @@ test('player screens fit, reject scroll and pinch, and page through long lists',
         await list.evaluate(el => { el.scrollTop = 0; });
       }
       await list.evaluate(el => { el.scrollTop = el.scrollHeight; });
-      const last = list.locator('label').last();
+      const lastRow = list.locator('.rate-option').last();
+      const last = lastRow.locator('.rate-check');
       const name = await last.locator('input').inputValue();
       await last.tap();
       assert.equal(await dialog.locator('output').textContent(), '1');
-      assert.ok(await last.evaluate(row => {
+      assert.ok(await lastRow.evaluate(row => {
         const input = row.querySelector('input');
         return input.checked && getComputedStyle(row.querySelector('.rarity')).textDecorationLine === 'line-through' &&
           getComputedStyle(input, '::before').transform !== getComputedStyle(input, '::after').transform;
       }));
+      const scrollTop = await list.evaluate(el => el.scrollTop);
+      await lastRow.locator('.rate-art').tap();
+      assert.equal(await dialog.locator('.rate-detail h3').textContent(), name);
+      assert.ok(await dialog.locator('.rate-detail').evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+      await dialog.locator('[data-back]').tap();
+      assert.equal(await list.evaluate(el => el.scrollTop), scrollTop);
+      assert.ok(await last.locator('input').isChecked());
+      assert.deepEqual(requests, []);
       // Multiple edits are local until the final selection is committed.
       await last.tap();
       await last.tap();
@@ -629,7 +681,7 @@ test('player screens fit, reject scroll and pinch, and page through long lists',
       assert.deepEqual(await list.locator('input:checked').evaluateAll(nodes => nodes.map(n => n.value)), [name]);
       await last.locator('input').tap();
       assert.equal(await dialog.locator('output').textContent(), '0');
-      assert.equal(await last.locator('.rarity').evaluate(el => getComputedStyle(el).textDecorationLine), 'none');
+      assert.equal(await lastRow.locator('.rarity').evaluate(el => getComputedStyle(el).textDecorationLine), 'none');
       assert.deepEqual(requests, []);
       const [cleared] = await Promise.all([
         page.waitForResponse(r => r.url().endsWith(endpoint)), page.mouse.click(2, 2),
@@ -926,6 +978,8 @@ test('player progress, skill art, sound controls and battle recovery across devi
   assert.equal(await page.locator('.guide-invite').count(), 0);
   assert.deepEqual(await page.evaluate(() => [localStorage['audio:effects'], localStorage['audio:music']]), ['off', 'on']);
   await page.locator('#navigation [data-nav="deck"]').tap();
+  // View transitions mount the destination after the tap. evaluateAll does not wait.
+  await page.locator('.manage .squad').waitFor();
   const priorOrder = await page.locator('.squad [data-do="remove"]').evaluateAll(els => els.map(el => el.dataset.id));
   assert.equal(priorOrder.length, 4);
   const [saved] = await Promise.all([

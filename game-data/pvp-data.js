@@ -29,13 +29,13 @@ const PVP_MEDAL_KEY = 'pvpMedal';
 // conventions of mobile ranked ladders (Arena of Valor / Mobile Legends style).
 // ---------------------------------------------------------------------------
 const PVP_TIERS = [
-  { key: 'bronze',   name: 'ทองแดง',   icon: '🥉', min: 0 },
-  { key: 'silver',   name: 'เงิน',      icon: '🥈', min: 1000 },
-  { key: 'gold',     name: 'ทอง',       icon: '🥇', min: 1200 },
-  { key: 'platinum', name: 'แพลทินัม', icon: '💠', min: 1400 },
-  { key: 'diamond',  name: 'เพชร',      icon: '💎', min: 1600 },
-  { key: 'master',   name: 'มาสเตอร์', icon: '🔱', min: 1800 },
-  { key: 'legend',   name: 'ตำนาน',    icon: '👑', min: 2000 },
+  { key: 'bronze',   name: 'ทองแดง',   icon: 'shield', min: 0 },
+  { key: 'silver',   name: 'เงิน',      icon: 'sword', min: 1000 },
+  { key: 'gold',     name: 'ทอง',       icon: 'medal', min: 1200 },
+  { key: 'platinum', name: 'แพลทินัม', icon: 'star', min: 1400 },
+  { key: 'diamond',  name: 'เพชร',      icon: 'gem', min: 1600 },
+  { key: 'master',   name: 'มาสเตอร์', icon: 'trophy', min: 1800 },
+  { key: 'legend',   name: 'ตำนาน',    icon: 'crown', min: 2000 },
 ];
 const DIVISION_LABELS = ['III', 'II', 'I']; // index 0 = bottom of tier, 2 = top
 
@@ -54,14 +54,14 @@ function rankInfo(rating) {
   const tier = PVP_TIERS[idx];
   const next = PVP_TIERS[idx + 1];
   if (!next) {
-    return { key: tier.key, name: tier.name, icon: tier.icon, division: null, label: `${tier.icon} ${tier.name}` };
+    return { key: tier.key, name: tier.name, icon: tier.icon, division: null, label: `${tier.name}` };
   }
   const width = next.min - tier.min;
   const pos = Math.min(width - 1, Math.max(0, rating - tier.min));
   const divSize = width / 3;
   const divIndex = Math.min(2, Math.floor(pos / divSize));
   const division = DIVISION_LABELS[divIndex];
-  return { key: tier.key, name: tier.name, icon: tier.icon, division, label: `${tier.icon} ${tier.name} ${division}` };
+  return { key: tier.key, name: tier.name, icon: tier.icon, division, label: `${tier.name} ${division}` };
 }
 
 // ---------------------------------------------------------------------------
@@ -123,11 +123,11 @@ const DEFENSE_REWARDS = {
 // (everyone else) — delivered as mailbox rows, one per player, at season close.
 // ---------------------------------------------------------------------------
 const RANK_REWARD_BRACKETS = [
-  { maxRank: 1,   money: 100000, medals: 500, subject: '🏆 แชมป์สมรภูมิประจำซีซั่น!' },
-  { maxRank: 3,   money: 60000,  medals: 300, subject: '🥈 ท็อป 3 สมรภูมิ' },
-  { maxRank: 10,  money: 35000,  medals: 200, subject: '🎖️ ท็อป 10 สมรภูมิ' },
-  { maxRank: 50,  money: 20000,  medals: 120, subject: '⭐ ท็อป 50 สมรภูมิ' },
-  { maxRank: 100, money: 12000,  medals: 80,  subject: '🎗️ ท็อป 100 สมรภูมิ' },
+  { maxRank: 1,   money: 100000, medals: 500, subject: 'แชมป์สมรภูมิประจำซีซั่น!' },
+  { maxRank: 3,   money: 60000,  medals: 300, subject: 'ท็อป 3 สมรภูมิ' },
+  { maxRank: 10,  money: 35000,  medals: 200, subject: 'ท็อป 10 สมรภูมิ' },
+  { maxRank: 50,  money: 20000,  medals: 120, subject: 'ท็อป 50 สมรภูมิ' },
+  { maxRank: 100, money: 12000,  medals: 80,  subject: 'ท็อป 100 สมรภูมิ' },
 ];
 const TIER_SEASON_REWARDS = {
   legend:   { money: 15000, medals: 100 },
@@ -148,7 +148,7 @@ function seasonRewardFor(finalRank, tierKey) {
     return { money: bracket.money, medals: bracket.medals, subject: bracket.subject };
   }
   const tierInfo = PVP_TIERS.find(t => t.key === tierKey) || PVP_TIERS[0];
-  return { money: tierReward.money, medals: tierReward.medals, subject: `${tierInfo.icon} รางวัลจบซีซั่น — ระดับ${tierInfo.name}` };
+  return { money: tierReward.money, medals: tierReward.medals, subject: `รางวัลจบซีซั่น — ระดับ${tierInfo.name}` };
 }
 
 module.exports = {

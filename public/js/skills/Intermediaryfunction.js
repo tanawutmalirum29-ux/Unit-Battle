@@ -656,7 +656,7 @@ async function doTimeStop(user, targets, {
   });
 
   log(
-    `⏳ ${user.name} ${logText}`,
+    `${user.name} ${logText}`,
     user.isEnemy ? "enemy" : "player"
   );
 

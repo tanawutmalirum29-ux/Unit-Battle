@@ -1,7 +1,7 @@
 import { esc as escapeHtml } from './shared.js';
 
 export function guild({ root, byId, every, go }) {
-  const GUILD_EMBLEMS = ['🛡️', '⚔️', '🐉', '🔥', '❄️', '⭐', '🌙', '👑', '💀', '🦅', '🐺', '⚡'];
+  const GUILD_EMBLEMS = GameArt.emblems;
   const GUILD_CREATE_COST = 20000;
   const GUILD_CAPACITY_EXPANSION_COST = 300000;
   let myGuildState = null; // last result of GameAPI.guildMine()
@@ -83,7 +83,8 @@ export function guild({ root, byId, every, go }) {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'emblem-opt' + (e === initial ? ' sel' : '');
-      btn.textContent = e;
+      btn.innerHTML = GameArt.symbol(e);
+      btn.title = GameArt.avatars[e];
       btn.addEventListener('click', () => {
         mount.querySelectorAll('.emblem-opt').forEach((b) => b.classList.remove('sel'));
         btn.classList.add('sel');
@@ -138,7 +139,7 @@ export function guild({ root, byId, every, go }) {
           (i) => `
         <div class="row">
           <div>
-            <div class="row-name">${i.emblem || '<span class=gicon-shield></span>'} ${escapeHtml(i.guildName)} <span class="guild-card-tag">[${escapeHtml(i.guildTag)}]</span></div>
+            <div class="row-name">${GameArt.symbol(i.emblem)} ${escapeHtml(i.guildName)} <span class="guild-card-tag">[${escapeHtml(i.guildTag)}]</span></div>
             <div class="row-sub">เชิญโดย ${escapeHtml(i.inviterUsername)} · ${fmtDate(i.createdAt)}</div>
           </div>
           <div class="row-actions">
@@ -193,7 +194,7 @@ export function guild({ root, byId, every, go }) {
         else actionBtn = `<span class="empty-hint">ต้องรอรับเชิญ</span>`;
         return `
         <div class="guild-card">
-          <div class="guild-emblem">${g.emblem}</div>
+          <div class="guild-emblem">${GameArt.symbol(g.emblem)}</div>
           <div class="guild-card-info">
             <div class="guild-card-name">${escapeHtml(g.name)} <span class="guild-card-tag">[${escapeHtml(g.tag)}]</span></div>
             <div class="guild-card-meta">หัวหน้า: ${escapeHtml(g.leaderUsername)} · Lv.${g.level} · สมาชิก ${g.memberCount}/${g.maxMembers} · แต้มรวม ${fmtNum(g.totalContribution)} · ${joinModeLabel(g.joinMode)}</div>
@@ -263,7 +264,7 @@ export function guild({ root, byId, every, go }) {
     const mount = byId('myGuildCardMount');
     mount.innerHTML = `
       <div class="guild-card">
-        <div class="guild-emblem">${g.emblem}</div>
+        <div class="guild-emblem">${GameArt.symbol(g.emblem)}</div>
         <div class="guild-card-info">
           <div class="guild-card-name">${escapeHtml(g.name)} <span class="guild-card-tag">[${escapeHtml(g.tag)}]</span> ${roleLabel(myGuildState.myRole)} <span class="level-badge">Lv.${g.level}</span></div>
           <div class="guild-card-meta">สมาชิก ${myGuildState.memberCount}/${g.maxMembers} · คลังกิลด์ ${fmtNum(g.treasuryMoney)} · แต้มรวม ${fmtNum(g.totalContribution)} · ${joinModeLabel(g.joinMode)}</div>
@@ -689,8 +690,8 @@ export function guild({ root, byId, every, go }) {
   // ================= ร้านค้ากิลด์ =================
   function shopItemCardHTML(item, myBalance) {
     return `
-      <div class="shop-item" data-key="${item.key}">
-        <div class="shop-item-name">${item.rewardFrameKey ? '<span class=gicon-frame></span> ' : ''}${escapeHtml(item.name)}</div>
+      <div class="shop-item" data-entry="${item.key}" data-key="${item.key}">
+        <div class="shop-item-name">${GameArt.frame(item.rewardFrameKey)}${escapeHtml(item.name)}</div>
         <div class="shop-item-cost"><span class=gicon-gem></span> ${item.cost}</div>
         ${
           item.owned
@@ -708,7 +709,7 @@ export function guild({ root, byId, every, go }) {
 
   async function renderShop() {
     const grid = byId('shopGrid');
-    grid.innerHTML = '<p class="empty-hint">กำลังโหลด…</p>';
+    if (!grid.children.length) grid.innerHTML = '<p class="empty-hint">กำลังโหลด…</p>';
     const data = await GameAPI.guildShopStatus();
     if (!data) {
       grid.innerHTML = '<p class="empty-hint">โหลดร้านค้าไม่สำเร็จ</p>';
@@ -717,7 +718,7 @@ export function guild({ root, byId, every, go }) {
     byId('shopMyBalance').textContent = fmtNum(data.myBalance);
     byId('shopGuildLevel').textContent = data.guildLevel;
     byId('shopCycleEnds').textContent = fmtDate(data.cycleEndsAt);
-    grid.innerHTML = data.catalog.map((item) => shopItemCardHTML(item, data.myBalance)).join('');
+    GameUpdates.patch(grid, data.catalog.map((item) => shopItemCardHTML(item, data.myBalance)).join(''));
   }
   async function buyShopItem(key) {
     const r = await GameAPI.guildShopBuy(key);
@@ -798,7 +799,7 @@ export function guild({ root, byId, every, go }) {
           (g) => `
       <div class="row">
         <div>
-          <div class="row-name">#${g.rank} ${g.emblem} ${escapeHtml(g.name)} <span class="guild-card-tag">[${escapeHtml(g.tag)}]</span> <span class="level-badge">Lv.${g.level}</span></div>
+          <div class="row-name">#${g.rank} ${GameArt.symbol(g.emblem)} ${escapeHtml(g.name)} <span class="guild-card-tag">[${escapeHtml(g.tag)}]</span> <span class="level-badge">Lv.${g.level}</span></div>
           <div class="row-sub">หัวหน้า ${escapeHtml(g.leaderUsername)} · สมาชิก ${g.memberCount}/${g.maxMembers}</div>
         </div>
         <div>${fmtNum(g.totalContribution)}</div>
