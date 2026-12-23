@@ -46,11 +46,16 @@ export default {
     if (path === '/') return Response.redirect(new URL(pages.home, url), 302);
     if (path === '/health') return handleAsNodeRequest(port, request);
     if (path !== '/api' && !path.startsWith('/api/')) {
-      if (Object.hasOwn(pages.aliases, path)) {
-        url.pathname = pages.aliases[path];
-        return env.ASSETS.fetch(new Request(url, request));
+      if (Object.hasOwn(pages.aliases, path)) url.pathname = pages.aliases[path];
+      const response = await env.ASSETS.fetch(new Request(url, request));
+      if (url.pathname === '/pages/admin-251029.html') {
+        const out = new Response(response.body, response);
+        out.headers.set('Cache-Control', 'no-store');
+        out.headers.set('X-Robots-Tag', 'noindex');
+        out.headers.set('X-Frame-Options', 'DENY');
+        return out;
       }
-      return env.ASSETS.fetch(request);
+      return response;
     }
 
     const limiter = path.startsWith('/api/battle/')
