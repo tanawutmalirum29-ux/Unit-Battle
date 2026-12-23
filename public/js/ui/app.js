@@ -1,3 +1,4 @@
+import { persistTeams } from './team-sync.js';
 import {
   $,
   $$,
@@ -13,7 +14,8 @@ import {
 import { adventure, adventureAction } from './adventure.js';
 import { roster, rosterAction, resetFilters, refreshRoster } from './roster.js';
 import { shop, summon, marketAction } from './market.js';
-import { combatAction } from './combat.js';
+import { combatAction, loadBattle } from './combat.js';
+import { guideAction } from './guide.js';
 import { social } from './social.js';
 
 const pages = {
@@ -31,9 +33,10 @@ const pages = {
   shop: [shop, 'ร้านค้า', 'shop'],
 };
 const actions = {
+  'guide step sound': guideAction,
   'account quests mail inventory social ranking': headerAction,
   'map stage chapter enemy auto tiers boss': adventureAction,
-  'fight retreat speed next lobby stop-auto': combatAction,
+  'fight retreat speed next lobby stop-auto resume': combatAction,
   'banner rates pull refresh offer buy exchange': marketAction,
 };
 let dispose;
@@ -90,6 +93,8 @@ function go(url) {
   route();
 }
 document.addEventListener('click', async (e) => {
+  const skill = e.target.closest('[data-skill]');
+  if (skill) return toast(skill.title);
   const link = e.target.closest('a[data-screen]');
   if (link && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey && e.button === 0) {
     e.preventDefault();
@@ -112,7 +117,10 @@ document.addEventListener('click', async (e) => {
 document.addEventListener('change', (e) => {
   if (e.target.id === 'teams') {
     s.slot = +e.target.value;
-    if (logged()) setActiveDeckSlot(s.mode, s.slot);
+    if (logged()) {
+      setActiveDeckSlot(s.mode, s.slot);
+      persistTeams(s, toast);
+    }
     refreshRoster();
   }
   if (e.target.id === 'checkpoint') {
@@ -153,6 +161,7 @@ async function init() {
       GameAPI.fetchEconomyState(),
       GameAPI.fetchNormalProgress(),
       GameAPI.fetchInfProgress(),
+      loadBattle(),
     ]);
     if (!Array.isArray(data?.deck)) {
       app.innerHTML =

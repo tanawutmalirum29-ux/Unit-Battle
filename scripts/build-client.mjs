@@ -13,6 +13,8 @@ const scripts = [
   'js/core/team-store.js',
   'js/shared/battle-math.js',
   'js/shared/starter.js',
+  'js/shared/inf-data.js',
+  'js/shared/summon-rules.js',
   'js/data/character-data.js',
   'js/data/portraits.js',
   'js/data/upgrade-formulas.js',

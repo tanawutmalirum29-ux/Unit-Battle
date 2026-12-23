@@ -102,7 +102,7 @@
   function isHealer(user) {
     const healerSkills = [
       'Heal L1', 'Heal L2', 'Heal L3',
-      'AOE Heal L1', 'AOE Heal L2', 'AOE Heal L3', 'Bomb L1', 'Bomb L2', 'Bomb L3',
+      'AOE Heal L1', 'AOE Heal L2', 'AOE Heal L3',
     ];
     return healerSkills.includes(user.baseSkill || user.skill);
   }
@@ -124,12 +124,34 @@
   // ใช้ทั้งฝั่ง client (โชว์สเตตัสในหน้าเด็ค/หน้าอุปกรณ์) และฝั่ง server (สร้างทีมจริง
   // ก่อนรันการต่อสู้ใน battle/team-builder.js) — ต้องได้ค่าตรงกันเป๊ะเสมอ
   // ไม่งั้นตัวเลขที่โชว์ในหน้าเด็คจะไม่ตรงกับสเตตัสจริงที่ใช้สู้
+  // Applied at combat/display time so upgraded cards retain their original growth.
+  const tuning = new Map([
+    ['นักดาบฝึกหัด', [1.1, 1.2, 1]],
+    ['โจรเริ่มต้น', [1.08, 1.25, 1]],
+    ['อัศวิน', [1.04, 1.06, 1]],
+    ['ศิษย์นักบวร', [1, 1.1, 1]],
+    ['จอมเวทย์น้ำแข็ง', [1, 1.24, 1]],
+    ['จอมเวทย์ไฟ', [1, 1.24, 1]],
+    ['มือระเบิด', [1, 0.85, 1]],
+    ['Bandit', [1, 0.82, 1]],
+    ['นักฆ่าเงา', [1, 0.93, 1]],
+    ['Void Dragon', [1, 0.94, 1]],
+  ]);
+  function gearStat(base, total, pct) {
+    const excess = Math.max(0, total - base * 1.35);
+    return Math.floor((total - excess * 0.88) * (1 + pct / 100));
+  }
   function getRenderStats(card) {
     const baseHp = card.baseHp ?? card.hp ?? 0;
     const baseAtk = card.baseAtk ?? card.atk ?? 0;
     const baseDef = card.baseDef ?? card.def ?? 0;
 
-    let hp = baseHp, atk = baseAtk, def = baseDef;
+    const factors = card.rarity && !card.isEnemy && tuning.get(card.name);
+    // Stars 6–8 cost duplicates. In particular star 8 does not gain a level.
+    const stars = 1 + 0.08 * Math.max(0, Math.min(8, card.stars || 1) - 5);
+    const start = (value, i) => Math.round(value * (factors?.[i] || 1) * stars);
+    const hpStart = start(baseHp, 0), atkStart = start(baseAtk, 1), defStart = start(baseDef, 2);
+    let hp = hpStart, atk = atkStart, def = defStart;
     let hpPct = 0, atkPct = 0, defPct = 0;
 
     (card.equips || []).forEach(eq => {
@@ -145,9 +167,9 @@
       }
     });
 
-    hp = Math.floor(hp * (1 + hpPct / 100));
-    atk = Math.floor(atk * (1 + atkPct / 100));
-    def = Math.floor(def * (1 + defPct / 100));
+    hp = gearStat(hpStart, hp, hpPct);
+    atk = gearStat(atkStart, atk, atkPct);
+    def = gearStat(defStart, def, defPct);
     return { hp, atk, def };
   }
 

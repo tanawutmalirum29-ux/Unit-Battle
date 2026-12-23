@@ -12,6 +12,7 @@
     "start": "node server.js",
     "migrate": "node db/migrate.js",
     "dev": "node db/local.mjs",
+    "balance": "node scripts/balance.cjs",
     "test": "node --test test/*.test.js && node battle/smoke-test.js",
     "test:api": "node --test test/api.mjs",
     "dev:cf": "node db/local.mjs --worker",

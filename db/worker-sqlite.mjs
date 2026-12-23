@@ -1,7 +1,7 @@
 // Only the SQL dialect used by this game's parameterized queries is supported.
 // User values remain bound parameters, including arrays passed to ANY().
 const jsonFields = new Set([
-  'deck', 'bag', 'equip_bag', 'equip_blacklist', 'gacha_blacklist', 'cards', 'card_ids',
+  'deck', 'bag', 'pity', 'team_setup', 'equip_bag', 'equip_blacklist', 'gacha_blacklist', 'cards', 'card_ids',
   'equipped_badges', 'owned_frames', 'reward_card', 'reward_equip', 'items_awarded',
   'log', 'state', 'permissions', 'rank_permissions',
 ]);
@@ -9,6 +9,17 @@ const boolFields = new Set([
   'is_guest', 'is_admin', 'win', 'converted_to_money', 'went_negative',
   'extra_capacity_purchased', 'rewards_sent',
 ]);
+
+// The base schema is v1. Apply the same additive steps to both fresh and populated stores.
+export function upgradeStore(storage) {
+  if (storage.kv.get('schemaVersion') < 2) {
+    storage.transactionSync(() => {
+      storage.sql.exec("ALTER TABLE player_economy ADD COLUMN pity TEXT NOT NULL DEFAULT '{}'");
+      storage.sql.exec("ALTER TABLE player_economy ADD COLUMN team_setup TEXT");
+      storage.kv.put('schemaVersion', 2);
+    });
+  }
+}
 
 function bind(value) {
   if (value == null) return null;

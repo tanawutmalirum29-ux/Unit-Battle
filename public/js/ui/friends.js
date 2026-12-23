@@ -1,3 +1,4 @@
+import { skillIcon } from './skills.js';
 import { esc as escapeHtml, state } from './shared.js';
 
 export function friends({ root, byId, every }) {
@@ -37,9 +38,10 @@ export function friends({ root, byId, every }) {
               `<span class=rb-wing-r></span></span>`
             );
           })();
+    const stats = getRenderStats(card);
     return `
       ${unitThumbnail(card)}<div class="helper-name">${escapeHtml(card.name)} <span class="helper-rarity">(${escapeHtml(card.rarity || '')})</span></div>
-      <div class="helper-stats">${stars} Lv.${escapeHtml(String(card.level ?? 1))} · HP ${card.hp} · ATK ${card.atk} · DEF ${card.def ?? '?'} · Skill: ${escapeHtml(card.skill || 'None')}</div>
+      <div class="helper-stats">${stars} Lv.${escapeHtml(String(card.level ?? 1))} · HP ${stats.hp} · ATK ${stats.atk} · DEF ${stats.def} · ${skillIcon(card.skill)}</div>
     `;
   }
 

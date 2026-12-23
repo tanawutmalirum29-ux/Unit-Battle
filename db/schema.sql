@@ -810,3 +810,7 @@ CREATE TABLE IF NOT EXISTS login_limits (
   expires_at TIMESTAMPTZ NOT NULL
 );
 CREATE INDEX IF NOT EXISTS login_limits_expires ON login_limits (expires_at);
+
+-- Additive upgrade. Existing cards, balances and local team slots stay intact.
+ALTER TABLE player_economy ADD COLUMN IF NOT EXISTS pity JSONB NOT NULL DEFAULT '{}';
+ALTER TABLE player_economy ADD COLUMN IF NOT EXISTS team_setup JSONB;

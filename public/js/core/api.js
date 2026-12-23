@@ -331,9 +331,9 @@ const GameAPI = (() => {
     if (!isLoggedIn()) return { error: "not logged in" };
     return post("/api/battle/start", { mode, cardIds, ...(extra || {}) }, true);
   }
-  async function battleTurn(battleId) {
+  async function battleTurn(battleId, expectedRound) {
     if (!isLoggedIn()) return { error: "not logged in" };
-    return post(`/api/battle/${battleId}/turn`, {}, true);
+    return post(`/api/battle/${battleId}/turn`, { expectedRound }, true);
   }
   async function battleForfeit(battleId) {
     if (!isLoggedIn()) return { error: "not logged in" };
@@ -1052,6 +1052,8 @@ return {
     getPublicId, refreshMe, fetchMailbox, fetchMailDetail, claimMail, deleteMail,
     fetchEconomyState, claimNormalReward, claimInfReward, consumeHelperRound, checkAccountStatus,
     battleStart, battleTurn, battleForfeit,
+    battleResume: id => get("/api/battle/resume" + (id ? "?battleId=" + encodeURIComponent(id) : ""), true),
+    saveTeams: setup => post("/api/economy/teams", setup, true),
     bossRunStart, bossClaimTier, bossRunFinish,
     shopGetCurrent, shopMyStatus, shopBuy, shopBuyWithShard, skillUpgrade, gachaRoll, saveGachaBlacklist, upgradeGuaranteed,
     upgradePaid, upgradeDuplicate, sellCard, sellAllCards, setCardLock,

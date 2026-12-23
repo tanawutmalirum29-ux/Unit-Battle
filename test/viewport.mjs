@@ -885,3 +885,88 @@ test('player screens fit, reject scroll and pinch, and page through long lists',
   });
   assert.deepEqual(errors, []);
 });
+
+test('player progress, skill art, sound controls and battle recovery across devices', async t => {
+  const worker = await startLocalWorker({ DATABASE_URL: '' }, { test: true });
+  t.after(() => worker.stop());
+  const browser = await chromium.launch({
+    executablePath: process.env.CHROMIUM_PATH || (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined),
+  });
+  t.after(() => browser.close());
+  const errors = [];
+  async function device(storageState) {
+    const p = await browser.newPage({
+      viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: 'block', storageState,
+    });
+    p.setDefaultTimeout(12000);
+    p.on('pageerror', err => errors.push(err.message));
+    await p.goto(worker.root);
+    await p.waitForSelector('.preparation');
+    return p;
+  }
+  const page = await device();
+  await page.locator('.guide-invite').tap();
+  await page.locator('[data-do=sound][data-id=music]').tap();
+  assert.equal(await page.locator('[data-id=music]').getAttribute('aria-pressed'), 'true');
+  await page.locator('[data-do=sound][data-id=effects]').tap();
+  await page.locator('[data-do=step][data-id="1"]').tap();
+  const skills = page.locator('.guide-page .skill-art');
+  await skills.nth(2).tap();
+  assert.match(await page.locator('#notice').innerText(), /แช่แข็ง/);
+  assert.ok(await skills.evaluateAll(items => new Set(items.map(el => getComputedStyle(el).backgroundPosition)).size === 4));
+  for (const size of sizes) {
+    await frame(page, size);
+    await checkScreen(page);
+  }
+  await page.locator('#shade [data-close]').tap();
+  assert.ok(await page.evaluate(async () => (await GameAPI.loginAsGuest()).playerId));
+  await frame(page, [390, 844]);
+  await Promise.all([page.waitForResponse('**/api/economy/teams'), page.reload()]);
+  await page.waitForSelector('.preparation');
+  assert.equal(await page.locator('.guide-invite').count(), 0);
+  assert.deepEqual(await page.evaluate(() => [localStorage['audio:effects'], localStorage['audio:music']]), ['off', 'on']);
+  await page.locator('#navigation [data-nav="deck"]').tap();
+  const priorOrder = await page.locator('.squad [data-do="remove"]').evaluateAll(els => els.map(el => el.dataset.id));
+  assert.equal(priorOrder.length, 4);
+  const [saved] = await Promise.all([
+    page.waitForResponse('**/api/economy/teams'), page.locator('[data-do=later]').first().tap(),
+  ]);
+  assert.ok(saved.ok());
+  const storage = await page.context().storageState();
+  for (const origin of storage.origins)
+    origin.localStorage = origin.localStorage.filter(({ name }) => ['playerId', 'authToken', 'isGuest'].includes(name));
+  const other = await device(storage);
+  const order = await other.locator('.squad [data-do=hero]').evaluateAll(els => els.map(el => el.dataset.id));
+  assert.deepEqual(order, [priorOrder[1], priorOrder[0], ...priorOrder.slice(2)]);
+  await other.locator('.squad [data-do=hero]').first().tap();
+  const art = other.locator('.ability .skill-art');
+  await art.tap();
+  assert.match(await other.locator('#notice').innerText(), /ฟันหนัก/);
+  await other.locator('#shade [data-close]').tap();
+  await other.evaluate(() => localStorage.setItem('speedMul', '4'));
+  const session = await other.evaluate(async ids => {
+    const start = await GameAPI.battleStart('normal', ids, { stage: 1 });
+    return GameAPI.battleTurn(start.battleId, 0);
+  }, order);
+  await other.reload();
+  await other.waitForSelector('[data-do=resume]');
+  await checkScreen(other);
+  const starts = [];
+  other.on('request', r => { if (r.url().endsWith('/battle/start')) starts.push(r.url()); });
+  // Server commits round two but its response is lost. No extra start or duplicate turn.
+  let lost = false;
+  await other.route('**/battle/*/turn', async route => {
+    if (lost) return route.continue();
+    const result = await route.fetch();
+    assert.equal((await result.json()).round, 2);
+    lost = true;
+    await route.abort();
+  });
+  await other.locator('[data-do=resume]').tap();
+  await other.waitForSelector('.ally .skill-art');
+  await other.waitForSelector('.result', { timeout: 40000 });
+  assert.ok(lost);
+  assert.deepEqual(starts, []);
+  assert.equal((await other.evaluate(id => GameAPI.battleResume(id), session.battleId)).battle.finished, true);
+  assert.deepEqual(errors, []);
+});

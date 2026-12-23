@@ -1,3 +1,4 @@
+import { persistTeams } from './team-sync.js';
 import {
   $,
   $$,
@@ -195,7 +196,7 @@ export function refreshRoster() {
 }
 function save(ids) {
   s.teamSets[s.slot].indexes = ids;
-  if (logged()) saveTeamDecks(s.teamSets);
+  if (logged()) persistTeams(s, toast);
   refreshRoster();
 }
 function suggest() {

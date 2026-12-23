@@ -92,27 +92,15 @@
       usedClasses.add(cls);
 
       const base = STAGE1_FIXED_STATS[cls];
-      // ⚖️ REBALANCE (this pass): เดิม scale = 1 + (stage-1)*0.05 เป็นเส้นตรง ทำให้ด่าน
-      // 1000 (ด่านสุดท้าย) แรงกว่าด่าน 1 แค่ ~51 เท่า ในขณะที่โหมด NORMAL (ที่ปรับสมดุลใหม่
-      // ในรอบนี้ด้วย) ใช้เอ็กซ์โพเนนเชียล 1.0075^stage ซึ่งไปได้ไกลกว่ามากตอนช่วงท้าย —
-      // ผลคือผู้เล่นที่เพิ่งผ่านด่าน NORMAL กลางเกมมาแล้วจะพบว่า INF ทั้งโหมดกลายเป็นเรื่องขำๆ
-      // ไม่ท้าทายอะไรอีกเลย ทั้งที่ควรจะเป็นโหมดฟาร์ม/ท้าทายต่อเนื่องหลังจบเกมหลัก เปลี่ยนมาใช้
-      // เอ็กซ์โพเนนเชียลอัตราเดียวกับ NORMAL (ต่อเนื่องไม่มี cap ไปจนถึงด่าน 1000) แทน
-      const scale = Math.pow(1.0075, stageNumber - 1);
+      // About 84x at floor 1,000. The final floor is tuned against max-level gear.
+      const scale = 1.0042 ** (stageNumber - 1) * (1 + 0.28 * Math.min(1, (stageNumber - 1) / 125));
       const hp = Math.floor(base.hp * scale);
       const atk = Math.floor(base.atk * scale);
       const def = Math.floor(base.def * scale);
 
-      const stagePercent = (stageNumber / 50) * 100; // ใช้สำหรับสกิล L1-L3
+      const stagePercent = (stageNumber / 500) * 100; // ใช้สำหรับสกิล L1-L3
       const baseSkills = STAGE1_BASE_SKILLS[cls];
       const skill = getSkillVersion(baseSkills[Math.floor(Math.random() * baseSkills.length)], stagePercent);
-
-      // ⚖️ REBALANCE: เดิม reward = stage*10 (เชิงเส้น, สูงสุดแค่ ~10,000 ที่ด่าน 1000) ทำให้
-      // ฟาร์ม INF ได้เงินน้อยกว่าฟาร์มซ้ำด่าน NORMAL มาก (ทั้งที่ INF ออกแบบมาให้ฟาร์มซ้ำได้เต็ม
-      // อัตราจาก checkpoint ส่วน NORMAL รีพีทได้แค่ 30%) เปลี่ยนเป็นเอ็กซ์โพเนนเชียลอิงสูตร
-      // เดียวกับ STAGE_REWARDS ของ NORMAL (baseline 25, โต 1.5%/ด่าน) คูณ 0.6 — ทำให้ INF
-      // คุ้มกว่าการฟาร์มซ้ำด่าน NORMAL โดยเฉลี่ย (0.6 > 0.3) แต่ยังไม่คุ้มเท่าด่าน NORMAL แรกผ่าน
-      const reward = Math.floor(25 * Math.pow(1.015, stageNumber - 1) * 0.6 * (0.9 + Math.random() * 0.2));
 
       enemies.push({
         name: `${cls} Lv${stageNumber}`,
@@ -121,13 +109,16 @@
         atk,
         def,
         skill,
-        reward,
+        reward: infStageReward(stageNumber),
       });
     }
     return enemies;
   }
 
   const MAX_INF_STAGE = 1000;
+  function infStageReward(stage) {
+    return Math.round(35 * 1.0064 ** (stage - 1) * (stage % 25 === 0 ? 1.5 : 1));
+  }
   const INF_SHARD_TYPES = ['shardGray', 'shardBlue', 'shardPurple', 'shardGold', 'shardRed', 'shardSky'];
   const INF_SHARD_PIECE_RANGES = [
     { min: 1, max: 99, pieces: [1, 3] },
@@ -156,9 +147,10 @@
     }
     const [minPieces, maxPieces] = getInfShardPieceRange(stage);
     const totalPieces = randomIntInclusive(minPieces, maxPieces);
+    const unlocked = [1, 1, 10, 25, 75, 150].filter(min => stage >= min).length;
     const drop = {};
     for (let i = 0; i < totalPieces; i++) {
-      const type = INF_SHARD_TYPES[Math.floor(Math.random() * INF_SHARD_TYPES.length)];
+      const type = INF_SHARD_TYPES[Math.floor(Math.random() * unlocked)];
       drop[type] = (drop[type] || 0) + 1;
     }
     return drop;
@@ -169,6 +161,7 @@
     STAGE1_BASE_SKILLS,
     getSkillVersion,
     generateInfStage,
+    infStageReward,
     MAX_INF_STAGE,
     INF_SHARD_TYPES,
     INF_SHARD_PIECE_RANGES,

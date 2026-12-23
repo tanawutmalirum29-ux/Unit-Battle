@@ -1,3 +1,5 @@
+import { sound } from './sound.js';
+import { skillIcon } from './skills.js';
 import { $, fmt } from './shared.js';
 import { actionStatus, updateStatuses } from './statuses.js';
 
@@ -162,12 +164,13 @@ export async function playAction(layer, nodes, events, speed, onImpact) {
   const info = actionStatus(first);
   const style = info?.style || styleFor(first.type, source?.dataset.role);
   const color = info?.color || colors[style];
-  const windup = (first.skill ? 200 : 154) / speed;
-  const duration = (first.skill ? 320 : 270) / speed;
+  const windup = (first.skill ? 164 : 106) / speed;
+  const duration = (first.skill ? 275 : 196) / speed;
   const heading = $('#battle-call');
   const actor = source || nodes.get(first.targetId);
   const name = actor ? $('b', actor).textContent + ' · ' : '';
-  heading.textContent = name + (first.skill || actionLabel(first));
+  heading.textContent = name + (first.skill ? '' : actionLabel(first));
+  if (first.skill) heading.insertAdjacentHTML('beforeend', skillIcon(first.skill, 0, true));
   heading.style.color = color;
   if (source && !reduced.matches) {
     const dir = source.closest('.ally') ? 1 : -1;
@@ -186,6 +189,7 @@ export async function playAction(layer, nodes, events, speed, onImpact) {
   }
   await delay(windup);
   if (!layer.isConnected) return;
+  sound(first.type === 'heal' ? 'heal' : first.skill ? 'skill' : 'hit');
   onImpact();
   for (const event of events) {
     const target = nodes.get(event.targetId);

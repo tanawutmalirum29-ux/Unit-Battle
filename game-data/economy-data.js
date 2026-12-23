@@ -84,19 +84,21 @@ function generateShopDeck() {
 // ---------------------------------------------------------------------------
 // Gacha pools (rate = weight, not %) — ported from public/js/data/gacha-data.js
 // ---------------------------------------------------------------------------
+const SummonRules = require('../public/js/shared/summon-rules');
 const gachaData = require("../public/js/data/gacha-data.js");
 const GACHA_POOLS = gachaData.GACHA_POOLS;
 
-function rollGachaOnce(poolId) {
+function rollGachaOnce(poolId, eligible) {
   const g = GACHA_POOLS[poolId];
   if (!g) return null;
-  const total = g.pool.reduce((s, c) => s + c.rate, 0);
+  const pool = eligible ? g.pool.filter(eligible) : g.pool;
+  const total = pool.reduce((s, c) => s + c.rate, 0);
   let r = Math.random() * total;
-  for (const card of g.pool) {
+  for (const card of pool) {
     r -= card.rate;
     if (r <= 0) return card;
   }
-  return g.pool[g.pool.length - 1];
+  return pool[pool.length - 1];
 }
 
 
@@ -118,10 +120,10 @@ function customRoundEquip(num) {
   return (num % 1) >= 0.5 ? Math.ceil(num) : Math.floor(num);
 }
 
-function rollEquipGachaOnce(poolKey) {
+function rollEquipGachaOnce(poolKey, eligible) {
   const poolObj = EQUIP_GACHA_POOLS[poolKey];
   if (!poolObj) return null;
-  const pool = poolObj.pool;
+  const pool = eligible ? poolObj.pool.filter(eligible) : poolObj.pool;
   const total = pool.reduce((s, it) => s + it.rate, 0);
   let r = Math.random() * total;
   let template = pool[pool.length - 1];
@@ -142,46 +144,16 @@ function rollEquipGachaOnce(poolKey) {
 function equipGachaCost(poolKey, times) {
   const poolObj = EQUIP_GACHA_POOLS[poolKey];
   if (!poolObj) return null;
-  let totalCost = poolObj.cost * times;
-  if (times === 3) totalCost = Math.floor(totalCost * 0.9);
-  if (times === 10) totalCost = Math.floor(totalCost * 0.8);
-  return totalCost;
+  return SummonRules.cost(times, poolObj.cost);
 }
 
 // ---------------------------------------------------------------------------
 // INF mode reward/drop formulas — ported from public/js/modes/INF/inf-mode.js
 // ---------------------------------------------------------------------------
-const MAX_INF_STAGE = 1000;
-const INF_SHARD_TYPES = ["shardGray", "shardBlue", "shardPurple", "shardGold", "shardRed", "shardSky"];
-const INF_SHARD_PIECE_RANGES = [
-  { min: 1, max: 99, pieces: [1, 3] },
-  { min: 100, max: 222, pieces: [2, 4] },
-  { min: 223, max: 500, pieces: [3, 5] },
-  { min: 501, max: Infinity, pieces: [4, 5] },
-];
-
-function randIntInclusive(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
-
-function infStageReward(stage) {
-  return stage * 10 + Math.floor(Math.random() * 5);
-}
-
-function infShardDrop(stage) {
-  if (stage === MAX_INF_STAGE) {
-    const d = {};
-    INF_SHARD_TYPES.forEach(t => { d[t] = 1; });
-    return d;
-  }
-  const range = INF_SHARD_PIECE_RANGES.find(r => stage >= r.min && stage <= r.max)
-    || INF_SHARD_PIECE_RANGES[INF_SHARD_PIECE_RANGES.length - 1];
-  const total = randIntInclusive(range.pieces[0], range.pieces[1]);
-  const drop = {};
-  for (let i = 0; i < total; i++) {
-    const t = INF_SHARD_TYPES[Math.floor(Math.random() * INF_SHARD_TYPES.length)];
-    drop[t] = (drop[t] || 0) + 1;
-  }
-  return drop;
-}
+const {
+  MAX_INF_STAGE, infStageReward, generateInfShardDrop: infShardDrop,
+  randomIntInclusive: randIntInclusive,
+} = require('../public/js/shared/inf-data.js');
 
 // ---------------------------------------------------------------------------
 // Boss reward tiers — require()'d from public/js/modes/BOSS/bossmap.js (the
@@ -263,11 +235,7 @@ const SKILL_UPGRADE_SUCCESS_RATE = skillUpgradeFormulas.SUCCESS_RATE_BY_LEVEL;
 // (render.js and GACHA.html) that disagreed with each other; this is now the
 // only one that matters. Client-sent prices are never trusted.
 // ---------------------------------------------------------------------------
-// ⚖️ REBALANCE (this pass): ลดลงตามสัดส่วนเดียวกับ STAGE_REWARDS/SHOP_CARD_POOL ที่ปรับ
-// ใหม่ในรอบนี้ (เดิมคาลิเบรตกับรายได้ปลายเกมแบบเก่า ~995,730/ด่าน ตอนนี้เหลือ ~109,514)
-const SELL_PRICE_BY_RARITY = {
-  Common: 45, Rare: 440, Epic: 2600, Legendary: 8000, Mythical: 17000, Cosmic: 63000,
-};
+const SELL_PRICE_BY_RARITY = SummonRules.sellPrices;
 function calcSellPrice(card) {
   const base = SELL_PRICE_BY_RARITY[card.rarity] || 5;
   return base * (card.stars || 1);
@@ -275,7 +243,7 @@ function calcSellPrice(card) {
 
 module.exports = {
   CHARACTER_DB, getCharacterStats,
-  STAGE_DROPS, STAGE_REWARDS, MIN_MS_PER_NORMAL_CLAIM,
+  STAGE_DROPS, STAGE_REWARDS, normalReward: dropsData.normalReward, MIN_MS_PER_NORMAL_CLAIM,
   SHOP_CARD_POOL, SHOP_SLOTS, SHOP_REFRESH_INTERVAL_MS, currentShopCycle, generateShopDeck,
   GACHA_POOLS, rollGachaOnce,
   EQUIP_GACHA_POOLS, rollEquipGachaOnce, equipGachaCost,

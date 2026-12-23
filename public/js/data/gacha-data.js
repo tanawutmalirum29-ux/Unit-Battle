@@ -26,7 +26,7 @@ function buildFeaturedCard(name, bannerName) {
 
 const GACHA_POOLS = {
   GACHA10011: {
-    cost:100,
+    cost: 100,
     featuredCard: buildFeaturedCard("อัศวิน", "RARE1"),
     pool: [
       buildCard({ name: "อัศวิน", rate: 2 }),
@@ -41,7 +41,7 @@ const GACHA_POOLS = {
     ]
   },
   GACHA10012: {
-     cost:500,
+     cost: 170,
     featuredCard: buildFeaturedCard("หัวหน้าอัศวิน", "RARE2"),
     pool: [
        buildCard({ name: "หัวหน้าอัศวิน", rate: 2 }),
@@ -59,7 +59,7 @@ const GACHA_POOLS = {
     ]
   },
   GACHA20011: {
-    cost:2000,
+    cost: 900,
     featuredCard: buildFeaturedCard("อัศวินปราณ", "EPIC1"),
     pool: [
      buildCard({ name: "อัศวินปราณ", rate: 0.9 }),
@@ -87,7 +87,7 @@ const GACHA_POOLS = {
     ]
   },
   GACHA20012: {
-    cost:6000,
+    cost: 1450,
     featuredCard: buildFeaturedCard("มือระเบิด", "EPIC2"),
     pool: [
       buildCard({ name: "มือระเบิด", rate: 0.6666 }),
@@ -120,7 +120,7 @@ const GACHA_POOLS = {
     ]
   },
   GACHA20013: {
-  cost:19000,
+  cost: 2700,
   featuredCard: buildFeaturedCard("คาวบอย", "EPIC3"),
   pool: [
     buildCard({ name: "คาวบอย", rate: 0.6 }),
@@ -162,7 +162,7 @@ const GACHA_POOLS = {
   ]
 },
 GACHA30011: {
-  cost:50000,
+  cost: 12500,
   featuredCard: buildFeaturedCard("Angle", "LEGENDARY1"),
   pool: [
     buildCard({ name: "Angle", rate: 0.3333 }),
@@ -201,7 +201,7 @@ GACHA30011: {
   ]
 },
 GACHA30012: {
-    cost:150000,
+    cost: 24500,
     featuredCard: buildFeaturedCard("ท่านแม่ทัพสงคราม", "LEGENDARY2"),
     pool: [
         buildCard({ name: "Angle", rate: 0.5 }),
@@ -246,7 +246,7 @@ GACHA30012: {
   ]
 },
 GACHA30013: {
-    cost:400000,
+    cost: 40000,
     featuredCard: buildFeaturedCard("Bandit", "LEGENDARY3"),
     pool: [
        buildCard({ name: "Angle", rate: 0.5 }),
@@ -306,7 +306,7 @@ GACHA30013: {
 // cost แพงกว่าตู้ Legendary สูงสุด (GACHA30013) สมกับเป็นตู้ที่แรงที่สุด
 // ============================================================
 GACHA40011: {
-  cost: 900000,
+  cost: 180000,
   featuredCard: buildFeaturedCard("เทพีแห่งการชุบชีวิต", "MYTHICAL-COSMIC"),
   pool: [
     // Cosmic — หายากที่สุดในเกม

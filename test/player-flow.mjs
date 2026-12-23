@@ -1,3 +1,4 @@
+import { progressFlow } from './progress-flow.mjs';
 // Only ever run these API checks against a temporary local PostgreSQL instance.
 import assert from 'node:assert/strict';
 import { createServer } from 'node:net';
@@ -82,7 +83,7 @@ export async function playerFlow(t, startServer) {
       body: JSON.stringify(body),
     });
     const data = await res.json();
-    assert.equal(res.status, expected, path + ' ' + (data.error || ''));
+    assert.ok([expected].flat().includes(res.status), path + ' ' + res.status + ' ' + (data.error || ''));
     return data;
   }
   await t.test('Login configuration and expiring admin sessions work across requests', async () => {
@@ -174,6 +175,30 @@ export async function playerFlow(t, startServer) {
     assert.equal(skill.bag.shardBlue, 10);
     assert.deepEqual((await state()).deck[0], skill.card);
   });
+  await t.test('Guaranteed cards and equipment survive filters and failed purchases preserve pity', async () => {
+    const { default: economy } = await import('../game-data/economy-data.js');
+    const pity = { GACHA10011: 11, EQUIP_POOL_1: 13 };
+    await pool.query('UPDATE player_economy SET pity=$1, money=1000 WHERE player_id=$2', [pity, guest.playerId]);
+    const before = await state();
+    await request('economy/gacha/roll', { poolId: 'GACHA40011', times: 10 }, 400);
+    assert.deepEqual(await state(), before);
+    const unit = await request('economy/gacha/roll', {
+      poolId: 'GACHA10011', times: 3, blacklist: economy.GACHA_POOLS.GACHA10011.pool.map(c => c.name),
+    });
+    assert.equal(unit.results[0].rarity, 'Rare');
+    assert.ok(unit.results[0]._guaranteed);
+    assert.equal(unit.deck.length, before.deck.length + 1);
+    assert.equal(unit.pity.EQUIP_POOL_1, 13);
+    assert.ok(unit.pity.GACHA10011 <= 2);
+    const gear = await request('economy/equip-gacha/roll', {
+      poolId: 'EQUIP_POOL_1', times: 1, blacklist: economy.EQUIP_GACHA_POOLS.EQUIP_POOL_1.pool.map(i => i.name),
+    });
+    assert.ok(gear.results[0]._guaranteed);
+    assert.ok(['Epic', 'Legendary'].includes(gear.results[0].rarity));
+    assert.equal(gear.equipBag.length, 1);
+    assert.deepEqual((await state()).pity, { GACHA10011: unit.pity.GACHA10011, EQUIP_POOL_1: 0 });
+  });
+  await progressFlow(t, request, cardIds);
   await t.test('A real server battle terminates and commits the displayed balance', async () => {
     const before = await state();
     const start = await request('battle/start', { mode: 'normal', stage: 1, cardIds });
@@ -192,6 +217,6 @@ export async function playerFlow(t, startServer) {
       if (reply.finished) break;
     }
     assert.equal(reply.finished, true);
-    assert.equal((await state()).money, before.money + (reply.win ? 25 : 0));
+    assert.equal((await state()).money, before.money + (reply.win ? (reply.rewards.isFirstClear ? 60 : 24) : 0));
   });
 }

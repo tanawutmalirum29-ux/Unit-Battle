@@ -67,13 +67,13 @@ function normal() {
   return {
     bg: 'valley',
     title: zone(n),
-    label: `บทที่ ${chapter(n)} <i></i> ด่านที่ ${localStage(n)}`,
+    label: `บทที่ ${chapter(n)} <i></i> ด่านที่ ${localStage(n)}${!s.best && !localStorage.getItem('guideSeen') ? '<button class="guide-invite" data-do="guide">วิธีเล่น</button>' : ''}`,
     subtitle: trail(),
     extra: `<button class="btn map" data-do="map">${icon('map')}เลือกด่าน</button>`,
     panel: `<h2>${icon('dragon')} ศัตรูในด่าน <small>${STAGES[n].length} ตัว</small></h2>
       <div class="enemies">${STAGES[n].map((e, i) => `<button aria-label="${e.name}" title="${e.name}" data-do="enemy" data-id="${i}">${portrait(e)}</button>`).join('')}</div>
       <div class="payout"><h3>${icon('chest')} รางวัล${first ? 'ครั้งแรก' : 'ผ่านซ้ำ'}</h3>
-      <div class="row">${coin(Math.round(STAGE_REWARDS[n] * (first ? 1 : 0.3)))} ${drops(STAGE_DROPS[n])}</div></div>`,
+      <div class="row">${coin(normalReward(n, first))} ${drops(STAGE_DROPS[n])}</div></div>`,
   };
 }
 function bosses() {
@@ -103,7 +103,7 @@ function infinity() {
     extra: `<button class="btn map" aria-pressed="${s.auto}" data-do="auto">วนอัตโนมัติ ${s.auto ? 'เปิด' : 'ปิด'}</button>`,
     panel: `<h2>${icon('tower')} จุดเริ่มต้น</h2>
       ${gameChoice('checkpoint', 'เลือกชั้น', [1, ...steps].map(n => [n, 'ชั้น ' + n]), s.checkpoint)}
-      <p>สุ่มศัตรูใหม่ทุกชั้น ใช้เฉพาะตัวละครของคุณ เมื่อเปิดวนอัตโนมัติ ทีมจะเริ่มใหม่หลังจบรอบ</p>`,
+      <p>ชนะชั้นนี้รับ ${fmt(infStageReward(s.checkpoint))} เหรียญ ใช้เฉพาะตัวละครของคุณ วนอัตโนมัติจะเริ่มใหม่หลังจบรอบ</p>`,
   };
 }
 function guild() {
@@ -128,7 +128,7 @@ export function adventure() {
   const html = `${modeBar()}
     <section class="scene ${config.bg}">
       <div class="scene-title">
-        <span class="ribbon">${config.label}</span>
+        ${s.resume ? `<button class="ribbon resume" data-do="resume">${s.resume.caption} ›</button>` : `<span class="ribbon">${config.label}</span>`}
         <h1>${esc(config.title)}</h1>${config.subtitle}
         <div class="row ctas"><button class="btn gold start" data-do="fight" ${config.disabled ? 'disabled' : ''}>${icon('battle')} เริ่มต่อสู้ <span class="chevrons" aria-hidden="true"></span></button>
         ${config.extra}</div>
