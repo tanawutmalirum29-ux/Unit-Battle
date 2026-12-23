@@ -77,6 +77,19 @@ npm run deploy
 
 เมื่อต้องการเปิดระบบผู้ดูแลหรือ Google ให้ใช้ `npx wrangler secret put ADMIN_CODE` หรือ `npx wrangler secret put GOOGLE_CLIENT_ID` ตามลำดับ
 
+## แยก Pages และ Worker (เกมที่เผยแพร่แล้ว)
+
+Pages `unitbattle` ใช้ Advanced Mode จาก [portal/site/_worker.js](../portal/site/_worker.js) และ [portal/wrangler.jsonc](../portal/wrangler.jsonc) โดยตั้ง root directory เป็น `portal` และ output directory เป็น `site` (หรือ output path ที่เทียบเท่าจากราก repo) คง Service Binding `GAME → unit-battle` และ D1 `PORTAL` เดิมไว้ เกมทดสอบใช้ config ใน `portal/demo` และ Worker ทดสอบเดิมเท่านั้น
+
+1. ทดสอบ `npm test`, `npm run test:cf` และ `npm run build` ด้วยฐานในเครื่อง
+2. Deploy Worker ชื่อเดิมและ Pages ชื่อเดิมจาก commit ที่ผ่านการตรวจสอบ ห้ามสร้างฐานใหม่ เปลี่ยนชื่อ Durable Object หรือ reset ข้อมูล
+3. ใน Worker `unit-battle` → Settings → Variables and Secrets ให้ตั้ง `ADMIN_CODE` ประเภท **Secret** ใน production runtime เท่านั้น (หรือ `npx wrangler secret put ADMIN_CODE` จากราก repo) ไม่ใช้ค่า Build variable ไม่ส่งค่าจริงให้ Git หรือ Client ถ้ารหัสเคยถูกเปิดเผยให้เปลี่ยนใหม่
+4. เปิด Worker → Domains & Routes เพื่อดู URL จริงของ Worker และต่อท้าย `/admin-251029` หากไม่มี public route ให้เปิด workers.dev หรือกำหนด custom domain ที่เป็น HTTPS เฉพาะ Worker
+5. ตรวจ Pages ว่า `/admin-251029`, `/pages/admin-251029.html`, `/css/admin-theme.css` และ `/api/admin/login` ได้ 404 โดยไม่มี Location redirect ตรวจ URL พรีวิวและเกมทดสอบด้วย ลบ `ADMIN_CODE` ที่อาจเคยตั้งใน Pages ทั้ง production/preview หลังยืนยัน deployment แล้ว
+6. ตรวจ Worker ว่ารหัสผิด/ไม่มีรหัสได้ 401 และรหัสถูกสร้าง session ได้ (หากไม่ได้ตั้ง Secret ได้ 503) ตรวจ session/logout และใช้บัญชีทดสอบเท่านั้นในการตรวจข้อมูลร่วมกัน ห้ามใช้บัญชีผู้เล่นจริงหรือ reset rate-limit ของจริง
+
+หาก Pages ยังเปิดหน้าแอดมินได้ ให้ตรวจว่า deployment ใช้ Advanced Mode script ล่าสุดจริง รวมทั้งล้าง cache ของ Pages และอัปเดต service worker ของเบราว์เซอร์ เก็บ URL แอดมินไว้เฉพาะผู้ดูแล
+
 ## 4. ตรวจหลัง deploy
 
 - เข้า `/health` ควรได้ `{"ok":true}` เพื่อยืนยันว่า Worker ตอบกลับ
