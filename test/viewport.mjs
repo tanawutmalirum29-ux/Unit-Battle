@@ -968,5 +968,32 @@ test('player progress, skill art, sound controls and battle recovery across devi
   assert.ok(lost);
   assert.deepEqual(starts, []);
   assert.equal((await other.evaluate(id => GameAPI.battleResume(id), session.battleId)).battle.finished, true);
+
+  // A real ten-pull, including late-loaded gear icons, must keep its actions in view.
+  await other.evaluate(() => GameAPI.dailyClaimLogin());
+  await other.goto(worker.root + '/pages/GACHAE.html');
+  await other.locator('[data-do=pull][data-id="10"]').tap();
+  await other.locator('.ui-popup-btn-primary').tap();
+  const list = other.locator('.reveals');
+  await list.waitFor();
+  assert.equal(await list.locator('.prize').count(), 10);
+  await other.locator('.summon-results').evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)));
+  // Portraits load lazily inside the native scroller.
+  for (const size of sizes) {
+    await frame(other, size);
+    const footer = other.locator('.summon-results .actions');
+    const position = await footer.boundingBox();
+    await list.evaluate(el => { el.scrollTop = el.scrollHeight; });
+    await settleScroll(list);
+    await other.waitForFunction(() => document.querySelector('.reveals .prize:last-child > img')?.naturalWidth > 0);
+    const last = await list.locator('.prize').last().boundingBox();
+    assert.ok(last.y + last.height <= position.y + 1);
+    assert.deepEqual(await footer.boundingBox(), position);
+    await checkScreen(other);
+  }
+  const meter = await other.locator('#pity').textContent();
+  await other.reload();
+  await other.waitForSelector('#pity');
+  assert.equal(await other.locator('#pity').textContent(), meter);
   assert.deepEqual(errors, []);
 });

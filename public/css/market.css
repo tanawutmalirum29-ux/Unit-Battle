@@ -191,7 +191,36 @@
   }
 }
 
-.reveals {
+/* Image decoding and line wrapping must not move the result actions. */
+#shade .dialog.summon-results {
+  width: min(100%, 540px);
+  height: min(100%, 435px);
+}
+#shade .dialog.summon-results.wide {
+  width: min(100%, 820px);
+  height: min(100%, 710px);
+}
+.summon-results .dialog-body {
+  display: flex;
+  flex-direction: column;
+}
+#shade .summon-results .actions {
+  flex: none;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--border);
+  margin: 0;
+}
+#shade .summon-results .actions .btn {
+  flex: 1;
+  min-width: 0;
+}
+.summon-results .reveals {
+  align-content: flex-start;
+  padding: 12px;
   display: flex;
   gap: 12px;
   flex-wrap: wrap;
@@ -213,10 +242,23 @@
 .prize:only-child {
   width: 205px;
 }
-.prize img {
+.prize > img {
   width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
   height: auto;
   border-radius: 5px;
+}
+#shade .summon-results .prize {
+  width: min(145px, calc(50% - 6px));
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+#shade .summon-results .prize:only-child { width: min(180px, 100%); }
+@media (max-height: 430px) {
+  #shade .summon-results .actions { padding-block: 5px; }
+  #shade .summon-results .prize { width: 139px; gap: 3px; font-size: 13px; }
+  #shade .summon-results .prize > img { max-width: 80px; }
 }
 .casting {
   background: url('/img/art/summon.webp') 85% center/cover;

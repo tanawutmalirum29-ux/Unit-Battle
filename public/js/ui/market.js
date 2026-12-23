@@ -143,7 +143,7 @@ async function pull(n) {
   const show = () =>
     modal(
       'ผลการอัญเชิญ',
-      `<div class="reveals">${reply.results
+      `<div class="reveals popup-scroll" role="region" aria-label="ของที่ได้รับ" tabindex="0">${reply.results
         .map(
           (c, i) => `<div class="prize ${c.rarity}" style="--i:${i}">
     ${isGear ? equipmentIcon(c) : portrait(c)}${nameTag(c)}
@@ -152,7 +152,7 @@ async function pull(n) {
         )
         .join('')}</div>
     <div class="actions">${link(isGear ? 'equip' : 'deck', isGear ? 'สวมอุปกรณ์' : 'จัดทีม', 'btn primary')}<button class="btn" data-close>ปิด</button></div>`,
-      { wide: n > 3 },
+      { wide: n > 3, layout: 'summon-results' },
     );
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return show();
   modal(
