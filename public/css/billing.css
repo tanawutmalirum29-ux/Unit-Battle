@@ -1,0 +1,42 @@
+/* Test store stays within the game's existing account and wallet dialogs. */
+#shade .pack-dialog { width: min(100%, 412px); }
+#shade .pack-dialog .dialog-body:not(.scroll) { flex: 0 1 auto; min-height: 0; display: flex; padding: 0; }
+#shade .topups { flex: 1 1 auto; padding: 12px 16px 16px; min-width: 0; min-height: 0; }
+#shade .topups p { color: #bbcaea; margin: 10px 0 0; font-size: 13px; line-height: 1.55; }
+#shade .topups .purse, #shade .topups .confirm-coins {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+#shade .topups .confirm-coins { justify-content: center; font-size: 22px; }
+#shade .topups .confirm-coins > .pix { width: 68px; height: 68px; }
+#shade .topups p.test-note, #authui-box p.test-note {
+  margin: 7px auto; grid-column: 1/-1; padding: 7px; border-radius: 7px;
+  text-align: center; color: #ffe5a5; background: #3b3025; font-size: 14px;
+}
+html[data-low] #authui-box p.test-note { line-height: 1.1; font-size: 12px; padding: 2px; margin: 0; }
+html[data-keyboard] #authui-box p.test-note { display: none; }
+#shade .topups .order-info { text-align: center; color: #81f6cb; font-size: 16px; }
+#shade .topups .pack {
+  width: 100%; display: grid; grid-template-columns: 50px 1fr auto; gap: 10px; align-items: center; padding: 9px;
+  text-align: left; margin-top: 9px; color: white; border: 1px solid #506796; border-radius: 12px;
+  background: radial-gradient(circle at 32px 40%, #3962ac77, transparent 62px), linear-gradient(116deg, #203968, #142341);
+}
+#shade .topups .pack .pix { width: 100%; height: auto; }
+#shade .topups small, #shade .topups strong { display: block; font-size: 13px; color: #b1c4ed; }
+#shade .topups strong { color: #ffde8c; font-size: clamp(14px,4.3vw,17px); }
+#shade .topups .pack b { color: #241808; background: linear-gradient(#ffed9a, #feb536);
+  padding: 8px; font-size: 14px; text-align: center; border-radius: 8px; box-shadow: 0 2px 0 #ac6116; }
+#shade .topups .preview-ad { margin-top: 12px; padding-top: 12px; border-top: 1px solid #405781; text-align: center; }
+#shade .topups .preview-ad .btn { width: 100%; height: auto; white-space: normal; }
+#shade .topups [data-ad-privacy] { padding: 8px; background: transparent; color: #b1c4ed; font-size: 13px; text-decoration: underline; }
+#acctpOverlay .pack-open { display: block; width: 100%; margin: 10px 0; padding: 10px; font: inherit; font-weight: 600;
+  color: #331d00; background: linear-gradient(#ffed9a,#ffba3a); border: 0; border-radius: 9px; }
+.royal-trial #mast .identity { box-shadow: 0 0 0 2px #ffe295, 0 0 14px #ffba39; }
+.demo-game #mast .balance span { min-width: 26px; text-align: center; }
+.demo-game #mast .brand { position: relative; }
+.demo-game #mast .brand::after { content:"TEST"; position:absolute; bottom:-3px; left:0; font:800 10px/14px sans-serif;
+  color:#211329; background:#ffcf61; border-radius:4px; padding:0 4px; letter-spacing:1px; }
+@media (max-width:360px) {
+  #shade .topups { padding: 9px; }
+  #shade .topups .pack { grid-template-columns: 36px 1fr auto; gap: 5px; }
+  #shade .topups .pack b { font-size: 13px; }
+}

@@ -1,5 +1,7 @@
 # Unit Battle
 
+[เล่นเกม](https://unitbattle.pages.dev) · [ลองระบบเติมเหรียญจำลอง](https://unitbattle-test.pages.dev) · [คู่มือ Android และการทดสอบ Google Play](docs/android-test.md)
+
 เกมการ์ดต่อสู้ภาษาไทย จัดทีมฮีโร่ 4 ตัว เลือกด่านและตรวจศัตรูก่อนออกรบ ตัวเกมใช้ JavaScript และ Express บน Cloudflare Workers พร้อมฐานข้อมูล SQLite ของ Durable Objects หรือ PostgreSQL เซิร์ฟเวอร์คำนวณผลการต่อสู้ การสุ่ม เงิน และไอเทม
 
 ![หน้าผจญภัยของ Unit Battle](docs/adventure.jpg)
@@ -45,7 +47,7 @@ npm run dev:cf
 
 [worker.mjs](worker.mjs) ให้บริการเกมจาก [public/](public/) และรัน [Express API](api.js) บนโดเมนเดียวกัน ตั้งค่าที่ [wrangler.jsonc](wrangler.jsonc) เลือก **Workers** เพื่อให้ระบบบัญชี การต่อสู้ และการบันทึกข้อมูลทำงานด้วย ดู [คู่มือ Cloudflare ฉบับเต็ม](docs/cloudflare.md) สำหรับการตั้งค่า PostgreSQL, Hyperdrive, Secrets และตรวจหลัง deploy
 
-ฐาน SQLite เดิมจะอัปเกรดอัตโนมัติเมื่อเริ่มใช้ Worker ใหม่ ถ้าใช้ PostgreSQL เดิม ให้สำรองข้อมูลแล้วรัน `npm run migrate` ก่อนเปิดเวอร์ชันนี้ เพื่อเพิ่มคอลัมน์ `pity` และ `team_setup` โดยเก็บข้อมูลเดิมไว้
+ฐาน SQLite เดิมจะอัปเกรดอัตโนมัติเมื่อเริ่มใช้ Worker ใหม่ ถ้าใช้ PostgreSQL เดิม ให้สำรองข้อมูลแล้วรัน `npm run migrate` ก่อนเปิดเวอร์ชันนี้ เพื่อเพิ่มคอลัมน์ `pity` และ `team_setup` พร้อมตาราง `play_receipts` โดยเก็บข้อมูลเดิมไว้
 
 1. เกมใหม่ใช้ฐาน SQLite ของ Durable Object ชื่อ `GameStore` ได้บนแผน Free โดย Wrangler สร้าง binding และ Worker สร้างตารางให้เมื่อเรียก API ครั้งแรก ถ้ามี PostgreSQL เดิม ให้ผูกฐานเดิมก่อนเปิดเกมตามคู่มือ
 2. ใน Cloudflare เปิด **Workers & Pages** เลือกสร้าง Worker จาก GitHub แล้วเชื่อม repo `tanawutmalirum29-ux/Unit-Battle`

@@ -1,3 +1,4 @@
+import { initStore } from './billing.js';
 import { persistTeams } from './team-sync.js';
 import {
   $,
@@ -177,6 +178,7 @@ async function init() {
     s.infBest = inf.maxStage || 0;
   }
   route();
+  initStore();
 }
 function boot() {
   init().catch((e) => {

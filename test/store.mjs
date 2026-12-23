@@ -1,3 +1,4 @@
+import { billingFlow } from './billing-flow.mjs';
 import { progressFlow } from './progress-flow.mjs';
 // Run with a fresh, non-persistent SQLite Durable Object in workerd.
 import { test } from 'node:test';
@@ -7,7 +8,7 @@ import { startLocalWorker } from '../db/local-worker.mjs';
 
 test('Cloudflare Worker with built-in storage and no external PostgreSQL', async (t) => {
   const code = randomUUID();
-  const worker = await startLocalWorker({ ADMIN_CODE: code, DATABASE_URL: '' }, { test: true });
+  const worker = await startLocalWorker({ ADMIN_CODE: code, DATABASE_URL: '', PLAY_MODE:'demo', DEMO_STORE:'unit-battle-test' }, { test: true });
   t.after(() => worker.stop());
   let token;
   async function request(path, body, expected = 200) {
@@ -90,4 +91,5 @@ test('Cloudflare Worker with built-in storage and no external PostgreSQL', async
     await request('pvp/opponents');
     await request('pvp/leaderboard');
   });
+  await billingFlow(t, request, value => { token = value; });
 });

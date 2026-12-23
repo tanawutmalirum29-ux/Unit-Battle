@@ -997,3 +997,45 @@ test('player progress, skill art, sound controls and battle recovery across devi
   assert.equal(await other.locator('#pity').textContent(), meter);
   assert.deepEqual(errors, []);
 });
+
+test('One-row team tools and recovery of a demo coin order after a lost response', async t => {
+  const worker = await startLocalWorker({ DATABASE_URL:'', DEMO_STORE:'unit-battle-test', PLAY_MODE:'demo' }, { test:true });
+  t.after(() => worker.stop());
+  const browser = await chromium.launch({
+    executablePath: process.env.CHROMIUM_PATH || (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined),
+  });
+  t.after(() => browser.close());
+  const p = await browser.newPage({isMobile:true, hasTouch:true, serviceWorkers:'block'});
+  p.setDefaultTimeout(12000);
+  await p.goto(worker.root + '/pages/deck.html');
+  await p.waitForSelector('.quick .btn');
+  for (const size of [...sizes, [820, 790], [768, 540]]) {
+    await frame(p, size);
+    const coords = await p.locator('.quick .btn').evaluateAll(buttons => buttons.map(el => el.getBoundingClientRect().top));
+    assert.equal(coords.length, 4);
+    assert.equal(new Set(coords).size, 1);
+    assert.equal(await p.locator('.quick p, .manage + section > p').count(), 0);
+    if (size[0] === 944) assert.ok((await p.locator('#collection .image').first().boundingBox()).height > 100);
+  }
+  await frame(p, [390, 844]);
+  await p.evaluate(async () => { await GameAPI.loginAsGuest(); });
+  await p.reload();
+  const account = p.locator('#mast .identity');
+  await account.tap();
+  await p.locator('#acctpOverlay [data-shop-coins]').tap();
+  await p.locator('[data-order=coins_1000]').tap();
+  await p.locator('[data-cancel]').tap();
+  assert.equal(await p.locator('#balance').textContent(), '400');
+  const paid = '**/api/billing/claim';
+  await p.route(paid, async route => { await route.fetch(); await route.abort(); }, {times:1});
+  await p.locator('[data-order=coins_1000]').tap();
+  await p.locator('[data-confirm]').tap();
+  await p.getByText('ยังยืนยันรายการไม่ได้', {exact:false}).waitFor();
+  await p.reload();
+  await p.locator('#mast .balance').tap();
+  await p.locator('#shade [data-shop-coins]').tap();
+  await p.locator('[data-retry]').tap();
+  await p.getByText('รับเหรียญรายการนี้แล้ว').waitFor();
+  assert.equal(await p.locator('#balance').textContent(), '1,400');
+  await checkScreen(p);
+});

@@ -47,6 +47,7 @@ app.use('/api/runs', apiLimiter, runsRoute);
 app.use('/api/leaderboard', apiLimiter, leaderboardRoute);
 app.use('/api/progress', apiLimiter, progressRoute);
 app.use('/api/auth', apiLimiter, authRoute);
+app.use('/api/billing', apiLimiter, require('./routes/billing'));
 app.use('/api/economy', apiLimiter, economyRoute);
 app.use('/api/mailbox', apiLimiter, mailboxRoute);
 app.use('/api/helpers', apiLimiter, helpersRoute);

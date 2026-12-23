@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="th">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ขอลบบัญชี · Unit Battle</title><link rel="stylesheet" href="/help.css">
+<main>
+<header><img src="/img/ui/logo.svg" alt="Unit Battle"><a href="/">กลับเข้าเกม</a></header>
+<section>
+<h1>ขอลบบัญชีและข้อมูล</h1>
+<p>ใช้บัญชีที่ต้องการลบในเบราว์เซอร์หรือแอปนี้ ส่งคำขอที่ลิงก์เดียวกับที่เล่นเกม เมื่อผู้ดูแลตรวจสอบและดำเนินการแล้ว ชื่อผู้เล่น ข้อมูลเข้าสู่ระบบ เซฟ ทีม ไอเทม และยอดเหรียญจะกู้คืนไม่ได้</p>
+<p>การส่งคำขอยังไม่ลบทันที ยกเลิกได้ที่หน้านี้ก่อนผู้ดูแลดำเนินการ</p>
+<p id="status" role="status">กำลังตรวจสอบบัญชี…</p>
+<a id="login" hidden href="/pages/account.html">เข้าสู่ระบบแล้วกลับมาที่หน้านี้</a>
+<div id="request" hidden><label><input type="checkbox" id="check"> ต้องการให้ลบบัญชีนี้และข้อมูลในเกม</label>
+<button id="submit" disabled>ส่งคำขอลบบัญชี</button></div>
+<button id="cancel" hidden>ยกเลิกคำขอ</button>
+</section>
+<a href="/privacy">ความเป็นส่วนตัว</a>
+</main><script src="/account-help.js"></script>
+</html>

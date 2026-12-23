@@ -147,17 +147,15 @@ export function roster() {
     app.innerHTML = `${picker('ตัวละคร', modes, s.page)}
       ${
         edit
-          ? `<div class="manage">${party(true)}<section class="box quick"><h2>${icon('helmet')}จัดแถวต่อสู้</h2>
-        <p>เลือกการ์ดด้านล่างเพื่อเพิ่มเข้าทีม แตะการ์ดในทีมเพื่อนำออก ระบบบันทึกให้ทันที</p>
+          ? `<div class="manage">${party(true)}<section class="box quick" aria-label="จัดทีม">
         <div class="row"><button class="btn" data-do="rename">เปลี่ยนชื่อ</button><button class="btn" data-do="clear">ล้างทีม</button></div>
-        <button class="btn primary" data-do="suggest">จัดทีมแนะนำ</button>
-        ${link('game', 'กลับไปต่อสู้', 'btn gold')}</section></div>`
+        <button class="btn primary" data-do="suggest" title="จัดทีมแนะนำ">ทีมแนะนำ</button>
+        ${link('game', 'ไปต่อสู้', 'btn gold')}</section></div>`
           : ''
       }
       <section class="box"><div class="line"><h2>${edit ? 'คลังตัวละคร' : 'เลือกตัวละคร · ' + heading} <small>${s.deck.length} ใบ</small></h2>
       ${edit ? '<button class="btn" data-do="sell-list">ขายหลายใบ</button>' :
         s.page === 'equip' ? `<button class="btn" data-do="gear-bag">${icon('bag')} กระเป๋า · ${s.equip_bag.length}</button>` : link('deck', 'จัดทีม')}</div>
-      ${!logged() ? '<p>ทีมเริ่มต้นสำหรับบัญชีใหม่ เข้าสู่ระบบเพื่อบันทึกการเปลี่ยนแปลง</p>' : ''}
       ${filters()}</section>`;
   }
   function showResults() {
