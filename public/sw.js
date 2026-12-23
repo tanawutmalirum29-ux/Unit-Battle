@@ -3,9 +3,10 @@
 // แคชเฉพาะไฟล์หน้าตา (html/css/js/icons) เพื่อให้เปิดแอปได้เร็ว/ออฟไลน์ได้บางส่วน
 // ส่วน /api/* ปล่อยผ่านเน็ตเวิร์กเสมอ ห้ามแคชเด็ดขาด เพราะเป็นข้อมูลเกมสด (เงิน, กระเป๋า, ผลสุ่ม ฯลฯ)
 
-const CACHE_VERSION = "ub-shell-v18";
+const CACHE_VERSION = "ub-shell-v19";
 const APP_SHELL = [
   "/pages/game.html", "/dist/game.js", "/dist/game.css", "/img/ui/skills.webp",
+  "/img/ui/chest.webp", "/img/ui/chest-open.webp", "/img/ui/quest-daily.webp", "/img/ui/quest-weekly.webp",
   "/fonts/kanit-thai-400-normal.woff2", "/manifest.json", "/icons/icon-192.png", "/icons/icon-512.png"
 ];
 

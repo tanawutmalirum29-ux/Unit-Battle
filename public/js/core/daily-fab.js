@@ -10,20 +10,6 @@
     shardPurple: "ชาร์ดม่วง", shardGold: "ชาร์ดทอง", shardRed: "ชาร์ดแดง", shardSky: "ชาร์ดฟ้า",
   };
 
-  // สำเนาฝั่ง client ของ LOGIN_REWARD_CYCLE (game-data/daily-data.js) — ใช้แค่
-  // "แสดงผล" ของที่ได้ไปแล้วใต้กล่องที่เปิดแล้วในแถวสตรีค ไม่ได้ใช้คำนวณ/แจกของจริง
-  // (ฝั่ง server ยังคง authoritative เหมือนเดิมทุกจุด) ถ้าปรับตัวเลขที่ server
-  // ต้องแก้ชุดนี้ให้ตรงกันด้วยเพื่อไม่ให้ตัวเลขที่โชว์เพี้ยนจากของจริง
-  const LOGIN_REWARD_CYCLE_DISPLAY = [
-    { money: 500, bagKey: null, bagQty: 0 },
-    { money: 800, bagKey: "shardGray", bagQty: 20 },
-    { money: 1200, bagKey: "shardBlue", bagQty: 10 },
-    { money: 1500, bagKey: "memoryRare", bagQty: 10 },
-    { money: 2000, bagKey: "shardPurple", bagQty: 5 },
-    { money: 2500, bagKey: "memoryEpic", bagQty: 5 },
-    { money: 5000, bagKey: "shardGold", bagQty: 5 },
-  ];
-
   // ไอคอนประจำ "ชนิด" ภารกิจ (m.type จาก daily-data.js / cycle-quest-data.js)
   // ใช้ร่วมกันทั้ง 3 บอร์ด เพราะ type เดียวกันแปลว่ากิจกรรมเดียวกันเป๊ะ
   const MISSION_TYPE_ICON = {
@@ -39,8 +25,8 @@
   // ม่วง=รายสัปดาห์, ส้มอบอุ่น=รายเดือน (จับคู่กับรางวัลก้อนใหญ่ตอนจบเดือน)
   const SCOPE_META = {
     login:   { title: "ล็อกอินรายวัน",     tabLabel: "ล็อกอิน",   icon: "gicon-gift",     accent: "#f4b942", soft: "rgba(244,185,66,.14)" },
-    daily:   { title: "ภารกิจรายวัน",      tabLabel: "รายวัน",    icon: "gicon-bolt",     accent: "#3ddad7", soft: "rgba(61,218,215,.14)" },
-    weekly:  { title: "ภารกิจรายสัปดาห์",  tabLabel: "รายสัปดาห์", icon: "gicon-chart-up", accent: "#b98cf4", soft: "rgba(185,140,244,.14)" },
+    daily:   { title: "ภารกิจรายวัน",      tabLabel: "รายวัน",    icon: "gicon-quest-daily",  accent: "#3ddad7", soft: "rgba(61,218,215,.14)" },
+    weekly:  { title: "ภารกิจรายสัปดาห์",  tabLabel: "รายสัปดาห์", icon: "gicon-quest-weekly", accent: "#b98cf4", soft: "rgba(185,140,244,.14)" },
     monthly: { title: "ภารกิจรายเดือน",    tabLabel: "รายเดือน",  icon: "gicon-crown",    accent: "#ff8a65", soft: "rgba(255,138,101,.14)" },
   };
   const TAB_ORDER = ["login", "daily", "weekly", "monthly"];
@@ -68,15 +54,6 @@
       parts.push(`${iconFor(reward.bagKey)}${BAG_LABELS[reward.bagKey] || reward.bagKey} × ${reward.bagQty}`);
     }
     return parts.join(" · ") || "-";
-  }
-
-  // เวอร์ชันย่อกว่าอีกที สำหรับใต้กล่องสตรีครายวัน (กว้างแค่ ~70px) — ไม่มีชื่อไอเทม
-  // เต็ม แค่ไอคอน + จำนวน เช่น "500" หรือ "×20"
-  function compactRewardHTML(reward) {
-    const parts = [];
-    if (reward.money > 0) parts.push(`<span class="gicon-coin"></span>${reward.money.toLocaleString()}`);
-    if (reward.bagKey && reward.bagQty > 0) parts.push(`${iconFor(reward.bagKey)}×${reward.bagQty}`);
-    return parts.join(" ");
   }
 
   // รวมฟังก์ชันนับถอยหลังของทั้ง 3 บอร์ดเป็นตัวเดียว: รายวันเหลือแค่ไม่กี่ชม.
@@ -183,6 +160,10 @@
     GameUpdates.patch(body, login ? renderLoginTab(status) : renderQuestSection(status, activeTab));
   }
 
+  function chestIcon(open) {
+    return open ? "gicon-gift-open" : "gicon-gift";
+  }
+
   function renderLoginTab(status) {
     const login = status.login;
     const cycle = login.cycleLength || 7;
@@ -192,24 +173,23 @@
     // จำนวนวันที่ "รับไปแล้ว" ในรอบนี้: ถ้าเคลมวันนี้แล้ว = todayPos วัน, ถ้ายัง = todayPos-1 วัน
     const doneCount = login.claimedToday ? todayPos : todayPos - 1;
 
-    const days = [];
-    for (let d = 1; d <= cycle; d++) {
-      days.push({ d, isDone: d <= doneCount, isToday: d === todayPos && !login.claimedToday });
-    }
-    const streakRow = days.map((info) => {
-      const dayReward = LOGIN_REWARD_CYCLE_DISPLAY[(info.d - 1) % LOGIN_REWARD_CYCLE_DISPLAY.length];
+    const streakRow = Array.from({ length: cycle }, (_, index) => {
+      const day = index + 1;
+      const done = day <= doneCount;
+      const today = day === todayPos && !login.claimedToday;
+      const label = done ? "รับแล้ว" : today ? "รับได้วันนี้" : "ยังไม่ถึงวัน";
       return `
-      <div class="daily-fab-streak-day${info.isDone ? " done" : ""}${info.isToday ? " today" : ""}">
-        <div class="daily-fab-streak-day-num">วัน ${info.d}</div>
-        <div class="daily-fab-streak-day-reward">${info.isDone ? "<span class=gicon-gift-open></span>" : "<span class=gicon-gift></span>"}</div>
-        ${info.isDone ? `<div class="daily-fab-streak-day-got">${compactRewardHTML(dayReward)}</div>` : ""}
+      <div class="daily-fab-streak-day${done ? " done" : today ? " today" : ""}"
+        role="img" aria-label="วัน ${day} ${label}">
+        <span class="daily-fab-streak-day-num">วัน ${day}</span>
+        <span class="${chestIcon(done)} daily-fab-streak-day-reward"></span>
       </div>`;
     }).join("");
 
     return `
       <div class="daily-fab-streak-row">${streakRow}</div>
       <div class="daily-fab-login-box">
-        <span aria-hidden="true" class="gicon-gift daily-fab-login-chest"></span>
+        <span aria-hidden="true" class="${chestIcon(login.claimedToday)} daily-fab-login-chest"></span>
         <div class="daily-fab-login-streak-label">สตรีคล็อกอินต่อเนื่อง: <strong>${login.streak}</strong> วัน</div>
         <div class="daily-fab-login-reward">${rewardHTML(login.nextReward)}</div>
         ${login.claimedToday
