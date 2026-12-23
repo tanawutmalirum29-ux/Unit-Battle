@@ -6,6 +6,7 @@ import { sqlitePool, upgradeStore } from './db/worker-sqlite.mjs';
 import api from './api.js';
 import database from './db/pool.js';
 import pages from './page-routes.js';
+import adminSecret from './utils/admin-secret.js';
 
 // This number is an internal routing key in workerd. No TCP port is published.
 const port = 3000;
@@ -30,7 +31,8 @@ export class GameStore extends DurableObject {
     const storage = this.ctx.storage;
     return storage.transaction(async (txn) => {
       const pool = sqlitePool(storage.sql);
-      const response = await database.withStore(pool, () => handleAsNodeRequest(port, request));
+      const response = await database.withStore(pool, () =>
+        adminSecret.withAdminCode(this.env.ADMIN_CODE, () => handleAsNodeRequest(port, request)));
       if (pool.shouldRollback() || response.status >= 500) txn.rollback();
       return response;
     });
@@ -69,6 +71,7 @@ export default {
     if (!connectionString) {
       return env.GAME_STORE.getByName('unit-battle').fetch(request);
     }
-    return database.withDatabase(connectionString, ctx, () => handleAsNodeRequest(port, request));
+    return database.withDatabase(connectionString, ctx, () =>
+      adminSecret.withAdminCode(env.ADMIN_CODE, () => handleAsNodeRequest(port, request)));
   },
 };
