@@ -82,7 +82,7 @@ function bosses() {
     bg: 'boss',
     title: b.name,
     label: 'ล่าบอส',
-    subtitle: `<p>ทำความเสียหายเพื่อรับรางวัลตามขั้น</p>`,
+    subtitle: '',
     extra: '<button data-do="tiers" class="btn map">ดูรางวัล</button>',
     panel: `<h2>${icon('dragon')} เลือกบอส</h2><div class="enemies">${Object.entries(BOSSES)
       .map(
@@ -99,11 +99,11 @@ function infinity() {
     bg: 'tower',
     title: 'หอคอยไร้สิ้นสุด',
     label: `ชั้นที่ ${s.checkpoint} <i></i> สถิติ ${s.infBest} ชั้น`,
-    subtitle: '<p>สู้ต่อเนื่องถึงชั้นที่ 1,000 เปิดจุดพักทุก 25 ชั้น</p>',
+    subtitle: '',
     extra: `<button class="btn map" aria-pressed="${s.auto}" data-do="auto">วนอัตโนมัติ ${s.auto ? 'เปิด' : 'ปิด'}</button>`,
     panel: `<h2>${icon('tower')} จุดเริ่มต้น</h2>
       ${gameChoice('checkpoint', 'เลือกชั้น', [1, ...steps].map(n => [n, 'ชั้น ' + n]), s.checkpoint)}
-      <p>ชนะชั้นนี้รับ ${fmt(infStageReward(s.checkpoint))} เหรียญ ใช้เฉพาะตัวละครของคุณ วนอัตโนมัติจะเริ่มใหม่หลังจบรอบ</p>`,
+      <p>ชนะชั้นนี้รับ ${fmt(infStageReward(s.checkpoint))} เหรียญ · จุดพักทุก 25 ชั้น</p>`,
   };
 }
 function guild() {
@@ -112,7 +112,7 @@ function guild() {
     bg: 'boss',
     title: b?.bossName || 'บอสกิลด์',
     label: 'ศึกกิลด์',
-    subtitle: '<p>ร่วมมือกันโจมตีบอสประจำสัปดาห์</p>',
+    subtitle: '',
     extra: '<a class="btn map" data-screen href="guild.html?tab=boss">กลับกิลด์</a>',
     disabled: !b || b.defeated || !b.attacksLeftToday,
     panel: `<h2>${icon('dragon')} บอสกิลด์</h2>${

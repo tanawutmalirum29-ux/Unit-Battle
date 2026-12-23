@@ -19,6 +19,19 @@ export function upgradeStore(storage) {
       storage.kv.put('schemaVersion', 2);
     });
   }
+  if (storage.kv.get('schemaVersion') < 3) {
+    storage.transactionSync(() => {
+      storage.sql.exec(`CREATE TABLE IF NOT EXISTS play_receipts (
+        token_hash TEXT PRIMARY KEY NOT NULL,
+        player_id TEXT NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+        product_id TEXT NOT NULL,
+        coins INTEGER NOT NULL CHECK (coins > 0),
+        source TEXT NOT NULL,
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+      );`);
+      storage.kv.put('schemaVersion', 3);
+    });
+  }
 }
 
 function bind(value) {

@@ -1,3 +1,4 @@
+import { billingFlow } from './billing-flow.mjs';
 import { progressFlow } from './progress-flow.mjs';
 // Only ever run these API checks against a temporary local PostgreSQL instance.
 import assert from 'node:assert/strict';
@@ -40,11 +41,14 @@ export async function playerFlow(t, startServer) {
   });
   process.env.DATABASE_URL = `postgresql://postgres:${password}@127.0.0.1:${port}/postgres`;
   process.env.ADMIN_CODE = randomBytes(24).toString('hex');
+  process.env.PLAY_MODE = 'demo';
+  process.env.DEMO_STORE = 'unit-battle-test';
   process.env.GOOGLE_CLIENT_ID = 'local-test.apps.googleusercontent.com';
   execFileSync(process.execPath, ['db/migrate.js']);
   pool = (await import('../db/pool.js')).default;
   pool.on('connect', (client) => disconnected.push(once(client, 'end')));
   appServer = await startServer({
+    PLAY_MODE: 'demo', DEMO_STORE: 'unit-battle-test',
     DATABASE_URL: process.env.DATABASE_URL,
     ADMIN_CODE: process.env.ADMIN_CODE,
     GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID,
@@ -219,4 +223,5 @@ export async function playerFlow(t, startServer) {
     assert.equal(reply.finished, true);
     assert.equal((await state()).money, before.money + (reply.win ? (reply.rewards.isFirstClear ? 60 : 24) : 0));
   });
+  await billingFlow(t, request, value => { token = value; });
 }

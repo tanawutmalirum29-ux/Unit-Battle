@@ -337,6 +337,7 @@ export function headerAction(action, id) {
     modal(
       'กระเป๋าของฉัน',
       `<div class="line"><h3>ชิ้นส่วนความทรงจำ</h3>${coin(state.money)}</div>
+    ${state.coinPacks ? '<button class="btn gold" data-shop-coins>เติมเหรียญทดสอบ</button>' : ''}
     <div class="memories">${memories.map((tier) => {
       const key = 'memory' + tier;
       return `<div class="${tier}">${materialIcon(key)}<span>${tier}</span><b>${fmt(state.bag[key] || 0)}</b></div>`;

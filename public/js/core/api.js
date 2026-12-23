@@ -1050,6 +1050,8 @@ return {
     isLoggedIn, register, login, loginWithGoogle, logout, getAuthConfig, updateUsername, getUsername,
     loginAsGuest, isGuest, upgradeGuestAccount,
     getPublicId, refreshMe, fetchMailbox, fetchMailDetail, claimMail, deleteMail,
+    billingCatalog: () => get('/api/billing/catalog', true),
+    billingClaim: (product, token) => post('/api/billing/claim', { product, token }, true),
     fetchEconomyState, claimNormalReward, claimInfReward, consumeHelperRound, checkAccountStatus,
     battleStart, battleTurn, battleForfeit,
     battleResume: id => get("/api/battle/resume" + (id ? "?battleId=" + encodeURIComponent(id) : ""), true),

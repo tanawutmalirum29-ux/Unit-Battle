@@ -116,7 +116,8 @@ test('Version 1 SQLite data survives repeated worker initialization', async () =
     upgradeStore(store);
     upgradeStore(store);
     assert.deepEqual(load(), { ...before, team_setup: null, pity: '{}' });
-    assert.equal(kv.get('schemaVersion'), 2);
+    assert.equal(kv.get('schemaVersion'), 3);
+    assert.equal(db.prepare('SELECT COUNT(*) AS count FROM play_receipts').get().count, 0);
   } finally {
     db.close();
   }

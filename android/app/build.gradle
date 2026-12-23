@@ -1,0 +1,47 @@
+plugins {
+    id 'com.android.application' version '8.13.2'
+}
+
+// Both artifacts use the isolated test game. Play license testing requires a separate opt-in build.
+def licenseTest = providers.environmentVariable('UB_PLAY_LICENSE_TEST').getOrElse('0') == '1'
+def testApp = 'ca-app-pub-3940256099942544~3347511713'
+def testRewarded = 'ca-app-pub-3940256099942544/5224354917'
+android {
+    namespace 'dev.pages.unitbattle.game'
+    compileSdk 36
+    buildToolsVersion '36.0.0'
+    defaultConfig {
+        applicationId 'dev.pages.unitbattle.game'
+        minSdk 26
+        targetSdk 36
+        versionCode 1
+        versionName '1.0.0'
+    }
+    buildFeatures { buildConfig true }
+    buildTypes {
+        debug {
+            applicationIdSuffix '.debug'
+            versionNameSuffix '-test'
+            manifestPlaceholders = [admobAppId: testApp]
+            buildConfigField 'String', 'AD_UNIT', '"' + testRewarded + '"'
+            buildConfigField 'boolean', 'BILLING', 'false'
+        }
+        release {
+            manifestPlaceholders = [admobAppId: testApp]
+            buildConfigField 'String', 'AD_UNIT', '"' + testRewarded + '"'
+            buildConfigField 'boolean', 'BILLING', licenseTest.toString()
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.activity:activity:1.11.0'
+    implementation 'androidx.webkit:webkit:1.15.0'
+    implementation 'com.android.billingclient:billing:8.3.0'
+    implementation 'com.google.android.gms:play-services-ads:25.3.0'
+    implementation 'com.google.android.ump:user-messaging-platform:4.0.0'
+}

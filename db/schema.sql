@@ -814,3 +814,13 @@ CREATE INDEX IF NOT EXISTS login_limits_expires ON login_limits (expires_at);
 -- Additive upgrade. Existing cards, balances and local team slots stay intact.
 ALTER TABLE player_economy ADD COLUMN IF NOT EXISTS pity JSONB NOT NULL DEFAULT '{}';
 ALTER TABLE player_economy ADD COLUMN IF NOT EXISTS team_setup JSONB;
+
+-- One consumable token credits exactly one wallet, even if the response is lost.
+CREATE TABLE IF NOT EXISTS play_receipts (
+  token_hash TEXT PRIMARY KEY NOT NULL,
+  player_id UUID NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+  product_id TEXT NOT NULL,
+  coins INTEGER NOT NULL CHECK (coins > 0),
+  source TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
