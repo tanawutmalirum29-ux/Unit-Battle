@@ -1321,12 +1321,7 @@ html .mail-fab-list > * { flex: none; }
   overflow: visible;
 }
 html .daily-fab-countdown[hidden] { display: none; }
-html .daily-fab-streak-row { flex-wrap: wrap; overflow: visible; }
-html .daily-fab-streak-day { width: auto; min-width: 50px; flex: 1; padding-inline: 2px; }
-html .daily-fab-streak-day-reward { font-size: 13px; }
 @media (max-width: 445px) {
-  html .daily-fab-streak-day { flex-basis: calc(25% - 6px); }
-  html .daily-fab-streak-row::before { display: none; }
   html .daily-fab-mission { gap: 7px; padding: 10px; }
   html .daily-fab-mission-bottom, html .daily-fab-bonus { flex-wrap: wrap; gap: 5px; }
   html :is(.daily-fab-mission-bottom,.daily-fab-bonus) > :last-child { margin-left: auto; }

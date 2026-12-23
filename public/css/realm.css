@@ -1077,6 +1077,15 @@ html #authui-error:empty {
 .gicon-gift {
   --picture: url('/img/ui/chest.webp');
 }
+.gicon-gift-open {
+  --picture: url('/img/ui/chest-open.webp');
+}
+.gicon-quest-daily {
+  --picture: url('/img/ui/quest-daily.webp');
+}
+.gicon-quest-weekly {
+  --picture: url('/img/ui/quest-weekly.webp');
+}
 .gicon-castle {
   --picture: url('/img/ui/castle.webp');
 }
@@ -1121,6 +1130,9 @@ html #authui-error:empty {
   .gicon-users,
   .gicon-battle,
   .gicon-gift,
+  .gicon-gift-open,
+  .gicon-quest-daily,
+  .gicon-quest-weekly,
   .gicon-castle,
   .gicon-dragon,
   .gicon-medal,
@@ -1158,6 +1170,7 @@ html #authui-error:empty {
     .gicon-users,
     .gicon-battle,
     .gicon-gift,
+    .gicon-gift-open,
     .gicon-castle,
     .gicon-dragon,
     .gicon-medal,
@@ -1185,6 +1198,7 @@ html #authui-error:empty {
     .gicon-users,
     .gicon-battle,
     .gicon-gift,
+    .gicon-gift-open,
     .gicon-castle,
     .gicon-dragon,
     .gicon-medal,
