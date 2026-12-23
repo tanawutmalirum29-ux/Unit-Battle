@@ -43,8 +43,11 @@ test('Worker-only admin and Pages players share an isolated game store', async (
   const adminPath = '/api/admin/players/' + player.playerId;
   const adminBefore = await call(false, adminPath, {token:adminToken});
   assert.equal(adminBefore.money, before.money);
+  const catalog = await call(false, '/api/admin/catalog', {token:adminToken});
+  const cardName = catalog.characters.find(card => !before.deck.some(owned => owned.name === card.name)).name;
+  const equipName = catalog.equips[0].name;
   const {mailId} = await call(false, adminPath + '/mail', {method:'POST', token:adminToken,
-    body:{subject:'Boundary regression', money:37, bagKey:'memoryRare', bagQty:2}});
+    body:{subject:'Boundary regression', money:37, bagKey:'memoryRare', bagQty:2, cardName, equipName}});
   const mails = await call(true, '/api/mailbox', {token});
   assert.ok(mails.some(mail => String(mail.id) === String(mailId)));
   await call(true, '/api/mailbox/' + mailId + '/claim', {method:'POST', token, body:{}});
@@ -52,6 +55,25 @@ test('Worker-only admin and Pages players share an isolated game store', async (
   assert.equal(after.money, before.money + 37);
   assert.equal(Number(after.bag.memoryRare), Number(before.bag.memoryRare || 0) + 2);
   assert.equal((await call(false, adminPath, {token:adminToken})).money, after.money);
+  assert.ok(after.deck.some(card => card.name === cardName));
+  assert.ok(after.equip_bag.some(equip => equip.name === equipName));
+  await call(false, adminPath, {method:'PATCH', token:adminToken, body:{status:'banned', reason:'local regression'}});
+  await call(true, '/api/economy/state', {token, status:403});
+  await call(true, '/api/auth/login', {method:'POST', body:credentials, status:403});
+  await call(false, adminPath, {method:'PATCH', token:adminToken, body:{status:'active'}});
+  assert.equal((await call(true, '/api/economy/state', {token})).money, after.money);
+  await call(false, adminPath + '/admin-status', {method:'PATCH', token:adminToken, body:{isAdmin:true}});
+  assert.equal((await call(false, adminPath, {token:adminToken})).isAdmin, true);
+  const privileged = await call(true, '/api/economy/state', {token});
+  assert.ok(privileged.money > after.money);
+  assert.ok(privileged.deck.length > after.deck.length);
+  await call(false, adminPath + '/admin-status', {method:'PATCH', token:adminToken, body:{isAdmin:false}});
+  assert.equal((await call(false, adminPath, {token:adminToken})).isAdmin, false);
+  // The three earlier login attempts count toward the existing 10/15 minute limit.
+  for (let i = 0; i < 7; i++) {
+    await call(false, '/api/admin/login', {method:'POST', body:{code:'incorrect'}, status:401});
+  }
+  await call(false, '/api/admin/login', {method:'POST', body:{code}, status:429});
   await call(false, '/api/admin/logout', {method:'POST', token:adminToken, body:{}});
   await call(false, '/api/admin/players', {token:adminToken, status:401});
 });
