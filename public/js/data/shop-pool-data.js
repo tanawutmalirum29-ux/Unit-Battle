@@ -20,10 +20,7 @@ if (typeof module !== "undefined" && module.exports) {
   global.buildCard = buildCard;
 }
 
-// ⚖️ REBALANCE (this pass): ราคาเดิมคาลิเบรตกับรายได้ STAGE_REWARDS แบบเก่า (สูงสุด
-// ~995,730/ด่านที่ 500) ตอนนี้ปรับ STAGE_REWARDS ใหม่ (โตช้าลง, สูงสุด ~109,514) แล้ว
-// ราคาช็อปเดิมจึงแพงเกินจริงไปมาก ปรับลงตามสัดส่วนรายได้ใหม่/เก่าที่ด่านซึ่งแรร์นั้นๆ
-// เริ่มมีความหมาย (ดู joint_calibration ใน notes ท้าย team-builder.js)
+// Direct selection costs more than a random card of the same tier.
 const SHOP_CARD_POOL = {
   Cosmic: [
     buildCard({ name: "Cosmic Titan", price: 4500000 }),
@@ -33,20 +30,20 @@ const SHOP_CARD_POOL = {
     buildCard({ name: "เทพีแห่งการชุบชีวิต", price: 6300000 })
   ],
   Mythical: [
-    buildCard({ name: "Dragon", price: 2800000 }),
-    buildCard({ name: "Phoenix", price: 2800000 }),
-    buildCard({ name: "จอมยุทธ์เทพเจ้า", price: 3100000 }),
-    buildCard({ name: "นักฆ่าเงา", price: 2950000 }),
-    buildCard({ name: "ผู้เรียกวิญญาณเทพ", price: 2950000 })
+    buildCard({ name: "Dragon", price: 3200000 }),
+    buildCard({ name: "Phoenix", price: 3200000 }),
+    buildCard({ name: "จอมยุทธ์เทพเจ้า", price: 3450000 }),
+    buildCard({ name: "นักฆ่าเงา", price: 3350000 }),
+    buildCard({ name: "ผู้เรียกวิญญาณเทพ", price: 3350000 })
   ],
   Legendary: ["Angle", "ผู้ชำนาญพิษ", "นักดาบคู่", "หัวหน้าเผ่าไวกิ้ง", "นักลอบสังหาร", "ท่านแม่ทัพสงคราม", "นักวางระเบิด",
     "นักบวชศักสิทธิ์", "ศาสตร์อัญเชิญ", "พ่อมดเวลา", "Bandit", "นักเวทย์ขาว", "นักวางเพลิง", "นินจา",
-    "ผู้ใช้ค้อนสายรุ้ง", "แวมไพร์1000ปี", "ผู้ฝึกเวลา"].map(name => buildCard({ name, price: 400000 })),
+    "ผู้ใช้ค้อนสายรุ้ง", "แวมไพร์1000ปี", "ผู้ฝึกเวลา"].map(name => buildCard({ name, price: 375000 })),
   Epic: ["คาวบอย", "มือระเบิด", "นักวางพิษ", "อัศวินปราณ", "นักบวร", "นักธนูทอง", "แวมไพร์100ปี", "Duit",
     "จอมเวทย์ไฟ", "จอมเวทย์น้ำแข็ง", "รองเผ่าไวกิ้ง", "ช่างทำค้อนทอง", "แม่ทัพอัศวิน", "แม่มด", "แม่มดเวลา",
-    "ผู้ชำระ", "นักอัญเชิญ", "แม่ทัพธนู"].map(name => buildCard({ name, price: 28000 })),
+    "ผู้ชำระ", "นักอัญเชิญ", "แม่ทัพธนู"].map(name => buildCard({ name, price: 21000 })),
   Rare: ["หัวหน้าอัศวิน", "นักเวทย์ไฟ", "นักเวทย์น้ำแข็ง", "อัศวิน", "นักธนูเฉียบคม", "ศิษย์นักบวร", "ซามูไร",
-    "ซามูไรดาบยาว", "ไวกิ้ง", "โจรป่า"].map(name => buildCard({ name, price: 1800 })),
+    "ซามูไรดาบยาว", "ไวกิ้ง", "โจรป่า"].map(name => buildCard({ name, price: 1450 })),
 };
 
 // ============================================================

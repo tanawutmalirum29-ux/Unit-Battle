@@ -1,3 +1,5 @@
+import { sound } from './sound.js';
+import { skillIcon } from './skills.js';
 import {
   $,
   $$,
@@ -28,15 +30,20 @@ const chosen = { GACHA: 0, GACHAE: 0 };
 const gear = () => s.page === 'GACHAE';
 const pools = () => Object.entries(gear() ? EQUIP_GACHA_POOLS : GACHA_POOLS);
 const current = () => pools()[chosen[s.page]];
-const cost = (n, price) => Math.floor(n * price * { 1: 1, 3: 0.9, 10: 0.8 }[n]);
+const cost = SummonRules.cost;
 const itemImage = (c) => (gear() ? equipmentIcon(c) : portrait(c));
 const nameTag = (c) => `<div class="rarity">${esc(c.rarity)}</div><b>${esc(c.name)}</b>`;
+
+function guarantee(key) {
+  const { target, remaining } = SummonRules.progress(key, s.pity);
+  return `การันตี ${target}+ ใน ${remaining} ครั้ง`;
+}
 
 export function summon(changeBanner = false) {
   const [, pool] = current();
   const featured = pool.featuredCard;
   const sample = pool.pool.filter((c) => c.name !== featured.name).slice(0, 4);
-  const banner = `<section class="scene summon"><div class="scene-title"><span class="ribbon">${esc(featured.bannerName)}</span>
+  const banner = `<section class="scene summon"><div class="scene-title"><span class="ribbon" id="pity" aria-live="polite">${guarantee(current()[0])}</span>
     <h1>${esc(featured.name)}</h1>
     <div class="samples">${[featured, ...sample].map((c) => `<button class="${c.rarity}" data-do="rates" aria-label="อัตราออก ${esc(c.name)}">${itemImage(c)}</button>`).join('')}
       <button data-do="rates" class="text-link">อัตราออก ›</button></div>
@@ -69,13 +76,16 @@ export function summon(changeBanner = false) {
 }
 function rates() {
   const [, pool] = current();
-  const total = pool.pool.reduce((sum, item) => sum + item.rate, 0);
+  const key = current()[0];
+  const { remaining, qualifies } = SummonRules.progress(key, s.pity);
+  const rate = item => remaining > 1 || qualifies(item) ? item.rate : 0;
+  const total = pool.pool.reduce((sum, item) => sum + rate(item), 0);
   const filter = summonFilters[s.page];
   const blocked = new Set(filter.items());
   const action = gear() ? 'ทิ้งอัตโนมัติโดยไม่ได้เหรียญ' : 'ขายคืนเป็นเหรียญอัตโนมัติ';
   const rows = pool.pool.map((item) => {
     const name = esc(item.name);
-    const chance = Number(((100 * item.rate) / total).toPrecision(4));
+    const chance = Number(((100 * rate(item)) / total).toPrecision(4));
     return `<label class="rate-option ${item.rarity}">
       <span class="rate-art" aria-hidden="true">${itemImage(item)}</span>
       <span class="rate-info"><span class="rarity">${name}</span>
@@ -86,7 +96,7 @@ function rates() {
   });
   modal(
     'อัตราออกและตัวกรอง',
-    `<p id="rate-hint">แตะเพื่อขีดฆ่า เมื่อสุ่มได้จากตู้ใดก็ตาม ระบบจะ${action}</p>
+    `<p id="rate-hint">${guarantee(key)} · ได้ถึงเกณฑ์แล้วเริ่มนับใหม่ ขีดฆ่าเพื่อ${action} ยกเว้นรอบการันตี</p>
     <div class="rate-list popup-scroll" role="region" aria-label="${esc(pool.featuredCard.bannerName)}"
       aria-describedby="rate-hint" tabindex="0">${rows.join('')}</div>
     <footer class="line">
@@ -128,19 +138,21 @@ async function pull(n) {
     return isGear ? GameAPI.equipGachaRoll(key, n, filter.items()) : GameAPI.gachaRoll(key, n, filter.items());
   });
   if (!reply) return;
+  sound('pull');
+  if ($('#pity')) $('#pity').textContent = guarantee(current()[0]);
   const show = () =>
     modal(
       'ผลการอัญเชิญ',
-      `<div class="reveals">${reply.results
+      `<div class="reveals popup-scroll" role="region" aria-label="ของที่ได้รับ" tabindex="0">${reply.results
         .map(
           (c, i) => `<div class="prize ${c.rarity}" style="--i:${i}">
     ${isGear ? equipmentIcon(c) : portrait(c)}${nameTag(c)}
-    <small>${c._blacklisted ? (isGear ? 'ทิ้งแล้ว' : 'ขายแล้ว +' + fmt(c._autoSoldFor)) : isGear ? bonus(c) : c.skill}
+    <small>${c._blacklisted ? (isGear ? 'ทิ้งแล้ว' : 'ขายแล้ว +' + fmt(c._autoSoldFor)) : isGear ? bonus(c) : skillIcon(c.skill)}${c._guaranteed ? ' ★ การันตี' : ''}
     ${c._memoryGained ? ` · ความทรงจำ +${resource('memory' + c.rarity, c._memoryGained)}` : ''}</small></div>`,
         )
         .join('')}</div>
     <div class="actions">${link(isGear ? 'equip' : 'deck', isGear ? 'สวมอุปกรณ์' : 'จัดทีม', 'btn primary')}<button class="btn" data-close>ปิด</button></div>`,
-      { wide: n > 3 },
+      { wide: n > 3, layout: 'summon-results' },
     );
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return show();
   modal(

@@ -1,3 +1,5 @@
+import { billingFlow } from './billing-flow.mjs';
+import { progressFlow } from './progress-flow.mjs';
 // Run with a fresh, non-persistent SQLite Durable Object in workerd.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -6,7 +8,7 @@ import { startLocalWorker } from '../db/local-worker.mjs';
 
 test('Cloudflare Worker with built-in storage and no external PostgreSQL', async (t) => {
   const code = randomUUID();
-  const worker = await startLocalWorker({ ADMIN_CODE: code, DATABASE_URL: '' }, { test: true });
+  const worker = await startLocalWorker({ ADMIN_CODE: code, DATABASE_URL: '', PLAY_MODE:'demo', DEMO_STORE:'unit-battle-test' }, { test: true });
   t.after(() => worker.stop());
   let token;
   async function request(path, body, expected = 200) {
@@ -58,6 +60,7 @@ test('Cloudflare Worker with built-in storage and no external PostgreSQL', async
     await request('daily/weekly/status');
     await request('daily/monthly/status');
   });
+  await progressFlow(t, request, cardIds);
   await t.test('Battle turns persist and commit the displayed reward', async () => {
     const before = await state();
     const start = await request('battle/start', { mode: 'normal', stage: 1, cardIds });
@@ -67,7 +70,7 @@ test('Cloudflare Worker with built-in storage and no external PostgreSQL', async
       if (round.finished) break;
     }
     assert.ok(round.finished);
-    assert.equal((await state()).money, before.money + (round.win ? 25 : 0));
+    assert.equal((await state()).money, before.money + (round.win ? (round.rewards.isFirstClear ? 60 : 24) : 0));
     await request('progress/normal/' + player.playerId);
     await request('progress/inf/' + player.playerId);
     await request('leaderboard/normal');
@@ -88,4 +91,5 @@ test('Cloudflare Worker with built-in storage and no external PostgreSQL', async
     await request('pvp/opponents');
     await request('pvp/leaderboard');
   });
+  await billingFlow(t, request, value => { token = value; });
 });

@@ -29,7 +29,7 @@ const { STAGES, BOSSES } = require('../battle/stage-data');
 const { generateInfStage, MAX_INF_STAGE: INF_MAX_FROM_DATA } = require('../battle/inf-data');
 const { buildPlayerUnit, buildEnemyUnit, buildBossUnit, buildGuildBossUnit } = require('../battle/team-builder');
 const {
-  STAGE_DROPS, STAGE_REWARDS,
+  STAGE_DROPS, normalReward,
   MAX_INF_STAGE, infStageReward, infShardDrop,
   BOSS_REWARD_TIERS, rollRange,
 } = require('../game-data/economy-data');
@@ -78,6 +78,41 @@ function snapshot(state) {
     playerTeam: state.playerTeam.map(sanitizeUnit),
     enemyTeam: state.enemyTeam.map(sanitizeUnit),
   };
+}
+
+// Resume is read-only. No private engine data, spent actions or live wallet in the receipt.
+router.get('/resume', requireAuth, asyncHandler(async (req, res) => {
+  const { battleId } = req.query;
+  if (battleId && (typeof battleId !== 'string' || !/^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i.test(battleId))) return res.status(400).json({ error: 'invalid id' });
+  const { rows } = await pool.query(
+    `SELECT * FROM battle_sessions WHERE player_id = $1 AND updated_at >= now() - interval '24 hours'
+       ${battleId ? 'AND id = $2' : ''} ORDER BY created_at DESC LIMIT 1`,
+    battleId ? [req.playerId, battleId] : [req.playerId]
+  );
+  const session = rows[0];
+  res.set('Cache-Control', 'no-store');
+  if (!session || session.status === 'forfeited' || (!battleId && session.status !== 'active')) {
+    return res.json({ battle: null });
+  }
+  const { state } = session;
+  res.json({ battle: {
+    battleId: session.id, runId: session.run_id, round: session.round,
+    mode: session.mode, ref: session.ref_key,
+    cardIds: state.cardIds || state.playerTeam.map(u => u.sourceCardId).filter(Boolean),
+    finished: session.status !== 'active', win: session.status === 'won',
+    timeout: state.timeout, receipt: state.receipt,
+    bossDamageDealt: state.bossDamageDealt, damageStats: state.damageStats,
+    ...snapshot(state),
+  } });
+}));
+
+function recordRewards(state, rewards) {
+  if (!rewards) return;
+  const receipt = state.receipt ||= { moneyGain: 0, drops: {}, damage: 0 };
+  receipt.moneyGain += rewards.moneyGain || 0;
+  receipt.drops = mergeBag(receipt.drops, rewards.drops);
+  receipt.damage += rewards.damage || 0;
+  if (rewards.leveledUp) Object.assign(receipt, { leveledUp: true, guildLevel: rewards.guildLevel });
 }
 
 // ---------------------------------------------------------------------------
@@ -136,7 +171,7 @@ router.post('/start', requireAuth, asyncHandler(async (req, res) => {
       // หนึ่ง run ต่อบอสหนึ่งตัว (สะสมดาเมจ/tier ตลอด run เหมือนระบบเดิม) — reuse runId เดิมถ้ายังไม่จบ
       let runRow;
       if (req.body?.runId) {
-        const r = await client.query(`SELECT * FROM runs WHERE id = $1 AND player_id = $2 AND status = 'active' FOR UPDATE`, [req.body.runId, req.playerId]);
+        const r = await client.query(`SELECT * FROM runs WHERE id = $1 AND player_id = $2 AND mode = 'boss' AND boss_id = $3 AND status = 'active' FOR UPDATE`, [req.body.runId, req.playerId, bossKey]);
         runRow = r.rows[0];
       }
       if (!runRow) {
@@ -169,7 +204,7 @@ router.post('/start', requireAuth, asyncHandler(async (req, res) => {
     } else {
       // inf
       const stage = Number(req.body?.stage) || 1;
-      if (stage < 1 || stage > MAX_INF_STAGE) {
+      if (!Number.isInteger(stage) || stage < 1 || stage > MAX_INF_STAGE) {
         await client.query('ROLLBACK');
         return res.status(400).json({ error: 'invalid inf stage' });
       }
@@ -181,7 +216,7 @@ router.post('/start', requireAuth, asyncHandler(async (req, res) => {
 
       let runRow;
       if (req.body?.runId) {
-        const r = await client.query(`SELECT * FROM runs WHERE id = $1 AND player_id = $2 AND status = 'active' FOR UPDATE`, [req.body.runId, req.playerId]);
+        const r = await client.query(`SELECT * FROM runs WHERE id = $1 AND player_id = $2 AND mode = 'inf' AND status = 'active' FOR UPDATE`, [req.body.runId, req.playerId]);
         runRow = r.rows[0];
         // ต่อ run เดิมได้เฉพาะด่านถัดไปจากที่ทำได้แล้วเท่านั้น (กัน skip ด่าน)
         if (runRow && stage !== runRow.max_stage + 1) {
@@ -215,7 +250,7 @@ router.post('/start', requireAuth, asyncHandler(async (req, res) => {
     }
 
     const state = {
-      playerTeam, enemyTeam, mode, bossDamageDealt: 0, damageStats: {},
+      playerTeam, enemyTeam, mode, cardIds, bossDamageDealt: 0, damageStats: {},
       ...(mode === 'guildboss' ? { guildId: refKey, guildAttackRowId, guildHpApplied: 0 } : {}),
     };
     const session = await client.query(
@@ -255,6 +290,10 @@ router.post('/:battleId/turn', requireAuth, asyncHandler(async (req, res) => {
     if (!session) {
       await client.query('ROLLBACK');
       return res.status(404).json({ error: 'battle not found' });
+    }
+    if (req.body?.expectedRound !== undefined && req.body.expectedRound !== session.round) {
+      await client.query('ROLLBACK');
+      return res.status(409).json({ error: 'round changed', round: session.round });
     }
     if (session.status !== 'active') {
       await client.query('ROLLBACK');
@@ -316,7 +355,8 @@ router.post('/:battleId/turn', requireAuth, asyncHandler(async (req, res) => {
     const result = await engine.runRound(state, ctx);
     const newRound = session.round + 1;
 
-    let finished = result.finished === true;
+    state.timeout = !result.finished && newRound >= 60;
+    let finished = result.finished === true || state.timeout;
     let win = result.win === true;
     let rewards = null;
 
@@ -341,6 +381,10 @@ router.post('/:battleId/turn', requireAuth, asyncHandler(async (req, res) => {
       }
     }
 
+    if (rewards?.defeated) {
+      finished = true;
+      win = true;
+    }
     if (finished) {
       if (win && state.mode !== 'boss' && state.mode !== 'guildboss') {
         rewards = await grantWinRewards(client, req.playerId, session, state);
@@ -358,6 +402,7 @@ router.post('/:battleId/turn', requireAuth, asyncHandler(async (req, res) => {
       if (win) await bumpMissionProgress(client, req.playerId, 'win_battle', 1);
     }
 
+    recordRewards(state, rewards);
     await client.query(
       `UPDATE battle_sessions SET round = $2, state = $3, status = $4, updated_at = now() WHERE id = $1`,
       [battleId, newRound, JSON.stringify(state), finished ? (win ? 'won' : 'lost') : 'active']
@@ -365,7 +410,7 @@ router.post('/:battleId/turn', requireAuth, asyncHandler(async (req, res) => {
 
     await client.query('COMMIT');
     res.json({
-      battleId, round: newRound, finished, win,
+      battleId, round: newRound, finished, win, timeout: state.timeout,
       log: logEntries, events: hitEvents, actions, rewards, bossDamageDealt: state.bossDamageDealt || 0,
       damageStats: state.damageStats, ...snapshot(state),
     });
@@ -401,24 +446,12 @@ async function grantWinRewards(client, playerId, session, state) {
 
   if (session.mode === 'normal') {
     const stage = Number(session.ref_key);
-
-    // ⚖️ BALANCE FIX: ก่อนหน้านี้ทุกครั้งที่ชนะด่าน NORMAL (ไม่ว่าจะเคยผ่านมาก่อนแล้ว
-    // กี่รอบก็ตาม) จะได้ STAGE_REWARDS[stage] เต็มจำนวนเสมอ — ต่างจากโหมด INF ที่กัน
-    // การเคลมซ้ำด่านเดิมไว้แล้ว (ผ่าน reward_claims + ON CONFLICT DO NOTHING ด้านล่าง)
-    // ผลคือผู้เล่นปลายเกมสามารถวนฟาร์มด่านสูงสุดที่ตัวเองผ่านได้ (เช่นด่าน 500 = 995,730
-    // เงิน/ครั้ง) ซ้ำไม่จำกัดจำนวนครั้ง ทำให้เงินไหลไม่จำกัดและกาชา/ร้านค้า/อัปเกรดทุกราคา
-    // กลายเป็นเรื่องเล็กน้อยในเวลาไม่นาน (ตามที่กังวลว่า "มีเงินเยอะยังไงก็นั่งสุ่มได้ทั้งวัน")
-    // แก้โดยเช็คว่าด่านนี้เคยผ่านมาก่อนหรือยัง (ก่อนจะ upsert ค่าทับ): ถ้าเป็นด่านใหม่ (ทำสถิติ
-    // เพิ่ม) ได้เงินเต็ม ถ้าเป็นการฟาร์มซ้ำด่านที่เคยผ่านแล้ว ได้เงินแค่ 30% — ของดรอป
-    // (shardGray/shardBlue ฯลฯ ที่ใช้อัปเกรดจริง) ยังได้เต็มเหมือนเดิมทุกประการ เพื่อให้ยัง
-    // "ฟาร์มบ่อยแล้วเก่งขึ้น" ได้จริง แค่ไม่ใช่เครื่องพิมพ์เงินไม่จำกัดอีกต่อไป
     const priorProgress = await client.query(
       `SELECT max_stage FROM normal_progress WHERE player_id = $1`,
       [playerId]
     );
     const priorMaxStage = priorProgress.rows[0]?.max_stage ?? 0;
     const isFirstClear = stage > priorMaxStage;
-    const REPEAT_CLEAR_MONEY_RATE = 0.3;
 
     await client.query(
       `INSERT INTO normal_progress (player_id, max_stage) VALUES ($1, $2)
@@ -433,8 +466,7 @@ async function grantWinRewards(client, playerId, session, state) {
       );
       await writeLeaderboardEntry(client, playerId, runRes.rows[0]);
     }
-    const fullMoney = STAGE_REWARDS[stage] || 0;
-    const moneyGain = isFirstClear ? fullMoney : Math.round(fullMoney * REPEAT_CLEAR_MONEY_RATE);
+    const moneyGain = normalReward(stage, isFirstClear);
     const drops = STAGE_DROPS[stage] || {};
     const newMoney = Number(econ.money) + moneyGain;
     const newBag = mergeBag(econ.bag, drops);

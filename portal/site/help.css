@@ -1,0 +1,16 @@
+@font-face{font-family:Kanit;src:url(/fonts/kanit-thai-400-normal.woff2)}
+*{box-sizing:border-box}
+body{margin:0;color:#dbe7ff;background:linear-gradient(180deg,#25375e,#0c1124 30rem) fixed;font:17px/1.7 Kanit,sans-serif}
+main{margin:auto;width:min(94%,660px);padding:24px 8px 56px}
+header,nav{display:flex;align-items:center;flex-wrap:wrap;gap:20px}
+header img{width:150px}
+header a{margin-left:auto}
+section{background:#121e39;border:1px solid #405781;border-radius:16px;padding:16px 22px;margin:18px 0}
+h1{font-size:28px;color:white;margin:0 0 15px}
+h2{color:#ffda7c;font-size:19px;margin:16px 0 0}
+p{margin:5px 0 14px;overflow-wrap:anywhere}
+a{color:#99ceff}
+button{font:inherit;cursor:pointer;border:1px solid #fdd48c;border-radius:9px;color:#241606;background:#ffcc5c;padding:9px 20px;margin:12px 0}
+label{display:block}
+button:disabled{opacity:.5}
+[hidden]{display:none}

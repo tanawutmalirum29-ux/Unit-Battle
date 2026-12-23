@@ -15,9 +15,9 @@
 const STAGES = {
   // ============ บิ๊กสเตจ 1 — ปกติ (ด่าน 1-100) ============
   1: [ // ทุ่งสไลม์นิรันดร์
-    { name:"สไลม์หินยักษ์", class:"Tank", hp:200, atk:22, def:20, skill:"Defense Buff L1" },
+    { name:"สไลม์หินยักษ์", class:"Tank", hp:162, atk:21, def:16, skill:"Defense Buff L1" },
     { name:"สไลม์เพลิงกริช", class:"Warrior", hp:150, atk:40, def:15, skill:"Double Strike L1" },
-    { name:"สไลม์พิษเขี้ยว", class:"Mage", hp:110, atk:60, def:10, skill:"AOE Attack L1" },
+    { name:"สไลม์พิษเขี้ยว", class:"Mage", hp:105, atk:49, def:10, skill:"AOE Attack L1" },
     { name:"สไลม์น้ำอมฤต", class:"Healer", hp:120, atk:28, def:12, skill:"Heal L1" }
   ],
   2: [ // ทุ่งสไลม์นิรันดร์
@@ -35,12 +35,12 @@ const STAGES = {
   4: [ // ทุ่งสไลม์นิรันดร์
     { name:"ปีศาจเมือกอสูร", class:"Tank", hp:205, atk:22, def:20, skill:"Defense Buff L1" },
     { name:"ปีศาจเมือกเหล็ก", class:"Berserk", hp:164, atk:45, def:14, skill:"Berserk Mode L1" },
-    { name:"ปีศาจเมือกสะกด", class:"Rogue", hp:119, atk:66, def:11, skill:"Bomb L1" },
+    { name:"ปีศาจเมือกสะกด", class:"Rogue", hp:119, atk:55, def:11, skill:"Bomb L1" },
     { name:"ปีศาจเมือกฟื้นคืน", class:"Healer", hp:123, atk:29, def:13, skill:"Heal L1" }
   ],
   5: [ // ทุ่งสไลม์นิรันดร์
-    { name:"ราชันสไลม์มหึมา", hp:391, atk:70, def:31, skill:"AOE Attack L2" },
-    { name:"อัศวินสไลม์ผลึก", hp:177, atk:47, def:17, skill:"Double Strike L2" },
+    { name:"ราชันสไลม์มหึมา", hp:355, atk:64, def:27, skill:"AOE Attack L2" },
+    { name:"อัศวินสไลม์ผลึก", hp:168, atk:43, def:17, skill:"Double Strike L2" },
     { name:"นักบวชสไลม์เมือก", hp:143, atk:33, def:14, skill:"Cleanse L2" }
   ],
   6: [ // ป่าก็อบลิน
@@ -68,7 +68,7 @@ const STAGES = {
     { name:"ยักษ์ป่านักบวชไม้", class:"Healer", hp:127, atk:30, def:13, skill:"Heal L1" }
   ],
   10: [ // ป่าก็อบลิน
-    { name:"จอมทัพก็อบลินเขี้ยวเหล็ก", hp:406, atk:73, def:32, skill:"Berserk Mode L2" },
+    { name:"จอมทัพก็อบลินเขี้ยวเหล็ก", hp:386, atk:68, def:29, skill:"Berserk Mode L2" },
     { name:"แม่ทัพก็อบลินขวานคู่", hp:184, atk:49, def:19, skill:"Double Strike L2" },
     { name:"หมองูก็อบลินมนตร์ดำ", hp:147, atk:34, def:14, skill:"Cleanse L2" }
   ],

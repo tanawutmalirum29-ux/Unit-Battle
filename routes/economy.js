@@ -28,6 +28,7 @@ const { bumpMissionProgress } = require('../db/dailyMissions');
 // กันเหนียว ถ้า delta เป็น undefined จะพังทันที — เวอร์ชันรวมศูนย์แก้ไว้แล้ว)
 const { mergeBag, getOrCreateEconomy } = require('../db/economyHelpers');
 
+const SummonRules = require('../public/js/shared/summon-rules');
 const router = express.Router();
 
 // ---------------------------------------------------------------------------
@@ -38,8 +39,51 @@ router.get('/state', requireAuth, asyncHandler(async (req, res) => {
   // sweep any borrowed helper cards that have passed their 12h loan (see
   // routes/helpers.js) so the deck the client renders is never stale.
   await cleanupExpiredHelperLoans(pool, req.playerId);
-  const { rows } = await pool.query(`SELECT money, bag, deck, equip_bag, equip_blacklist, gacha_blacklist FROM player_economy WHERE player_id = $1`, [req.playerId]);
+  const { rows } = await pool.query(`SELECT money, bag, deck, equip_bag, equip_blacklist, gacha_blacklist, pity, team_setup FROM player_economy WHERE player_id = $1`, [req.playerId]);
   res.json({ ...rows[0], money: Number(rows[0].money) });
+}));
+
+// Versioned as a single layout so a stale device cannot overwrite another edit.
+const teamModes = ['normal', 'inf', 'boss', 'guildboss'];
+router.post('/teams', requireAuth, asyncHandler(async (req, res) => {
+  const { version, teams, slots } = req.body || {};
+  if (!Number.isSafeInteger(version) || version < 0 || !Array.isArray(teams) || teams.length !== 5 ||
+      teams.some(t => typeof t?.name !== 'string' || !t.name.trim() || t.name.length > 12 ||
+        !Array.isArray(t.indexes) || t.indexes.length > 4 || new Set(t.indexes).size !== t.indexes.length ||
+        t.indexes.some(id => typeof id !== 'string')) ||
+      teamModes.some(m => !Number.isInteger(slots?.[m]) || slots[m] < 0 || slots[m] >= 5)) {
+    return res.status(400).json({ error: 'invalid team layout' });
+  }
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const econ = await getOrCreateEconomy(client, req.playerId);
+    if ((econ.team_setup?.version || 0) !== version) {
+      await client.query('ROLLBACK');
+      return res.status(409).json({ error: 'stale layout', team_setup: econ.team_setup });
+    }
+    const owned = new Set(econ.deck.map(c => c.id));
+    if (teams.some(t => t.indexes.some(id => !owned.has(id)))) {
+      await client.query('ROLLBACK');
+      return res.status(400).json({ error: 'unknown card' });
+    }
+    const setup = {
+      version: version + 1,
+      teams: teams.map(t => ({ name: t.name.trim(), indexes: t.indexes })),
+      slots: Object.fromEntries(teamModes.map(m => [m, slots[m]])),
+    };
+    await client.query(
+      'UPDATE player_economy SET team_setup = $2, updated_at = now() WHERE player_id = $1',
+      [req.playerId, JSON.stringify(setup)]
+    );
+    await client.query('COMMIT');
+    res.json({ ok: true, team_setup: setup });
+  } catch (err) {
+    await client.query('ROLLBACK');
+    throw err;
+  } finally {
+    client.release();
+  }
 }));
 
 // One statement per changed list, including the player's first save.
@@ -341,12 +385,9 @@ router.post('/gacha/roll', requireAuth, asyncHandler(async (req, res) => {
   const times = [1, 3, 10].includes(Number(req.body?.times)) ? Number(req.body.times) : 1;
   const clientBlacklist = Array.isArray(req.body?.blacklist) ? req.body.blacklist.filter(n => typeof n === 'string') : [];
   const gacha = GACHA_POOLS[poolId];
-  if (!gacha) return res.status(400).json({ error: 'unknown gacha pool' });
+  if (typeof poolId !== "string" || !Object.hasOwn(GACHA_POOLS, poolId)) return res.status(400).json({ error: 'unknown gacha pool' });
 
-  // Discount schedule ported from the old client-side gachaPull() in GACHA.html
-  let totalCost = gacha.cost * times;
-  if (times === 3) totalCost = Math.floor(totalCost * 0.9);
-  if (times === 10) totalCost = Math.floor(totalCost * 0.8);
+  const totalCost = SummonRules.cost(times, gacha.cost);
 
   const client = await pool.connect();
   try {
@@ -361,6 +402,7 @@ router.post('/gacha/roll', requireAuth, asyncHandler(async (req, res) => {
     // เพิ่งส่งมาด้วย กันเคสเพิ่งติ๊กแล้วยัง sync กลับไม่ทัน
     const serverBlacklist = Array.isArray(econ.gacha_blacklist) ? econ.gacha_blacklist : [];
     const blacklistSet = new Set([...serverBlacklist, ...clientBlacklist]);
+    const pity = { ...econ.pity };
 
     // ชื่อตัวละครที่มีอยู่แล้ว (ก่อนหน้าเซสชันนี้ + ที่เพิ่งสุ่มได้ในล็อตนี้) ใช้เช็คว่าใบที่สุ่มได้ "ซ้ำ" หรือเปล่า
     const ownedNames = new Set(econ.deck.map(c => c.name));
@@ -371,13 +413,12 @@ router.post('/gacha/roll', requireAuth, asyncHandler(async (req, res) => {
     let bagDelta = {};
 
     for (let i = 0; i < times; i++) {
-      const c = rollGachaOnce(poolId);
-      if (!c) continue;
+      const { item: c, guaranteed } = SummonRules.draw(poolId, pity, rollGachaOnce);
       const card = { ...c, id: uuid(), level: 1, stars: 1 };
       const memoryKey = SHOP_MEMORY_KEY_BY_RARITY[card.rarity]; // undefined for Common
       const isDuplicate = ownedNames.has(card.name);
 
-      if (blacklistSet.has(card.name)) {
+      if (!guaranteed && blacklistSet.has(card.name)) {
         // แบล็คลิสต์ → ไม่เข้าเด็ค, ขายอัตโนมัติเป็นเงินตามราคาขายจริง + คืนชิ้นส่วนความทรงจำ 1 ชิ้นตาม rarity
         const price = calcSellPrice(card);
         bonusMoney += price;
@@ -388,7 +429,7 @@ router.post('/gacha/roll', requireAuth, asyncHandler(async (req, res) => {
         // ตัวซ้ำที่ไม่ติดแบล็คลิสต์ → เก็บเข้าเด็คตามปกติ แต่แถมชิ้นส่วนความทรงจำ 1 ชิ้น
         const memoryGained = (isDuplicate && memoryKey) ? 1 : 0;
         if (memoryGained) bagDelta[memoryKey] = (bagDelta[memoryKey] || 0) + memoryGained;
-        results.push({ ...card, _memoryGained: memoryGained });
+        results.push({ ...card, _guaranteed: guaranteed, _memoryGained: memoryGained });
       }
       ownedNames.add(card.name);
     }
@@ -398,13 +439,13 @@ router.post('/gacha/roll', requireAuth, asyncHandler(async (req, res) => {
     const newBag = mergeBag(econ.bag, bagDelta);
 
     await client.query(
-      `UPDATE player_economy SET money = $2, deck = $3, bag = $4, updated_at = now() WHERE player_id = $1`,
-      [req.playerId, newMoney, JSON.stringify(newDeck), JSON.stringify(newBag)]
+      `UPDATE player_economy SET money = $2, deck = $3, bag = $4, pity = $5, updated_at = now() WHERE player_id = $1`,
+      [req.playerId, newMoney, JSON.stringify(newDeck), JSON.stringify(newBag), JSON.stringify(pity)]
     );
     await bumpMissionProgress(client, req.playerId, 'gacha_roll', 1);
 
     await client.query('COMMIT');
-    res.json({ ok: true, results, money: newMoney, deck: newDeck, bag: newBag });
+    res.json({ ok: true, results, pity, money: newMoney, deck: newDeck, bag: newBag });
   } catch (err) {
     await client.query('ROLLBACK');
     throw err;
@@ -886,7 +927,7 @@ router.post('/equip-gacha/roll', requireAuth, asyncHandler(async (req, res) => {
   const poolId = req.body?.poolId;
   const times = [1, 3, 10].includes(Number(req.body?.times)) ? Number(req.body.times) : 1;
   const clientBlacklist = Array.isArray(req.body?.blacklist) ? req.body.blacklist.filter(n => typeof n === 'string') : [];
-  if (!EQUIP_GACHA_POOLS[poolId]) return res.status(400).json({ error: 'unknown equip gacha pool' });
+  if (typeof poolId !== "string" || !Object.hasOwn(EQUIP_GACHA_POOLS, poolId)) return res.status(400).json({ error: 'unknown equip gacha pool' });
 
   const totalCost = equipGachaCost(poolId, times);
 
@@ -905,15 +946,16 @@ router.post('/equip-gacha/roll', requireAuth, asyncHandler(async (req, res) => {
     // เครื่องอื่น หรือหลังล้าง localStorage) หลุดเข้ากระเป๋าได้
     const serverBlacklist = Array.isArray(econ.equip_blacklist) ? econ.equip_blacklist : [];
     const blacklistSet = new Set([...serverBlacklist, ...clientBlacklist]);
+    const pity = { ...econ.pity };
     const results = [];
     const kept = [];
     for (let i = 0; i < times; i++) {
-      const rolled = rollEquipGachaOnce(poolId);
+      const { item: rolled, guaranteed } = SummonRules.draw(poolId, pity, rollEquipGachaOnce);
       const item = { ...rolled, id: 'equip-' + uuid() };
-      if (blacklistSet.has(item.name)) {
+      if (!guaranteed && blacklistSet.has(item.name)) {
         results.push({ ...item, _blacklisted: true });
       } else {
-        results.push(item);
+        results.push({ ...item, _guaranteed: guaranteed });
         kept.push(item);
       }
     }
@@ -922,12 +964,12 @@ router.post('/equip-gacha/roll', requireAuth, asyncHandler(async (req, res) => {
     const newEquipBag = [...econ.equip_bag, ...kept];
 
     await client.query(
-      `UPDATE player_economy SET money = $2, equip_bag = $3, updated_at = now() WHERE player_id = $1`,
-      [req.playerId, newMoney, JSON.stringify(newEquipBag)]
+      `UPDATE player_economy SET money = $2, equip_bag = $3, pity = $4, updated_at = now() WHERE player_id = $1`,
+      [req.playerId, newMoney, JSON.stringify(newEquipBag), JSON.stringify(pity)]
     );
 
     await client.query('COMMIT');
-    res.json({ ok: true, results, money: newMoney, equipBag: newEquipBag });
+    res.json({ ok: true, results, pity, money: newMoney, equipBag: newEquipBag });
   } catch (err) {
     await client.query('ROLLBACK');
     throw err;

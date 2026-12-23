@@ -2,7 +2,7 @@ import { createServer } from 'node:http';
 import { handleAsNodeRequest } from 'cloudflare:node';
 import { DurableObject } from 'cloudflare:workers';
 import schema from './db/worker.sql';
-import { sqlitePool } from './db/worker-sqlite.mjs';
+import { sqlitePool, upgradeStore } from './db/worker-sqlite.mjs';
 import api from './api.js';
 import database from './db/pool.js';
 import pages from './page-routes.js';
@@ -23,6 +23,7 @@ export class GameStore extends DurableObject {
         storage.kv.put('schemaVersion', 1);
       });
     }
+    upgradeStore(storage);
   }
 
   async fetch(request) {

@@ -1,3 +1,4 @@
+import { skillIcon } from './skills.js';
 import {
   state as s,
   esc,
@@ -15,15 +16,19 @@ import {
   modal,
 } from './shared.js';
 
-export const sellPrice = (c) =>
-  ({ Common: 45, Rare: 440, Epic: 2600, Legendary: 8000, Mythical: 17000, Cosmic: 63000 })[c.rarity] *
-  (c.stars || 1);
+export const sellPrice = c => SummonRules.sellPrices[c.rarity] * (c.stars || 1);
 export const canConsume = (c) => !c.borrowed && !c.locked && !c.equips?.length;
+function gearPreview(unit, item) {
+  const equips = [...(unit.equips || []).filter(e => e.type !== item.type), item];
+  const value = getRenderStats({ ...unit, equips })[item.stat];
+  return ' · หลังสวม ' + esc(item.stat.toUpperCase()) + ' ' + fmt(value);
+}
 export const gearRow = (
   item,
   cmd,
   label,
-) => `<div class="gear-row ${item.rarity}">${equipmentIcon(item)}<div><b class="rarity">${esc(item.name)}</b><small>${bonus(item)} · ${item.rarity}</small></div>
+  unit,
+) => `<div class="gear-row ${item.rarity}">${equipmentIcon(item)}<div><b class="rarity">${esc(item.name)}</b><small>${bonus(item)} · ${item.rarity}${unit ? gearPreview(unit, item) : ''}</small></div>
   <button class="btn" data-do="${cmd}" data-id="${item.id}">${label}</button></div>`;
 export function checklist(cards) {
   const inTeam = new Set(s.teamSets.flatMap((d) => d.indexes));
@@ -41,7 +46,7 @@ function upgrade(c) {
   if (c.stars >= 5 && c.stars < 8 && c.level >= MAX_LEVEL) {
     const need = (c.stars - 4) * DUPLICATE_COST_BY_RARITY[c.rarity];
     const copies = s.deck.filter((a) => a.id !== c.id && a.name === c.name && canConsume(a));
-    return `<p>เลือกการ์ดซ้ำ ${need} ใบเพื่อเพิ่มดาว การ์ดที่เลือกจะหายไป</p><div class="checks">${checklist(copies)}</div>
+    return `<p>เลือกการ์ดซ้ำ ${need} ใบเพื่อเพิ่มดาว การ์ดที่เลือกจะหายไป ดาวที่ 6–8 เพิ่มค่าสถานะพื้นฐานดาวละ 8%</p><div class="checks">${checklist(copies)}</div>
      <button data-do="merge" class="btn gold" data-id="${need}">เพิ่มดาว</button>`;
   }
   const cost = calcUpgradeCost(c);
@@ -79,7 +84,7 @@ function skills(c) {
   const cost = n * SHARD_COST_PER_LEVEL;
   const key = SHARD_KEY_BY_RARITY[c.rarity];
   const count = s.bag[key] || 0;
-  return `<h3>${esc(c.skill.replace(/ L\d+$/, ''))}</h3>
+  return `<div class="skill-pair">${skillIcon(c.skill)} → ${skillIcon(c.skill.replace(/ L\d+$/, ' L' + (n + 1)))}</div>
     <div class="skill-progress">${Array.from(
       { length: MAX_SKILL_LEVEL },
       (_, i) => `<span class="${i < n ? 'earned' : i === n ? 'next' : ''}">L${i + 1}</span>`,
@@ -94,10 +99,11 @@ function skills(c) {
 function equipment(c) {
   const equipped = c.equips || [];
   return `<h3>${icon('gear')} สวมอยู่ <small>${equipped.length} / 3</small></h3>
+    <small>โบนัสค่าคงที่ส่วนที่เกิน 35% ของค่าพื้นฐาน คิดเพิ่ม 12% ของส่วนเกิน</small>
     ${equipped.map((item) => gearRow(item, 'unequip', 'ถอด')).join('') || '<p class="empty-gear">ยังไม่ได้สวมอุปกรณ์</p>'}
     <h3>${icon('bag')} ในกระเป๋า <small>${s.equip_bag.length}</small></h3>
     ${
-      s.equip_bag.map((item) => gearRow(item, 'wear', 'สวม')).join('') ||
+      s.equip_bag.map((item) => gearRow(item, 'wear', 'สวม', c)).join('') ||
       `<div class="empty-gear">ไม่มีอุปกรณ์ในกระเป๋า ${link('GACHAE', 'อัญเชิญอุปกรณ์')}</div>`
     }`;
 }

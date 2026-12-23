@@ -64,6 +64,8 @@ function addStatusEffect(target, newEff, ctx) {
     existing.justApplied = true;
     if (newEff.value !== undefined) existing.value = newEff.value;
     if (newEff.damage !== undefined) existing.damage = newEff.damage;
+    if (newEff.chance !== undefined) existing.chance = newEff.chance;
+    if (newEff.sourceId) existing.sourceId = newEff.sourceId;
     if (newEff.power !== undefined) existing.power = newEff.power;
   } else {
     newEff.justApplied = true;
@@ -72,28 +74,30 @@ function addStatusEffect(target, newEff, ctx) {
   ctx.effect?.(DEBUFF_TYPES.includes(newEff.type) ? 'debuff' : 'buff', ctx.actor, target, 0, newEff.type);
 }
 
+const ON_ACTION = new Set(['Stun', 'Poison', 'Burn', 'Silence', 'SkillBlockChance']);
+
 function applyStatusEffects(actor, ctx) {
   if (!actor.statusEffects) return;
   actor.silenced = false;
   actor.skipTurn = false;
 
   for (const eff of actor.statusEffects) {
+    if (ON_ACTION.has(eff.type)) eff.justApplied = false;
     switch (eff.type) {
       case 'Poison':
-        if (actor.hp > 0) {
-          actor.hp -= eff.damage;
-          ctx.effect?.('poison', null, actor, eff.damage);
-          ctx.log(`☠️ ${actor.name} โดนพิษ -${eff.damage} HP`, actor.isEnemy ? 'enemy' : 'player');
-          eff.damage = Math.max(1, Math.floor(eff.damage * 0.7));
-        }
+      case 'Burn': {
+        if (actor.hp <= 0) break;
+        const loss = Math.min(actor.hp, eff.damage);
+        actor.hp -= loss;
+        if (actor.instanceId === 'BOSS') ctx.addBossDamage?.(loss);
+        const source = (actor.isEnemy ? ctx.playerTeam : ctx.enemyTeam)?.find(u => u.instanceId === eff.sourceId);
+        if (source) ctx.trackDamage?.(source, actor, loss);
+        ctx.effect?.(eff.type.toLowerCase(), null, actor, loss);
+        const poison = eff.type === 'Poison';
+        ctx.log(`${actor.name} ${poison ? 'โดนพิษ' : 'ถูกเผาไหม้'} -${loss} HP`, actor.isEnemy ? 'enemy' : 'player');
+        if (poison) eff.damage = Math.max(1, Math.floor(eff.damage * 0.7));
         break;
-      case 'Burn':
-        if (actor.hp > 0) {
-          actor.hp -= eff.damage;
-          ctx.effect?.('burn', null, actor, eff.damage);
-          ctx.log(`🔥 ${actor.name} ถูกเผาไหม้ -${eff.damage} HP`, actor.isEnemy ? 'enemy' : 'player');
-        }
-        break;
+      }
       case 'Silence':
         ctx.log(`🔇 ${actor.name} ถูกปิดปาก ใช้สกิลไม่ได้`, actor.isEnemy ? 'enemy' : 'player');
         ctx.effect?.('trigger', null, actor, 0, eff.type);
@@ -125,15 +129,10 @@ function endRoundAll(allActors, ctx) {
     if (actor.statusEffects) {
       const expired = [];
       actor.statusEffects.forEach(eff => {
-        // 🔧 FIX (พบระหว่างพอร์ต, ยืนยันด้วย smoke-test.js): แค่เคลียร์ justApplied อย่างเดียว
-        // (ตามที่แก้ไว้รอบก่อน) ยังไม่พอ — TimeStop ใส่มาพร้อม turns:1 ซึ่งจะถูกลดเหลือ 0 และ
-        // ถูกลบทิ้งทันทีที่ endRoundAll ของ "รอบเดียวกับที่ร่าย" ก่อนจะถึงรอบถัดไปที่มันควรจะบล็อกจริง
-        // ผลคือ Time Stop ยังไม่บล็อกเทิร์นใครเลยแม้จะแก้ justApplied แล้ว ต้องเลื่อนการนับ turns
-        // ออกไปอีก 1 รอบเฉพาะ TimeStop (ไม่แตะสถานะอื่นเพื่อไม่ให้ระยะเวลาบัพ/ดีบัฟอื่นเปลี่ยนไป)
-        if (eff.type === 'TimeStop' && eff.justApplied) {
+        // Debuffs applied after a target acted must survive to its next action.
+        if (eff.justApplied && (eff.type === 'TimeStop' || ON_ACTION.has(eff.type))) {
           eff.justApplied = false;
         } else {
-          eff.justApplied = false;
           eff.turns--;
         }
         if (eff.turns <= 0) expired.push(eff.type);
@@ -277,7 +276,7 @@ async function normalAttack(user, enemies, ctx) {
 
   const atkFinal = getFinalAtk(user);
   const defFinal = getFinalDef(target);
-  const rawDmg = Math.max(1, Math.floor(atkFinal - defFinal));
+  const rawDmg = Math.max(1, Math.floor(atkFinal - defFinal), Math.floor(atkFinal * 0.12));
 
   if (user.berserk || user.class === 'BigBoss' || user.class === 'GigaBoss' || user.class === 'Berserker') {
     if (!user.isBerserked && user.hp <= user.maxHp * 0.4) {
@@ -308,7 +307,7 @@ async function normalAttack(user, enemies, ctx) {
   ctx.log(`👊 ${user.name} โจมตี → ${target.name} -${rawDmg} HP`, user.isEnemy ? 'enemy' : 'player');
   await applyDamage(user, target, rawDmg, ctx);
 
-  if (user.class === 'Rogue' && Math.random() < 0.4) {
+  if (user.class === 'Rogue' && Math.random() < 0.3) {
     const alive = enemies.filter(e => e.hp > 0);
     if (alive.length > 0) {
       const extraTarget = alive[Math.floor(Math.random() * alive.length)];
@@ -419,7 +418,7 @@ async function doLifesteal(user, allies, enemies, healRate, level, ctx) {
   if (!target) return false;
   const atkFinal = getFinalAtk(user);
   const defFinal = getFinalDef(target);
-  const dmg = Math.max(1, Math.floor(atkFinal - defFinal));
+  const dmg = Math.max(1, Math.floor(atkFinal - defFinal), Math.floor(atkFinal * 0.12));
   const heal = Math.floor(dmg * healRate);
   ctx.log(`🩸 ${user.name} (Lifesteal L${level}) → โจมตี ${target.name} -${dmg} HP และฟื้น +${heal} HP`, user.isEnemy ? 'enemy' : 'player');
   await applyDamage(user, target, dmg, ctx);
@@ -433,7 +432,7 @@ async function doLifestealLord(user, enemies, ctx) {
   if (!target) return false;
   const atkFinal = getFinalAtk(user);
   const defFinal = getFinalDef(target);
-  const dmg = Math.max(1, Math.floor(atkFinal - defFinal));
+  const dmg = Math.max(1, Math.floor(atkFinal - defFinal), Math.floor(atkFinal * 0.12));
   const heal = Math.floor(dmg * 1.0); // 🔧 ปรับจาก 180% เดิม ดู skillHandlers_partHP.js ฝั่ง client
   ctx.log(`🩸 ${user.name} (Lifesteal Lord) → โจมตี ${target.name} -${dmg} HP และฟื้น +${heal} HP`, user.isEnemy ? 'enemy' : 'player');
   await applyDamage(user, target, dmg, ctx);
@@ -590,7 +589,7 @@ async function doDebuff(user, enemies, { type, multiplier, turns, level }, ctx) 
   const target = findFirstAlive(enemies);
   if (!target) return false;
   const atkFinal = getFinalAtk(user);
-  addStatusEffect(target, { type, turns, damage: Math.floor(atkFinal * multiplier) }, ctx);
+  addStatusEffect(target, { type, turns, sourceId: user.instanceId, damage: Math.floor(atkFinal * multiplier) }, ctx);
   const emoji = type === 'Burn' ? '🔥' : type === 'Poison' ? '☠️' : type === 'Bleed' ? '🩸' : '❄️';
   ctx.log(`${emoji} ${user.name} (${type} L${level}) → ${target.name} ติด${type} ${turns} เทิร์น`, user.isEnemy ? 'enemy' : 'player');
   user.cooldown = type === 'Burn' ? 3 : 4;
@@ -652,7 +651,7 @@ async function doCleanse(user, allies, { healRatio = 0, resistTurns = 0, logText
   allies.forEach(a => {
     if (a.hp > 0 && a.statusEffects) {
       const count = a.statusEffects.length;
-      a.statusEffects = a.statusEffects.filter(e => !['Poison', 'Burn', 'Silence', 'TimeStop'].includes(e.type));
+      a.statusEffects = a.statusEffects.filter(e => !DEBUFF_TYPES.includes(e.type));
       if (a.statusEffects.length < count) ctx.effect?.('buff', user, a, 0, 'Cleanse');
       if (healRatio > 0) applyHeal(a, Math.floor(atkFinal * healRatio), ctx, user);
       if (resistTurns > 0) addStatusEffect(a, { type: 'DebuffResist', turns: resistTurns }, ctx);
@@ -771,11 +770,11 @@ function buildSkillHandlers() {
     'Bomb L2': (u, a, e, ctx) => doBombSkill(u, e, 1.2, 1.3, 2, ctx),
     'Bomb L3': (u, a, e, ctx) => doBombSkill(u, e, 1.4, 1.4, 3, ctx),
     'Critical L1': (u, a, e, ctx) => doCriticalSkill(u, e, 1.3, 1, ctx),
-    'Critical L2': (u, a, e, ctx) => doCriticalSkill(u, e, 1.8, 2, ctx),
-    'Critical L3': (u, a, e, ctx) => doCriticalSkill(u, e, 2.2, 3, ctx),
+    'Critical L2': (u, a, e, ctx) => doCriticalSkill(u, e, 1.65, 2, ctx),
+    'Critical L3': (u, a, e, ctx) => doCriticalSkill(u, e, 2.0, 3, ctx),
     'Double Strike L1': (u, a, e, ctx) => doDoubleStrike(u, e, 1.0, 0.8, 1, ctx),
-    'Double Strike L2': (u, a, e, ctx) => doDoubleStrike(u, e, 1.2, 1.0, 2, ctx),
-    'Double Strike L3': (u, a, e, ctx) => doDoubleStrike(u, e, 1.5, 1.2, 3, ctx),
+    'Double Strike L2': (u, a, e, ctx) => doDoubleStrike(u, e, 1.15, 0.95, 2, ctx),
+    'Double Strike L3': (u, a, e, ctx) => doDoubleStrike(u, e, 1.3, 1.05, 3, ctx),
     'Piercing L1': (u, a, e, ctx) => doPiercingShot(u, e, 1.2, 2.0, 1, ctx),
     'Piercing L2': (u, a, e, ctx) => doPiercingShot(u, e, 1.5, 2.1, 2, ctx),
     'Piercing L3': (u, a, e, ctx) => doPiercingShot(u, e, 1.8, 2.2, 3, ctx),
@@ -787,12 +786,12 @@ function buildSkillHandlers() {
     '3 hit target L2': (u, a, e, ctx) => doTripleHit(u, e, 1.0, 2, ctx),
     '3 hit target L3': (u, a, e, ctx) => doTripleHit(u, e, 1.3, 3, ctx),
 
-    'Heal L1': (u, a, e, ctx) => doHeal(u, a, 0.5, 1, ctx),
-    'Heal L2': (u, a, e, ctx) => doHeal(u, a, 1.0, 2, ctx),
+    'Heal L1': (u, a, e, ctx) => doHeal(u, a, 0.85, 1, ctx),
+    'Heal L2': (u, a, e, ctx) => doHeal(u, a, 1.2, 2, ctx),
     'Heal L3': (u, a, e, ctx) => doHeal(u, a, 1.5, 3, ctx),
-    'AOE Heal L1': (u, a, e, ctx) => doAOEHeal(u, a, 0.4, 1, ctx),
+    'AOE Heal L1': (u, a, e, ctx) => doAOEHeal(u, a, 0.5, 1, ctx),
     'AOE Heal L2': (u, a, e, ctx) => doAOEHeal(u, a, 0.8, 2, ctx),
-    'AOE Heal L3': (u, a, e, ctx) => doAOEHeal(u, a, 1.3, 3, ctx),
+    'AOE Heal L3': (u, a, e, ctx) => doAOEHeal(u, a, 1.05, 3, ctx),
     'Revive L1': (u, a, e, ctx) => doRevive(u, a, 0.2, 1, ctx),
     'Revive L2': (u, a, e, ctx) => doRevive(u, a, 0.4, 2, ctx),
     'Revive L3': (u, a, e, ctx) => doRevive(u, a, 0.6, 3, ctx),
@@ -813,11 +812,11 @@ function buildSkillHandlers() {
     'Berserk Guardian': async (u, a, e, ctx) => { activateBerserk(u, 2.2, ctx); return normalAttack(u, e, ctx); },
 
     'Burn L1': (u, a, e, ctx) => doDebuff(u, e, { type: 'Burn', multiplier: 0.5, turns: 3, level: 1 }, ctx),
-    'Burn L2': (u, a, e, ctx) => doDebuff(u, e, { type: 'Burn', multiplier: 0.8, turns: 3, level: 2 }, ctx),
-    'Burn L3': (u, a, e, ctx) => doDebuff(u, e, { type: 'Burn', multiplier: 1.0, turns: 3, level: 3 }, ctx),
+    'Burn L2': (u, a, e, ctx) => doDebuff(u, e, { type: 'Burn', multiplier: 0.65, turns: 3, level: 2 }, ctx),
+    'Burn L3': (u, a, e, ctx) => doDebuff(u, e, { type: 'Burn', multiplier: 0.8, turns: 3, level: 3 }, ctx),
     'Poison L1': (u, a, e, ctx) => doDebuff(u, e, { type: 'Poison', multiplier: 0.8, turns: 3, level: 1 }, ctx),
-    'Poison L2': (u, a, e, ctx) => doDebuff(u, e, { type: 'Poison', multiplier: 1.0, turns: 3, level: 2 }, ctx),
-    'Poison L3': (u, a, e, ctx) => doDebuff(u, e, { type: 'Poison', multiplier: 1.3, turns: 3, level: 3 }, ctx),
+    'Poison L2': (u, a, e, ctx) => doDebuff(u, e, { type: 'Poison', multiplier: 0.95, turns: 3, level: 2 }, ctx),
+    'Poison L3': (u, a, e, ctx) => doDebuff(u, e, { type: 'Poison', multiplier: 1.1, turns: 3, level: 3 }, ctx),
 
     'Defense Buff L1': (u, a, e, ctx) => doDefenseBuff(u, a, { divisor: 5, level: 1 }, ctx),
     'Defense Buff L2': (u, a, e, ctx) => doDefenseBuff(u, a, { divisor: 4, level: 2 }, ctx),
@@ -864,15 +863,26 @@ function buildSkillHandlers() {
     'AOE Stun L3': (u, a, e, ctx) => doStun(u, e.filter(x => x.hp > 0), { turns: 1, dmgMultiplier: 1.2, logText: '(AOE Stun L3)', cd: 6 }, ctx),
 
     'SummonMinions': (u, a, e, ctx) => doSummonMinions(u, a, e, ctx),
-    'Summon L1': (u, a, e, ctx) => doSummon(u, u.isEnemy ? ctx.enemyTeam : ctx.playerTeam, { hpMult: 1.01, atkMult: 0.08, defMult: 0.05 }, ctx),
-    'Summon L2': (u, a, e, ctx) => doSummon(u, u.isEnemy ? ctx.enemyTeam : ctx.playerTeam, { hpMult: 1.01, atkMult: 0.085, defMult: 0.05 }, ctx),
-    'Summon L3': (u, a, e, ctx) => doSummon(u, u.isEnemy ? ctx.enemyTeam : ctx.playerTeam, { hpMult: 1.02, atkMult: 0.09, defMult: 0.055 }, ctx),
+    'Summon L1': (u, a, e, ctx) => doSummon(u, u.isEnemy ? ctx.enemyTeam : ctx.playerTeam, { hpMult: 0.65, atkMult: 0.08, defMult: 0.05 }, ctx),
+    'Summon L2': (u, a, e, ctx) => doSummon(u, u.isEnemy ? ctx.enemyTeam : ctx.playerTeam, { hpMult: 0.75, atkMult: 0.085, defMult: 0.05 }, ctx),
+    'Summon L3': (u, a, e, ctx) => doSummon(u, u.isEnemy ? ctx.enemyTeam : ctx.playerTeam, { hpMult: 0.85, atkMult: 0.09, defMult: 0.055 }, ctx),
   };
 }
 
 let SKILL_HANDLERS = null;
 function getSkillHandlers() {
-  if (!SKILL_HANDLERS) SKILL_HANDLERS = buildSkillHandlers();
+  if (!SKILL_HANDLERS) {
+    SKILL_HANDLERS = buildSkillHandlers();
+    for (const level of [1, 2, 3]) {
+      // Existing saves and upgraded versions retain the original spelling.
+      SKILL_HANDLERS['Aoe Defense Buff L' + level] = SKILL_HANDLERS['AOE Defense Buff L' + level];
+      SKILL_HANDLERS['Berserk L' + level] = SKILL_HANDLERS['Berserk Mode L' + level];
+      SKILL_HANDLERS['Freeze L' + level] = (u, a, e, ctx) =>
+        doStun(u, [chooseTarget(u, e)].filter(Boolean), {
+          dmgMultiplier: [0, 1.4, 1.2, 1][level], cd: 5, logText: '(แช่แข็ง L' + level + ')',
+        }, ctx);
+    }
+  }
   return SKILL_HANDLERS;
 }
 
@@ -888,7 +898,7 @@ async function useSkill(user, allies, enemies, ctx) {
     return normalAttack(user, enemies, ctx);
   }
 
-  let skillChance = 0.4;
+  let skillChance = isHealer(user) ? 0.6 : 0.4;
   if (user.class === 'Mage') skillChance = 0.6;
   if (user.class === 'MidBoss') skillChance = 0.6;
   if (user.class === 'BigBoss') skillChance = 0.7;
@@ -1027,13 +1037,28 @@ async function runRound(state, ctx) {
   ctx.playerTeam = playerTeam;
   ctx.enemyTeam = enemyTeam;
 
+  if (mode === 'pvp') {
+    state.round = (state.round || 0) + 1;
+    if (state.round === 1) {
+      state.enemyFirst = Math.random() < 0.5;
+      ctx.log('สุ่มฝ่ายเริ่ม แล้วสลับกันทุกเทิร์น', 'system');
+    } else {
+      state.enemyFirst = !state.enemyFirst;
+    }
+    if (state.round === 13) ctx.log('ตั้งแต่เทิร์นนี้ พลังป้องกันทั้งสองฝ่ายลดลงเทิร์นละ 10% ของค่าเต็ม', 'system');
+    if (state.round > 12) {
+      const fatigue = Math.min(10, state.round - 12);
+      for (const unit of [...playerTeam, ...enemyTeam]) unit.fatigue = fatigue;
+    }
+  }
   const pAlive = playerTeam.filter(p => p.hp > 0);
   const eAlive = enemyTeam.filter(e => e.hp > 0);
-  const maxLen = Math.max(pAlive.length, eAlive.length);
+  const [first, second] = state.enemyFirst ? [eAlive, pAlive] : [pAlive, eAlive];
+  const maxLen = Math.max(first.length, second.length);
   const turnOrder = [];
   for (let i = 0; i < maxLen; i++) {
-    if (pAlive[i]) turnOrder.push(pAlive[i]);
-    if (eAlive[i]) turnOrder.push(eAlive[i]);
+    if (first[i]) turnOrder.push(first[i]);
+    if (second[i]) turnOrder.push(second[i]);
   }
 
   for (const actor of turnOrder) {
@@ -1043,15 +1068,17 @@ async function runRound(state, ctx) {
 
     ctx.actor = actor;
     applyStatusEffects(actor, ctx);
-    if (actor.skipTurn) {
+    if (!allies.some(u => u.hp > 0)) return { finished: true, win: actor.isEnemy };
+    if (actor.hp <= 0 || actor.skipTurn) {
       actor.skipTurn = false;
       continue;
     }
     if (!enemies.some(t => t.hp > 0)) break;
 
-    if (actor.cooldown && actor.cooldown > 0) {
-      if (isHealer(actor)) healerIdle(actor, ctx);
-      else await normalAttack(actor, enemies, ctx);
+    // When the front line has fallen the remaining healers must be able
+    // to finish a duel. Otherwise two support-only teams can never progress.
+    if (actor.cooldown > 0 || (isHealer(actor) && allies.every(a => a.hp <= 0 || isHealer(a)))) {
+      await normalAttack(actor, enemies, ctx);
     } else {
       const used = await useSkill(actor, allies, enemies, ctx);
       if (used) {

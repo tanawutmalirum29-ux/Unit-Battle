@@ -1,3 +1,5 @@
+import { skillIcon } from './skills.js';
+import { restoreTeams, needsTeamSave, persistTeams } from './team-sync.js';
 import './pages.js';
 // UI primitives shared by the adventure, roster, marketplace and social pages.
 export const $ = (selector, parent = document) => parent.querySelector(selector);
@@ -98,6 +100,7 @@ export const state = {
   equip_bag: [],
   equip_blacklist: [],
   gacha_blacklist: [],
+  pity: {},
   best: 0,
   stage: 1,
   checkpoint: 1,
@@ -123,7 +126,7 @@ export function guard() {
 
 export function sync(data) {
   if (!data) return;
-  for (const key of ['money', 'deck', 'bag', 'equip_bag', 'equip_blacklist', 'gacha_blacklist']) {
+  for (const key of ['pity', 'money', 'deck', 'bag', 'equip_bag', 'equip_blacklist', 'gacha_blacklist']) {
     if (data[key] != null) state[key] = data[key];
   }
   if (data.equipBag) state.equip_bag = data.equipBag;
@@ -140,6 +143,7 @@ export function sync(data) {
   if (Array.isArray(data.deck)) {
     localStorage.setItem('deck', JSON.stringify(state.deck));
     const ids = new Set(state.deck.map((c) => c.id));
+    if (Object.hasOwn(data, 'team_setup')) restoreTeams(data.team_setup, state, toast);
     const fresh =
       !localStorage.getItem(savedTeamKey()) &&
       !localStorage.getItem('teamDecks') &&
@@ -149,6 +153,7 @@ export function sync(data) {
       set.indexes = [...new Set(set.indexes)].filter((id) => ids.has(id)).slice(0, 4);
     if (fresh) state.teamSets[0].indexes = state.deck.slice(0, 4).map((c) => c.id);
     saveTeamDecks(state.teamSets);
+    if (logged() && needsTeamSave(state.teamSets)) persistTeams(state, toast);
   }
   if (data.money != null) {
     localStorage.setItem('deckgame_money', String(state.money));
@@ -225,7 +230,7 @@ export function details(unit, extra = '') {
     <div><span class="rarity">${esc(unit.rarity || 'ศัตรู')}</span> · ${role}
     <h3>${esc(unit.name)}</h3>
     ${unit.level ? `<b>Lv.${esc(unit.level)} · ${stars(unit)}</b>` : ''}
-    ${stats(unit)}</div></div><div class="ability">${icon('wand')} ${esc(unit.skill || 'ไม่มีสกิล')}</div>${extra}`;
+    ${stats(unit)}</div></div><div class="ability">${skillIcon(unit.skill)}</div>${extra}`;
 }
 export function teamSelector() {
   return gameChoice('teams', 'เลือกทีม', state.teamSets.map((d, i) => [i, d.name, d.indexes.length + '/4']), state.slot);
@@ -257,6 +262,7 @@ export function mountHeader() {
     <button data-do="social" data-nav="social">${icon('friends')}สังคม</button></nav>
     <div class="tools">
       <button data-do="inventory" class="balance" title="กระเป๋าและเหรียญ">${icon('coin')}<b id="balance">${fmt(state.money)}</b><span>+</span></button>
+      <button class="tool guide-tool ${localStorage.getItem('guideSeen') ? '' : 'unread'}" aria-label="วิธีเล่นและเสียง" title="วิธีเล่นและเสียง" data-do="guide"><span>?</span></button>
       <button class="tool quests" title="ภารกิจและรางวัล" aria-label="ภารกิจและรางวัล" data-do="quests">${icon('quest')}</button>
       <button class="tool mail" title="จดหมาย" aria-label="จดหมาย" data-do="mail">${icon('mail')}</button>
       <button class="identity" data-do="account" title="บัญชีผู้เล่น" aria-label="${logged() ? 'บัญชีผู้เล่น' : 'เข้าสู่ระบบ'}">
@@ -331,6 +337,7 @@ export function headerAction(action, id) {
     modal(
       'กระเป๋าของฉัน',
       `<div class="line"><h3>ชิ้นส่วนความทรงจำ</h3>${coin(state.money)}</div>
+    ${state.coinPacks ? '<button class="btn gold" data-shop-coins>เติมเหรียญทดสอบ</button>' : ''}
     <div class="memories">${memories.map((tier) => {
       const key = 'memory' + tier;
       return `<div class="${tier}">${materialIcon(key)}<span>${tier}</span><b>${fmt(state.bag[key] || 0)}</b></div>`;

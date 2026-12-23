@@ -14,7 +14,7 @@ const EQUIP_GACHA_POOLS = {
 
   // ===== ระดับ 1: มือใหม่ =====
   EQUIP_POOL_1: {
-    cost: 60,
+    cost: 75,
     featuredCard: {
       name: "Dragon Slayer",
       type: "Weapon",
@@ -65,7 +65,7 @@ const EQUIP_GACHA_POOLS = {
   },
 
   EQUIP_POOL_2: {
-    cost: 80,
+    cost: 95,
     featuredCard: {
       name: "Divine Amulet",
       type: "Accessory",
@@ -112,7 +112,7 @@ const EQUIP_GACHA_POOLS = {
 
   // ===== ระดับ 2: มือฝึกหัด (Rare พื้น -> Legendary) =====
   EQUIP_POOL_3: {
-    cost: 1500,
+    cost: 600,
     featuredCard: {
       name: "Stormbreaker", type: "Weapon", stat: "atk", base: 22, mode: "flat", rarity: "Legendary",
       bannerName: "มือฝึกหัด • อาวุธ & เกราะ",
@@ -148,7 +148,7 @@ const EQUIP_GACHA_POOLS = {
     ]
   },
   EQUIP_POOL_4: {
-    cost: 2000,
+    cost: 800,
     featuredCard: {
       name: "Solar Crest", type: "Accessory", stat: "hp", base: 127, mode: "flat", rarity: "Legendary",
       bannerName: "มือฝึกหัด • เครื่องประดับ",
@@ -178,7 +178,7 @@ const EQUIP_GACHA_POOLS = {
 
   // ===== ระดับ 3: มือฉกาจ (Epic พื้น -> Legendary แรง) =====
   EQUIP_POOL_5: {
-    cost: 15000,
+    cost: 5200,
     featuredCard: {
       name: "Ragnarok Blade", type: "Weapon", stat: "atk", base: 72, mode: "flat", rarity: "Legendary",
       bannerName: "มือฉกาจ • อาวุธ & เกราะ",
@@ -210,7 +210,7 @@ const EQUIP_GACHA_POOLS = {
     ]
   },
   EQUIP_POOL_6: {
-    cost: 20000,
+    cost: 6900,
     featuredCard: {
       name: "Ragnarok Core", type: "Accessory", stat: "hp", base: 363, mode: "flat", rarity: "Legendary",
       bannerName: "มือฉกาจ • เครื่องประดับ",
@@ -236,7 +236,7 @@ const EQUIP_GACHA_POOLS = {
 
   // ===== ระดับ 4: มิธิก/คอสมิค (Legendary พื้นชิ้นเล็กๆ -> Mythical -> Cosmic หายากสุด) =====
   EQUIP_POOL_7: {
-    cost: 150000,
+    cost: 52000,
     featuredCard: {
       name: "Cosmic Ender", type: "Weapon", stat: "atk", base: 526, mode: "flat", rarity: "Cosmic",
       bannerName: "มิธิก/คอสมิค • อาวุธ & เกราะ",
@@ -266,7 +266,7 @@ const EQUIP_GACHA_POOLS = {
     ]
   },
   EQUIP_POOL_8: {
-    cost: 200000,
+    cost: 69000,
     featuredCard: {
       name: "Cosmic Nexus", type: "Accessory", stat: "hp", base: 2345, mode: "flat", rarity: "Cosmic",
       bannerName: "มิธิก/คอสมิค • เครื่องประดับ",
@@ -295,6 +295,13 @@ const EQUIP_GACHA_POOLS = {
 // โหลดได้ทั้ง client (<script>, กลายเป็น global ตามเดิม) และ server
 // (require('.../public/js/data/equip-gacha-pools'))
 // ============================================================
+// Reduce high-tier weight on beginner banners. The rate screen uses these same weights.
+for (const key of ['EQUIP_POOL_1', 'EQUIP_POOL_2']) {
+  for (const item of EQUIP_GACHA_POOLS[key].pool) {
+    if (item.rarity === 'Epic') item.rate *= 0.35;
+    if (item.rarity === 'Legendary') item.rate *= 0.1;
+  }
+}
 if (typeof module !== "undefined" && module.exports) {
   module.exports = { EQUIP_GACHA_POOLS };
 }

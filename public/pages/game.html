@@ -56,7 +56,6 @@
               <input id="friendSearchInput" type="text" placeholder="ค้นหาด้วย ID หรือชื่อผู้เล่น..." />
               <button id="friendSearchBtn">ค้นหา</button>
             </div>
-            <p class="friend-hint">พิมพ์ ID (15 ตัวอักษร) แบบเต็ม หรือชื่อผู้เล่นบางส่วนก็ได้</p>
             <div id="friendSearchResults"></div>
           </section>
         </div>
@@ -338,9 +337,7 @@
 
       <!-- ===================== แต่งทีมป้องกัน ===================== -->
       <div class="pvp-tab-panel" data-panel="defense">
-        <p class="pvp-hint">
-          เลือกการ์ด 4 ใบเพื่อเป็น "ทีมป้องกัน" — ทีมนี้จะถูกใช้สู้แทนคุณเมื่อผู้เล่นคนอื่นโจมตีคุณ (แม้คุณจะออฟไลน์อยู่ก็ตาม)
-        </p>
+        <p class="pvp-hint">ทีมป้องกัน · เลือก 4 ใบ</p>
         <div id="defenseDeckGrid" class="deck-pick-grid"></div>
         <button id="saveDefenseBtn">บันทึกทีมป้องกัน</button>
         <div id="defenseHint" class="empty-hint"></div>
@@ -349,12 +346,12 @@
       <!-- ===================== โจมตี ===================== -->
       <div class="pvp-tab-panel" data-panel="attack">
         <div id="attackStep1">
-          <p class="pvp-hint">เลือกคู่ต่อสู้ที่เรตติ้งใกล้เคียงกัน (สุ่มจากผู้เล่นในช่วงระดับเดียวกัน)</p>
+          <p class="pvp-hint">คู่ต่อสู้ใกล้ระดับของคุณ</p>
           <button id="refreshOpponentsBtn"><span class=gicon-refresh></span> หาคู่ต่อสู้ใหม่</button>
           <div id="opponentsList"></div>
         </div>
         <div id="attackStep2" hidden>
-          <p class="pvp-hint">เลือกการ์ด 4 ใบสำหรับการโจมตีครั้งนี้</p>
+          <p class="pvp-hint">ทีมบุก · เลือก 4 ใบ</p>
           <div id="attackDeckGrid" class="deck-pick-grid"></div>
           <div class="attack-actions">
             <button id="confirmAttackBtn"><span class=gicon-battle></span> โจมตี!</button>

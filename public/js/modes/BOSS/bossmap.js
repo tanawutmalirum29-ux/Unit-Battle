@@ -145,6 +145,17 @@ const BOSSES = {
 // จึงดึงเฉพาะ .stages ออกมาเป็น BOSS_REWARD_TIERS ให้ตรงรูปแบบเดิม
 // ที่ game-data/economy-data.js เคยประกาศเองแบบก็อปมา
 // ============================================================
+// Each win pays roughly the budget below. Use incremental damage so a new
+// run that stops after the first few hits never pays a full clear bonus.
+const bossBudget = { slime: 1200, dragon: 4200, golem: 15000, 'เทพเจ้า': 120000 };
+for (const [id, boss] of Object.entries(BOSSES)) {
+  let previous = 0;
+  for (const tier of boss.stages) {
+    const cost = bossBudget[id] * (tier.dmg - previous) / boss.hp;
+    tier.reward.money = [Math.max(1, Math.round(cost * 0.9)), Math.max(1, Math.round(cost * 1.1))];
+    previous = tier.dmg;
+  }
+}
 if (typeof module !== "undefined" && module.exports) {
   const BOSS_REWARD_TIERS = {};
   for (const key of Object.keys(BOSSES)) {

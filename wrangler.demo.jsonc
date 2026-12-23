@@ -1,0 +1,32 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "unit-battle-test",
+  "workers_dev": true,
+  "vars": { "PLAY_MODE": "demo", "DEMO_STORE": "unit-battle-test" },
+  "preview_urls": false,
+  "main": "worker.mjs",
+  "build": {
+    "command": "npm run build:client",
+    "watch_dir": ["public/js", "public/css", "public/stages", "public/pages", "scripts"]
+  },
+  "compatibility_date": "2026-05-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "durable_objects": {
+    "bindings": [{ "name": "GAME_STORE", "class_name": "GameStore" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["GameStore"] }],
+  "rules": [{ "type": "Text", "globs": ["**/db/worker.sql"], "fallthrough": true }],
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "html_handling": "none",
+    "run_worker_first": ["/", "/pages/*", "/admin-251029", "/api", "/api/*", "/health"]
+  },
+  // Optional Hyperdrive binding. Disable query caching for live player data.
+  // "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "YOUR_HYPERDRIVE_ID" }],
+  "ratelimits": [
+    { "name": "READ_LIMIT", "namespace_id": "769001", "simple": { "limit": 180, "period": 60 } },
+    { "name": "WRITE_LIMIT", "namespace_id": "769002", "simple": { "limit": 60, "period": 60 } },
+    { "name": "BATTLE_LIMIT", "namespace_id": "769003", "simple": { "limit": 180, "period": 60 } }
+  ]
+}

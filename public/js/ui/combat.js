@@ -1,3 +1,5 @@
+import { sound } from './sound.js';
+import { skillIcon } from './skills.js';
 import {
   $,
   $$,
@@ -35,9 +37,9 @@ function squad(f, list) {
       const hp = Math.max(0, u.hp);
       const effects = hp > 0 ? u.statusEffects || [] : [];
       return `<div class="combatant ${hp === 0 ? 'out' : ''}" data-unit="${esc(u.instanceId)}" data-entry="${esc(u.instanceId)}" data-role="${esc(u.class)}" data-max="${u.maxHp}">
-      <span class="fighter-art">${battlePortrait(f, u)}<span class="aura" aria-hidden="true">${aura(effects)}</span></span>
+      <span class="fighter-art">${battlePortrait(f, u)}${skillIcon(u.skill, u.cooldown)}<span class="aura" aria-hidden="true">${aura(effects)}</span></span>
       <div class="fighter-info"><b>${esc(u.name)}</b><div class="health"><i style="width:${Math.min(100, (hp * 100) / u.maxHp)}%"></i></div>
-      <span class="hp">${fmt(hp)} / ${fmt(u.maxHp)}</span><small>${esc(u.skill)} ${u.cooldown > 0 ? ' · ' + u.cooldown : ''}</small>
+      <span class="hp">${fmt(hp)} / ${fmt(u.maxHp)}</span>
       <span class="conditions">${badges(effects)}</span></div></div>`;
     })
     .join('');
@@ -107,7 +109,7 @@ async function replay(f, reply) {
     });
   }
   reveal(entries.length);
-  await delay(400 / speed);
+  await delay(220 / speed);
 }
 function addRewards(f, r) {
   if (!r) return;
@@ -119,11 +121,14 @@ function addRewards(f, r) {
 }
 function finish(f, outcome) {
   if (s.fight !== f) return;
+  localStorage.removeItem(battleKey());
+  s.resume = null;
   s.fight = null;
   document.body.classList.remove('fighting');
   const won = outcome === 'win',
     next = won && s.mode === 'normal' && s.stage < Object.keys(STAGES).length;
-  const caption = won ? 'ชัยชนะ!' : outcome === 'stop' ? 'ถอนตัวแล้ว' : 'พ่ายแพ้';
+  if (outcome !== 'stop') sound(outcome);
+  const caption = won ? 'ชัยชนะ!' : outcome === 'stop' ? 'ถอนตัวแล้ว' : f.timeout ? 'หมดเวลา 60 เทิร์น' : 'พ่ายแพ้';
   const rows = Object.entries(f.damage).sort(([, a], [, b]) => b.dealt - a.dealt);
   app.innerHTML = `<section class="box result ${won ? 'won' : ''}">
     ${icon(won ? 'trophy' : 'helmet')}<small>${title(f)}</small><h1>${caption}</h1>
@@ -153,30 +158,77 @@ const failText = (reason) =>
     : reason === 'network'
       ? 'เชื่อมต่อไม่ได้ กรุณาลองใหม่'
       : reason;
-async function run(f) {
+const battleKey = () => 'battle:' + localStorage.getItem('playerId');
+export async function loadBattle() {
+  const id = localStorage.getItem(battleKey());
+  const result = await GameAPI.battleResume(id);
+  let match = result?.battle;
+  if (result && !match && id) {
+    localStorage.removeItem(battleKey());
+    match = (await GameAPI.battleResume())?.battle;
+  }
+  const name = { normal: 'ด่าน ' + Number(match?.ref), boss: 'บอส', guildboss: 'บอสกิลด์',
+    inf: 'ชั้น ' + Number(match?.ref) }[match?.mode];
+  s.resume = match ? {
+    id: match.battleId, caption: (match.finished ? 'ดูผล ' : 'สู้ต่อ ') + name + ' · เทิร์น ' + match.round,
+  } : result ? null : { id, caption: 'เชื่อมต่ออีกครั้ง' };
+  return match;
+}
+function receive(f, round) {
+  if (round.receipt) {
+    // The receipt covers this battle, including any replies lost in transit.
+    f.money = f.priorMoney;
+    f.drops = { ...f.priorDrops };
+    f.guildDamage = 0;
+    addRewards(f, round.receipt);
+  } else addRewards(f, round.rewards);
+  f.damage = round.damageStats || {};
+  f.timeout = round.timeout;
+}
+async function run(f, resumed) {
   let runId;
   while (s.fight === f) {
-    const start = await GameAPI.battleStart(s.mode, f.ids, { stage: f.stage, bossKey: s.boss, runId });
-    if (!start?.battleId) throw Error(failText(start?.error || 'เริ่มต่อสู้ไม่ได้'));
+    f.priorMoney = f.money;
+    f.priorDrops = { ...f.drops };
+    if (runId) localStorage.removeItem(battleKey());
+    const start = resumed || await GameAPI.battleStart(s.mode, f.ids, { stage: f.stage, bossKey: s.boss, runId });
+    resumed = null;
+    if (!start?.battleId) {
+      if (runId) {
+        // A tower floor can have started even if the reply was lost.
+        const active = (await GameAPI.battleResume())?.battle;
+        localStorage.setItem(battleKey(), active?.runId === runId ? active.battleId : f.id);
+      }
+      throw Error(failText(start?.error || 'เริ่มต่อสู้ไม่ได้'));
+    }
     f.id = start.battleId;
+    localStorage.setItem(battleKey(), f.id);
     runId = start.runId;
     arena(f, start);
-    await delay(650 / speed);
-    let round;
-    do {
+    receive(f, start);
+    await delay(420 / speed);
+    let round = start;
+    while (!round.finished && !round.rewards?.defeated) {
       while (f.paused) await delay(70);
       if (f.stopping) {
         const stopped = await GameAPI.battleForfeit(f.id);
         if (!stopped?.ok) throw Error('ถอนตัวไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่อ');
         return finish(f, 'stop');
       }
-      round = await GameAPI.battleTurn(f.id);
+      const expected = round.round || 0;
+      round = await GameAPI.battleTurn(f.id, expected);
+      if (!round || round.error === 'network' || round.status === 409 || round.status >= 500) {
+        const recovered = (await GameAPI.battleResume(f.id))?.battle;
+        if (!recovered) throw Error('เชื่อมต่อไม่ได้ แตะสู้ต่อเมื่อออนไลน์');
+        window.dispatchEvent(new Event('inventory-changed'));
+        round = recovered.round === expected && !recovered.finished
+          ? await GameAPI.battleTurn(f.id, expected) : recovered;
+      }
       if (!round || round.error) throw Error(failText(round?.error || 'เกิดข้อผิดพลาด'));
-      addRewards(f, round.rewards);
-      f.damage = round.damageStats || {};
+      receive(f, round);
       await replay(f, round);
       board(f, round);
-    } while (!round.finished && !round.rewards?.defeated);
+    }
     if (round.win && s.mode === 'normal') {
       s.best = Math.max(s.stage, s.best);
       localStorage.setItem('unlockedStage', String(s.best + 1));
@@ -192,15 +244,25 @@ async function run(f) {
     return finish(f, round.win || round.rewards?.defeated ? 'win' : 'lose');
   }
 }
-export async function startFight() {
+export async function startFight(resumed) {
   if (!guard() || s.fight || s.pending) return;
   const cards = team();
-  if (!cards.length) return toast('เลือกตัวละครในทีมก่อนเริ่มต่อสู้');
-  if (s.mode === 'inf' && cards.some((c) => c.borrowed)) return toast('หอคอยไม่อนุญาตให้ใช้ตัวละครยืม');
+  if (!resumed && !cards.length) return toast('เลือกตัวละครในทีมก่อนเริ่มต่อสู้');
+  if (!resumed && s.mode === 'inf' && cards.some((c) => c.borrowed)) return toast('หอคอยไม่อนุญาตให้ใช้ตัวละครยืม');
+  if (resumed) {
+    s.mode = resumed.mode;
+    if (s.mode === 'normal') s.stage = Number(resumed.ref);
+    if (s.mode === 'boss') s.boss = resumed.ref;
+    s.slot = getActiveDeckSlot(s.mode);
+    s.auto = false;
+    window.dispatchEvent(new Event('inventory-changed'));
+  }
+  s.resume = null;
+  localStorage.removeItem(battleKey());
   closeModal();
   const f = (s.fight = {
-    ids: cards.map((c) => c.id),
-    stage: s.mode === 'inf' ? s.checkpoint : s.stage,
+    ids: resumed?.cardIds || cards.map((c) => c.id),
+    stage: s.mode === 'inf' ? Number(resumed?.ref || s.checkpoint) : s.stage,
     damage: {},
     money: 0,
     drops: {},
@@ -208,8 +270,9 @@ export async function startFight() {
   });
   document.body.classList.add('processing');
   try {
-    await run(f);
+    await run(f, resumed);
   } catch (err) {
+    await loadBattle();
     s.fight = null;
     s.auto = false;
     document.body.classList.remove('fighting');
@@ -221,6 +284,12 @@ export async function startFight() {
   }
 }
 export async function combatAction(cmd, id) {
+  if (cmd === 'resume' && guard()) {
+    const battle = await loadBattle();
+    if (battle) return startFight(battle);
+    redraw();
+    return toast(s.resume ? 'ยังเชื่อมต่อไม่ได้' : 'ไม่มีการต่อสู้ที่ค้างอยู่');
+  }
   if (cmd === 'speed') {
     speed = +id;
     localStorage.setItem('speedMul', String(speed));

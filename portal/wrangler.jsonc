@@ -1,0 +1,19 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "unitbattle",
+  "compatibility_date": "2026-05-01",
+  "pages_build_output_dir": "./site",
+  "services": [
+    {
+      "binding": "GAME",
+      "service": "unit-battle"
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "PORTAL",
+      "database_name": "unitbattle-portal",
+      "database_id": "14f2150f-51c8-46d0-a5a9-dc0996a60d4d"
+    }
+  ]
+}
