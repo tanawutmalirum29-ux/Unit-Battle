@@ -45,18 +45,25 @@ function buildEquipCatalog() {
 const EQUIP_CATALOG = buildEquipCatalog();
 
 const loginLimiter = loginLimit('admin', 10);
-const ADMIN_CODE = process.env.ADMIN_CODE;
+const { getAdminCode } = require('../utils/admin-secret');
 
-function sessionDigest(token) {
+router.use((req, res, next) => {
+  res.set('Cache-Control', 'no-store');
+  res.set('X-Robots-Tag', 'noindex');
+  next();
+});
+
+function sessionDigest(token, adminCode) {
   // Changing or removing ADMIN_CODE invalidates all existing admin sessions.
-  return crypto.createHmac('sha256', ADMIN_CODE).update(token).digest('hex');
+  return crypto.createHmac('sha256', adminCode).update(token).digest('hex');
 }
 
 const requireAdmin = asyncHandler(async (req, res, next) => {
   const header = req.headers.authorization || '';
   const token = header.startsWith('Bearer ') ? header.slice(7).trim() : null;
-  if (ADMIN_CODE && token) {
-    req.adminSession = sessionDigest(token);
+  const adminCode = getAdminCode();
+  if (adminCode && token) {
+    req.adminSession = sessionDigest(token, adminCode);
     const result = await pool.query(
       `UPDATE admin_sessions SET expires_at = now() + interval '4 hours'
        WHERE token_digest = $1 AND expires_at > now()`,
@@ -86,19 +93,20 @@ const BAG_LABELS = {
 
 // POST /api/admin/login { code }
 router.post('/login', loginLimiter, asyncHandler(async (req, res) => {
-  if (!ADMIN_CODE) return res.status(503).json({ error: 'Admin login disabled' });
+  const adminCode = getAdminCode();
+  if (!adminCode) return res.status(503).json({ error: 'Admin login disabled' });
   const code = req.body?.code;
   // constant-time-ish compare to avoid trivial timing leaks on the code length/value
   const match = typeof code === 'string'
-    && Buffer.byteLength(code) === Buffer.byteLength(ADMIN_CODE)
-    && crypto.timingSafeEqual(Buffer.from(code), Buffer.from(ADMIN_CODE));
+    && Buffer.byteLength(code) === Buffer.byteLength(adminCode)
+    && crypto.timingSafeEqual(Buffer.from(code), Buffer.from(adminCode));
   if (!match) return res.status(401).json({ error: 'wrong code' });
 
   const token = crypto.randomUUID();
   await pool.query('DELETE FROM admin_sessions WHERE expires_at <= now()');
   await pool.query(
     "INSERT INTO admin_sessions (token_digest, expires_at) VALUES ($1, now() + interval '4 hours')",
-    [sessionDigest(token)]
+    [sessionDigest(token, adminCode)]
   );
   res.json({ token });
 }));
